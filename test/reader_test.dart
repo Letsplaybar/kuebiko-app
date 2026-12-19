@@ -200,7 +200,7 @@ void main() {
     });
   }
 
-  testWidgets('without the menu a handy reads in full screen', (tester) async {
+  testWidgets('without the menu a handy reads in full screen, the X leaves it with the book', (tester) async {
     final calls = <bool>[];
     setFullscreen = (on) async => calls.add(on);
     addTearDown(() => setFullscreen = (_) async {});
@@ -209,15 +209,27 @@ void main() {
     await tester.tapAt(const Offset(187, 380));
     await settle(tester);
     expect(calls, [true]);
+    // the menu comes back over the full screen, so nothing moves under the finger
     await tester.tapAt(const Offset(187, 380));
     await settle(tester);
-    expect(calls, [true, false]);
+    expect(calls, [true]);
     expect(close.hitTestable(), findsOneWidget);
-    // a book closed without the menu leaves the full screen
+    // one tap on the X: full screen and book are gone (#58)
+    await tester.tap(close);
+    await settle(tester);
+    expect(calls, [true, false]);
+    expect(find.byType(PageTurner), findsNothing);
+  });
+
+  testWidgets('a book closed in another way leaves the full screen, too', (tester) async {
+    final calls = <bool>[];
+    setFullscreen = (on) async => calls.add(on);
+    addTearDown(() => setFullscreen = (_) async {});
+    await read(tester);
     await tester.tapAt(const Offset(187, 380));
     await settle(tester);
     await tester.pumpWidget(const SizedBox());
-    expect(calls, [true, false, true, false]);
+    expect(calls, [true, false]);
   });
 
   testWidgets('on a computer the bars of the system stay', (tester) async {

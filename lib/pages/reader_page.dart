@@ -93,7 +93,7 @@ class _ReaderPageState extends State<ReaderPage> {
   @override
   void dispose() {
     _resize?.cancel();
-    if (!_bars && touchDevice) setFullscreen(false);
+    if (_fullscreen) setFullscreen(false);
     super.dispose();
   }
 
@@ -131,8 +131,15 @@ class _ReaderPageState extends State<ReaderPage> {
   /// A tap in the middle. Without the menu a handy or tablet also hides the bars of the system or browser.
   void _toggleBars() {
     setState(() => _bars = !_bars);
-    if (touchDevice) setFullscreen(!_bars);
+    // the menu comes back over the full screen: leaving it would move the page and the buttons under the finger
+    if (!_bars && touchDevice && !_fullscreen) {
+      _fullscreen = true;
+      setFullscreen(true);
+    }
   }
+
+  /// Whether this reader switched the system or browser to full screen.
+  bool _fullscreen = false;
 
   Future<void> _open() async {
     if (!mounted) return;
@@ -279,7 +286,14 @@ class _ReaderPageState extends State<ReaderPage> {
   /// Most pages of a comic have the same shape, so a known one stands for those still loading.
   double _aspectOf(int page) => _aspects[page] ?? _aspects.values.firstOrNull ?? .7;
 
-  void _close() => context.canPop() ? context.pop() : context.go('/book/${_book.id}');
+  /// Leaves the full screen and the book in one step.
+  void _close() {
+    if (_fullscreen) {
+      _fullscreen = false;
+      setFullscreen(false);
+    }
+    context.canPop() ? context.pop() : context.go('/book/${_book.id}');
+  }
 
   Future<void> _showChapters() {
     final chapters = _layout!.chapters;
