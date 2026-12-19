@@ -60,6 +60,9 @@ mixin UnsupportedSeries implements Series {
   Future<Uint8List?> cover({int? maxWidth, int? maxHeight}) async => null;
 
   @override
+  Future<SeriesDetails?> details() async => null;
+
+  @override
   List<String> get genres => genre.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
   @override
