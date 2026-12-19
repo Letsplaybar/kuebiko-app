@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:kuebiko_client/kuebiko_client.dart';
 
 /// Defaults for what only a Kuebiko server can do. The other providers mix them in, so that new
@@ -51,6 +53,12 @@ mixin UnsupportedLibrary implements Library {
 }
 
 mixin UnsupportedSeries implements Series {
+  @override
+  bool get hasCover => false;
+
+  @override
+  Future<Uint8List?> cover({int? maxWidth, int? maxHeight}) async => null;
+
   @override
   List<String> get genres => genre.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 

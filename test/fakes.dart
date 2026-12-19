@@ -197,6 +197,12 @@ class FakeSeries extends KuebikoSeries {
 
   @override
   Future<void> delete() async => server.allSeries.remove(this);
+
+  @override
+  Future<Uint8List?> cover({int? maxWidth, int? maxHeight}) async {
+    server.call('seriesCover $id');
+    return null;
+  }
 }
 
 class FakeBook extends KuebikoBook {

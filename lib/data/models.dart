@@ -65,6 +65,9 @@ class Series {
 
   /// In the order of the volumes; `null` until they are loaded.
   List<Book>? books;
+
+  /// The cover of the series (#24), once asked for.
+  Future<Uint8List?>? cover;
 }
 
 class Book {

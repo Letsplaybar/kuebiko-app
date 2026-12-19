@@ -117,6 +117,35 @@ class CoverImage extends StatelessWidget {
   }
 }
 
+/// The cover of a series (#24): the one of its first volume, chosen by the server; [fallback] until it is there.
+class SeriesCoverImage extends StatelessWidget {
+  const SeriesCoverImage({super.key, required this.series, required this.fallback});
+
+  final Series series;
+  final Widget fallback;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: AppScope.read(context).seriesCoverOf(series),
+      builder: (context, snapshot) {
+        final bytes = snapshot.data;
+        if (bytes == null || bytes.isEmpty) return fallback;
+        return Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          gaplessPlayback: true,
+          excludeFromSemantics: true,
+          frameBuilder: (_, image, frame, atOnce) => atOnce || frame != null ? image : fallback,
+          errorBuilder: (_, _, _) => fallback,
+        );
+      },
+    );
+  }
+}
+
 /// Volumes of a series share their pattern.
 class CoverArt extends StatelessWidget {
   const CoverArt({super.key, required this.book, this.withText = true});

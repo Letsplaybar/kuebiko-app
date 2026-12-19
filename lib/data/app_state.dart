@@ -598,6 +598,15 @@ class AppState extends ChangeNotifier {
     }
   }();
 
+  /// The cover of the first volume, from the server; `null` lets the card show its first loaded volume.
+  Future<Uint8List?> seriesCoverOf(Series series) => series.cover ??= () async {
+    try {
+      return await series.source.cover(maxWidth: 480);
+    } catch (_) {
+      return null;
+    }
+  }();
+
   // ------------------------------------------------------------------------- pins and appearance
 
   String get _pinKey => 'design.pinned.$clientName';

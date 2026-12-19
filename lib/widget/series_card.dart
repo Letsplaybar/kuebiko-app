@@ -79,7 +79,15 @@ class _SeriesCardState extends State<SeriesCard> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        if (books.isEmpty) const ColoredBox(color: Brand.shadow) else CoverImage(book: books.first),
+                        if (widget.series.source.hasCover)
+                          SeriesCoverImage(
+                            series: widget.series,
+                            fallback: books.isEmpty ? const ColoredBox(color: Brand.shadow) : CoverImage(book: books.first),
+                          )
+                        else if (books.isEmpty)
+                          const ColoredBox(color: Brand.shadow)
+                        else
+                          CoverImage(book: books.first),
                         if (books.isNotEmpty && done == books.length)
                           const Positioned(right: 6, bottom: 6, child: FinishedMark())
                         else if (done > 0)

@@ -156,6 +156,13 @@ void main() {
     expect(state.books.length, 8);
   });
 
+  testWidgets('series with a cover show the one of the server, the others their first volume', (tester) async {
+    server = FakeServer();
+    server.allSeries.first.hasCover = true;
+    await openApp(tester, '/library/1/series', server: server);
+    expect(server.calls.where((c) => c.startsWith('seriesCover')), ['seriesCover ${server.allSeries.first.id}']);
+  });
+
   testWidgets('a series shows only its books, in their order', (tester) async {
     await open(tester, '/library/1/series');
     await tap(tester, find.text('Nordlicht').last);
