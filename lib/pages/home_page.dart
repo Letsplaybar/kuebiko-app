@@ -4,12 +4,15 @@ import 'package:go_router/go_router.dart';
 import '../data/app_state.dart';
 import '../data/models.dart';
 import '../l10n.dart';
+import '../theme/kuebiko_theme.dart';
 import '../widget/feedback.dart';
+import '../widget/form_parts.dart';
 import '../widget/shelf.dart';
 import 'library_page.dart';
 import 'message_page.dart';
 
-/// The start page: reading goes on across all libraries, then come the rows of each library.
+/// The start page: reading goes on across all libraries, then come the rows of the pinned libraries (#60), as in
+/// Plex; pins stay on each device as the user set them.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -37,7 +40,24 @@ class HomePage extends StatelessWidget {
         children: [
           Shelf(title: l.continueReading, books: state.continueReading()),
           Shelf(title: l.upNext, books: state.nextVolumes()),
-          for (final library in state.libraries) ...[
+          if (state.pinned.isEmpty && state.libraries.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: Dimens.gutter(context), vertical: 12),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 640),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Note(l.pinForHome, icon: Icons.push_pin_outlined),
+                      TextButton(onPressed: () => context.go('/libraries'), child: Text(l.libraries)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          for (final library in state.pinned) ...[
             Shelf(
               title: l.addedIn(library.name),
               books: state.recentlyAdded(library.id),

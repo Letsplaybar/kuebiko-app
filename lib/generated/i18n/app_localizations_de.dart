@@ -827,7 +827,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get pin => 'Ans Menü anheften';
+  String get pin => 'Anheften';
 
   @override
   String get pinHint => 'Hefte Bibliotheken auf der Seite „Bibliotheken“ an.';
@@ -836,7 +836,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pinned => 'Angeheftet';
 
   @override
-  String get pinnedHint => 'Angeheftete Bibliotheken stehen im Menü.';
+  String get pinnedHint =>
+      'Angeheftete Bibliotheken stehen im Menü und mit ihren neuen Büchern auf der Startseite.';
 
   @override
   String get port => 'Port';
@@ -1326,4 +1327,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get libraryAccessHint =>
       'Admins sehen alle. Eine neue Bibliothek sieht nur, wem sie hier freigegeben wird.';
+
+  @override
+  String get pinForHome =>
+      'Hefte Bibliotheken an, damit ihre neuen Bücher hier erscheinen.';
 }

@@ -1520,7 +1520,7 @@ abstract class AppLocalizations {
   /// No description provided for @pin.
   ///
   /// In en, this message translates to:
-  /// **'Pin to the menu'**
+  /// **'Pin'**
   String get pin;
 
   /// No description provided for @pinHint.
@@ -1538,7 +1538,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinnedHint.
   ///
   /// In en, this message translates to:
-  /// **'Pinned libraries are in the menu.'**
+  /// **'Pinned libraries are in the menu and, with their new books, on the start page.'**
   String get pinnedHint;
 
   /// No description provided for @port.
@@ -2338,6 +2338,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Admins see all. A new library is seen only by those it is released to here.'**
   String get libraryAccessHint;
+
+  /// No description provided for @pinForHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin libraries to see their new books here.'**
+  String get pinForHome;
 }
 
 class _AppLocalizationsDelegate

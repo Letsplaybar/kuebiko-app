@@ -313,6 +313,26 @@ void main() {
     expect(find.byType(ReadingBar), findsOneWidget);
   });
 
+  testWidgets('the start page shows the rows of pinned libraries only, in their order (#60)', (tester) async {
+    final state = await open(tester, '/', size: const Size(1440, 4000));
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Neu hinzugefügt in Light Novels'), lessThan(top('Neu hinzugefügt in Manga')));
+
+    state.movePinned(state.library(2)!, 0);
+    await settle(tester);
+    expect(top('Neu hinzugefügt in Manga'), lessThan(top('Neu hinzugefügt in Light Novels')), reason: 'order of the pins');
+
+    state.togglePin(state.library(1)!);
+    await settle(tester);
+    expect(find.text('Neu hinzugefügt in Light Novels'), findsNothing);
+    expect(find.text('Neu hinzugefügt in Manga'), findsOneWidget);
+    expect(find.text('Weiterlesen'), findsOneWidget, reason: 'reading goes on across all libraries');
+
+    state.togglePin(state.library(2)!);
+    await settle(tester);
+    expect(find.text('Hefte Bibliotheken an, damit ihre neuen Bücher hier erscheinen.'), findsOneWidget);
+  });
+
   testWidgets('pinned libraries keep their order after a restart', (tester) async {
     final state = await open(tester, '/libraries');
     expect(state.pinned.map((l) => l.name), ['Light Novels', 'Manga']);

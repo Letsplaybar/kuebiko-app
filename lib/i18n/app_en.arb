@@ -469,10 +469,10 @@
       }
     }
   },
-  "pin": "Pin to the menu",
+  "pin": "Pin",
   "pinHint": "Pin libraries on the page “Libraries”.",
   "pinned": "Pinned",
-  "pinnedHint": "Pinned libraries are in the menu.",
+  "pinnedHint": "Pinned libraries are in the menu and, with their new books, on the start page.",
   "port": "Port",
   "portInvalid": "Number from 1 to 65535",
   "preparing": "Being converted to EPUB",
@@ -795,5 +795,6 @@
     }
   },
   "libraryAccess": "Sees these libraries",
-  "libraryAccessHint": "Admins see all. A new library is seen only by those it is released to here."
+  "libraryAccessHint": "Admins see all. A new library is seen only by those it is released to here.",
+  "pinForHome": "Pin libraries to see their new books here."
 }

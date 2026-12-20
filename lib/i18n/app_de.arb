@@ -236,10 +236,10 @@
   "pdfNovelHint": "Der Text wird aus den Seiten übernommen.",
   "pdfQuestion": "Was für ein PDF ist das?",
   "percentRead": "{percent} % gelesen",
-  "pin": "Ans Menü anheften",
+  "pin": "Anheften",
   "pinHint": "Hefte Bibliotheken auf der Seite „Bibliotheken“ an.",
   "pinned": "Angeheftet",
-  "pinnedHint": "Angeheftete Bibliotheken stehen im Menü.",
+  "pinnedHint": "Angeheftete Bibliotheken stehen im Menü und mit ihren neuen Büchern auf der Startseite.",
   "port": "Port",
   "portInvalid": "Zahl von 1 bis 65535",
   "preparing": "Wird in EPUB umgewandelt",
@@ -372,5 +372,6 @@
   "idInvalid": "Nur eine Zahl",
   "openAt": "Bei {source} öffnen",
   "libraryAccess": "Sieht diese Bibliotheken",
-  "libraryAccessHint": "Admins sehen alle. Eine neue Bibliothek sieht nur, wem sie hier freigegeben wird."
+  "libraryAccessHint": "Admins sehen alle. Eine neue Bibliothek sieht nur, wem sie hier freigegeben wird.",
+  "pinForHome": "Hefte Bibliotheken an, damit ihre neuen Bücher hier erscheinen."
 }

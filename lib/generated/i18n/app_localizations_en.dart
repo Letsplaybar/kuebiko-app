@@ -821,7 +821,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get pin => 'Pin to the menu';
+  String get pin => 'Pin';
 
   @override
   String get pinHint => 'Pin libraries on the page “Libraries”.';
@@ -830,7 +830,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pinned => 'Pinned';
 
   @override
-  String get pinnedHint => 'Pinned libraries are in the menu.';
+  String get pinnedHint =>
+      'Pinned libraries are in the menu and, with their new books, on the start page.';
 
   @override
   String get port => 'Port';
@@ -1318,4 +1319,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get libraryAccessHint =>
       'Admins see all. A new library is seen only by those it is released to here.';
+
+  @override
+  String get pinForHome => 'Pin libraries to see their new books here.';
 }
