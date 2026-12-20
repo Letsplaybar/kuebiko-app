@@ -162,6 +162,7 @@ class AppState extends ChangeNotifier {
     required Connection mysql,
     required Connection redis,
     String anilistToken = '',
+    String anisearchToken = '',
     MailSettings? mail,
   }) async {
     await api.setup(
@@ -176,6 +177,7 @@ class AppState extends ChangeNotifier {
       redisConfig: redis.toRedis(),
       anilistToken: anilistToken.isEmpty ? null : anilistToken,
       smtpConfig: mail?.toConfig(),
+      settings: anisearchToken.isEmpty ? null : api.ServerSettings(anisearchToken: anisearchToken),
     );
     _enter(AppPhase.signedOut);
   }

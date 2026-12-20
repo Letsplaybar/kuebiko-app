@@ -359,6 +359,8 @@ class FakeSettings extends Settings {
     url: Uri.parse('https://books.example.org'),
     scanInterval: 900,
     providerOrder: MetadataProvider.values,
+    anisearchToken: '********',
+    anisearchTokenInvalid: true,
     matchThreshold: .85,
     metadataReview: true,
     keepOriginal: true,
@@ -378,6 +380,7 @@ class FakeSettings extends Settings {
     int? scanInterval,
     String? anilistToken,
     String? googleBooksKey,
+    String? anisearchToken,
     List<MetadataProvider>? providerOrder,
     List<SeriesSource>? seriesSources,
     double? matchThreshold,
@@ -392,6 +395,8 @@ class FakeSettings extends Settings {
       'redis': ?redisConfig?.host,
       'mysql': ?mysqlConfig?.host,
       'sources': ?seriesSources?.map((source) => source.value).toList(),
+      // only a changed token: the mask and an empty field are what the form sends unchanged
+      'anisearch': ?(anisearchToken == null || anisearchToken.isEmpty || anisearchToken == '********' ? null : anisearchToken),
     };
     server.call('settings ${jsonEncode(sent)}');
     return getServerSettings();

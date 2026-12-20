@@ -324,6 +324,16 @@ void main() {
     expect(server.calls.last, 'settings {"sources":[]}');
   });
 
+  testWidgets('a refused aniSearch token is shown and can be replaced', (tester) async {
+    await open(tester, '/settings/metadata');
+    expect(find.text('aniSearch hat den Token abgelehnt. Bis ein neuer eingetragen ist, fragt Kuebiko ohne Token.'), findsOneWidget);
+    final field = find.widgetWithText(TextFormField, 'aniSearch-Token (optional)');
+    await tester.ensureVisible(field);
+    await tester.enterText(field, 'neu');
+    await tap(tester, find.text('Speichern'));
+    expect(server.calls.last, contains('"anisearch":"neu"'));
+  });
+
   testWidgets('only connections the server was not started with are sent', (tester) async {
     await open(tester, '/settings/connections');
     expect(find.textContaining('Verbunden mit mysql:3306'), findsOneWidget);

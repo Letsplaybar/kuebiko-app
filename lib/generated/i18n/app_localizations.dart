@@ -455,6 +455,24 @@ abstract class AppLocalizations {
   /// **'For metadata from AniList. Works without a token, too.'**
   String get anilistTokenHint;
 
+  /// No description provided for @anisearchToken.
+  ///
+  /// In en, this message translates to:
+  /// **'aniSearch token'**
+  String get anisearchToken;
+
+  /// No description provided for @anisearchTokenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For series details from aniSearch: more requests. Works without a token, too.'**
+  String get anisearchTokenHint;
+
+  /// No description provided for @anisearchTokenRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'aniSearch refused the token. Until a new one is entered, Kuebiko asks without a token.'**
+  String get anisearchTokenRefused;
+
   /// No description provided for @appearance.
   ///
   /// In en, this message translates to:

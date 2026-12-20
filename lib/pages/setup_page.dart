@@ -39,6 +39,7 @@ class _SetupPageState extends State<SetupPage> {
   bool _useMail = false;
   bool _running = false;
   String _anilistToken = '';
+  String _anisearchToken = '';
   int _interval = 900;
   late String _url = AppScope.read(context).origin.origin;
   late final Connection _mysql = _connection('mysql', Connection.mysql());
@@ -74,6 +75,7 @@ class _SetupPageState extends State<SetupPage> {
         mysql: _mysql,
         redis: _redis,
         anilistToken: _anilistToken,
+        anisearchToken: _anisearchToken,
         mail: _useMail ? _mail : null,
       ),
       done: context.l10n.setupDone,
@@ -158,6 +160,13 @@ class _SetupPageState extends State<SetupPage> {
             help: l.anilistTokenHint,
             onChanged: (v) => _anilistToken = v.trim(),
           ),
+          AppField(
+            label: l.optional(l.anisearchToken),
+            initial: _anisearchToken,
+            secret: true,
+            help: l.anisearchTokenHint,
+            onChanged: (v) => _anisearchToken = v.trim(),
+          ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(l.sendMails),
@@ -175,6 +184,7 @@ class _SetupPageState extends State<SetupPage> {
           _Summary(l.publicAddress, _url),
           _Summary(l.scanInterval, scanIntervals(l, _interval)[_interval]!),
           _Summary(l.anilistToken, _anilistToken.isEmpty ? l.notGiven : l.given),
+          _Summary(l.anisearchToken, _anisearchToken.isEmpty ? l.notGiven : l.given),
           _Summary(l.mail, _useMail ? _mail.host : l.off),
           Note(l.setupNote),
         ];

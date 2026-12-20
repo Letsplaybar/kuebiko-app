@@ -199,6 +199,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'For metadata from AniList. Works without a token, too.';
 
   @override
+  String get anisearchToken => 'aniSearch token';
+
+  @override
+  String get anisearchTokenHint =>
+      'For series details from aniSearch: more requests. Works without a token, too.';
+
+  @override
+  String get anisearchTokenRefused =>
+      'aniSearch refused the token. Until a new one is entered, Kuebiko asks without a token.';
+
+  @override
   String get appearance => 'Appearance';
 
   @override

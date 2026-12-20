@@ -443,6 +443,7 @@ class _MetadataFormState extends State<_MetadataForm> {
   late double _threshold = (widget.settings.matchThreshold ?? .85).clamp(.5, 1);
   late String _anilist = widget.settings.anilistToken ?? '';
   late String _google = widget.settings.googleBooksKey ?? '';
+  late String _anisearch = widget.settings.anisearchToken ?? '';
 
   static const _names = {
     MetadataProvider.anilist: 'AniList',
@@ -466,6 +467,7 @@ class _MetadataFormState extends State<_MetadataForm> {
         matchThreshold: _threshold,
         anilistToken: _anilist,
         googleBooksKey: _google,
+        anisearchToken: _anisearch,
       ),
       children: [
         Text(l.providerOrder, style: text.titleLarge),
@@ -538,6 +540,13 @@ class _MetadataFormState extends State<_MetadataForm> {
           initial: _google,
           secret: true,
           onChanged: (v) => _google = v.trim(),
+        ),
+        AppField(
+          label: l.optional(l.anisearchToken),
+          initial: _anisearch,
+          secret: true,
+          help: widget.settings.anisearchTokenInvalid == true ? l.anisearchTokenRefused : l.anisearchTokenHint,
+          onChanged: (v) => _anisearch = v.trim(),
         ),
       ],
     );
