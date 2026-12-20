@@ -12,6 +12,10 @@ abstract interface class FileStore {
 
   Future<Uint8List> read(String name);
 
+  /// The path of the file on the device, so that a book can be read from it without holding it in memory (#68);
+  /// null in a browser.
+  Future<String?> pathOf(String name);
+
   /// Replaces the file only once [content] has arrived completely.
   Future<void> write(String name, Stream<List<int>> content);
 

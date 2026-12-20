@@ -16,6 +16,10 @@ class MemoryFileStore implements FileStore {
   @override
   Stream<List<int>> openRead(String name) => Stream.value(_get(name));
 
+  /// Only in memory: there is no file to read from.
+  @override
+  Future<String?> pathOf(String name) async => null;
+
   @override
   Future<Uint8List> read(String name) async => _get(name);
 

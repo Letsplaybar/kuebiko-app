@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:epubx_kuebiko/epubx_kuebiko.dart' as epubx;
 import 'package:file_picker/file_picker.dart';
 import 'package:kuebiko_client/kuebiko_client.dart';
@@ -60,7 +61,9 @@ class StorageService {
     ({BookMeta meta, BookHints hints})? parsed;
     if (file.name.toLowerCase().endsWith('.epub')) {
       try {
-        parsed = await EbookService.parseEpubMeta(file.name, file.readAsByteStream(), size);
+        // from the file where there is one: a whole book in memory is too much for a phone (#68)
+        final path = kIsWeb ? null : file.path;
+        parsed = await EbookService.parseEpubMeta(file.name, file.readAsByteStream(), size, path: path);
       } catch (_) {
         // handled below
       }
@@ -179,6 +182,11 @@ class StorageService {
   Future<epubx.EpubBookRef> _getRawEpubObject(Book book) async {
     if (!(await ebookIsDownloaded(book))) {
       throw Exception('ebook file doesnt exists');
+    }
+    // read from the file on a device, only in a browser from memory (#68)
+    final path = await files.pathOf(fileName(book));
+    if (path != null) {
+      return await openEpubAt(path);
     }
     return await openEpub(
         files.openRead(fileName(book)),

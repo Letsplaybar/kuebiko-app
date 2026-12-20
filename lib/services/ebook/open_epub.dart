@@ -15,8 +15,14 @@ import 'package:path/path.dart' as p;
 
 /// Like [EpubReader.openBookStream], but a missing or broken table of contents only means that there are no chapters.
 /// Webtoons from Toomics for example name their only page as table of contents, and there is none in it.
-Future<EpubBookRef> openEpub(Stream<List<int>> bytes, int length) async {
-  final archive = ZipDecoder().decodeStream(await InputFileStream.asRamFile(bytes.cast<Uint8List>(), length));
+Future<EpubBookRef> openEpub(Stream<List<int>> bytes, int length) async =>
+    _open(ZipDecoder().decodeStream(await InputFileStream.asRamFile(bytes.cast<Uint8List>(), length)));
+
+/// The same from a file on the device: only the parts that are read come into memory, not the whole book (#68).
+/// Not in a browser, which has no files.
+Future<EpubBookRef> openEpubAt(String path) async => _open(ZipDecoder().decodeStream(InputFileStream(path)));
+
+Future<EpubBookRef> _open(Archive archive) async {
   final packagePath = (await RootFilePathReader.getRootFilePath(archive))!;
   final folder = ZipPathUtils.getDirectoryPath(packagePath);
   final package = await PackageReader.readPackage(archive, packagePath);

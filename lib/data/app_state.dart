@@ -733,14 +733,20 @@ class AppState extends ChangeNotifier {
   }
 
   /// Saves the file of a book where the user wants it; a browser puts it into its downloads.
+  /// The file goes to the disk piece by piece where the platform can do that (#68); only a browser needs it whole.
   Future<bool> download(Book book, api.Formats format) async {
     final file = await book.source.download(format);
+    final name = file.filename ?? '${book.name}.${format.name}';
+    if (FilePicker.supportsSaveFileFromStream) {
+      final saved = await FilePicker.saveFileFromStream(
+        fileName: name,
+        data: file.stream.map((chunk) => chunk is Uint8List ? chunk : Uint8List.fromList(chunk)),
+      );
+      return web || saved != null;
+    }
     final bytes = BytesBuilder(copy: false);
     await file.stream.forEach(bytes.add);
-    final saved = await FilePicker.saveFile(
-      fileName: file.filename ?? '${book.name}.${format.name}',
-      bytes: bytes.takeBytes(),
-    );
+    final saved = await FilePicker.saveFile(fileName: name, bytes: bytes.takeBytes());
     return web || saved != null;
   }
 

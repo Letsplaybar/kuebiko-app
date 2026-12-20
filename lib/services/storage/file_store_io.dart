@@ -23,6 +23,9 @@ class DeviceFileStore implements FileStore {
   Future<Uint8List> read(String name) async => (await _file(name)).readAsBytes();
 
   @override
+  Future<String?> pathOf(String name) async => (await _file(name)).path;
+
+  @override
   Future<void> write(String name, Stream<List<int>> content) async {
     // an interrupted download must not look like a finished one
     final File part = await _file('$name.part');

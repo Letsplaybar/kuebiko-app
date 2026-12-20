@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -346,7 +347,9 @@ class FakeBook extends KuebikoBook {
   Future<KuebikoDownload> download([Formats? format]) async {
     server.call('download $id ${format?.name}');
     final bytes = File('test/assets/novel.epub').readAsBytesSync();
-    return KuebikoDownload(stream: Stream.value(bytes), length: bytes.length, filename: '$name.epub');
+    // in pieces, as from the network
+    final chunks = [for (var i = 0; i < bytes.length; i += 16 * 1024) bytes.sublist(i, min(i + 16 * 1024, bytes.length))];
+    return KuebikoDownload(stream: Stream.fromIterable(chunks), length: bytes.length, filename: '$name.epub');
   }
 
   @override

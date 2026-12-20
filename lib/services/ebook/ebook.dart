@@ -35,10 +35,16 @@ final class EbookService {
 
   /// [meta] is for libraries on this device. A server reads the file itself, so [hints] only has what it
   /// cannot find there: the pages as this app counts them and the volume, if it is only part of the title.
-  static Future<({BookMeta meta, BookHints hints})?> parseEpubMeta(String filename, Stream<List<int>> data, int length) async {
+  /// With [path] the book is read from the file, else from [data] in memory (#68).
+  static Future<({BookMeta meta, BookHints hints})?> parseEpubMeta(
+    String filename,
+    Stream<List<int>> data,
+    int length, {
+    String? path,
+  }) async {
     epubx.EpubBookRef ebook;
     try {
-      ebook = await openEpub(data, length);
+      ebook = path != null ? await openEpubAt(path) : await openEpub(data, length);
     } catch (e) {
       return null;
     }
