@@ -396,5 +396,6 @@
       }
     }
   },
-  "lastVolume": "Das war der letzte Band dieser Serie."
+  "lastVolume": "Das war der letzte Band dieser Serie.",
+  "letterBar": "Buchstaben zum Springen"
 }

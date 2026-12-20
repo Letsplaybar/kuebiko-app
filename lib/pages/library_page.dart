@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../l10n.dart';
 import '../theme/kuebiko_theme.dart';
 import '../widget/feedback.dart';
+import '../widget/letter_grid.dart';
 import '../widget/library_menu.dart';
 import '../widget/pin_button.dart';
 import '../widget/poster_grid.dart';
@@ -23,17 +24,23 @@ enum LibraryTab {
 }
 
 class LibraryPage extends StatelessWidget {
-  const LibraryPage({super.key, required this.library, required this.tab, this.sort});
+  const LibraryPage({super.key, required this.library, required this.tab, this.sort, this.descending});
 
   final Library library;
   final LibraryTab tab;
 
-  /// Sorting of the list of all books, from the address (`/library/1/all?sort=upload`).
+  /// Sorting of the list of all books, from the address (`/library/1/all?sort=upload&order=asc`).
   final BookSort? sort;
+  final bool? descending;
 
   /// The list of all books of [library], sorted by [sort].
-  static String allBooks(int library, [BookSort? sort]) =>
-      '/library/$library/all${sort == null ? '' : '?sort=${sort.name}'}';
+  static String allBooks(int library, [BookSort? sort, bool? descending]) {
+    final query = [
+      if (sort != null) 'sort=${sort.name}',
+      if (descending != null && (sort == null || descending != sort.newestFirst)) 'order=${descending ? 'desc' : 'asc'}',
+    ];
+    return '/library/$library/all${query.isEmpty ? '' : '?${query.join('&')}'}';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,36 +82,40 @@ class LibraryPage extends StatelessWidget {
           header: header,
           books: state.inLibrary(library.id),
           initialSort: sort ?? BookSort.name,
+          initialDescending: descending,
           // in the address, so that back and reload keep it
-          onSort: (sort) => GoRouter.of(context).replace(allBooks(library.id, sort)),
+          onSort: (sort, descending) => GoRouter.of(context).replace(allBooks(library.id, sort, descending)),
+          letters: true,
+          placeKey: 'library.${library.id}.all',
         );
       case LibraryTab.series:
         final series = state.seriesOf(library.id);
-        return CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(child: header),
-            if (series.isEmpty && state.error != null)
-              SliverToBoxAdapter(child: ErrorPanel(error: state.error!, onRetry: state.load))
-            else if (series.isEmpty && state.isLoading)
-              const SliverToBoxAdapter(
-                child: Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator())),
-              )
-            else if (series.isEmpty)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: MessagePage(
-                  title: l.noSeriesTitle,
-                  text: l.noSeriesText,
+        if (series.isEmpty) {
+          return CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(child: header),
+              if (state.error != null)
+                SliverToBoxAdapter(child: ErrorPanel(error: state.error!, onRetry: state.load))
+              else if (state.isLoading)
+                const SliverToBoxAdapter(
+                  child: Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator())),
+                )
+              else
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: MessagePage(title: l.noSeriesTitle, text: l.noSeriesText),
                 ),
-              )
-            else ...[
-              const SliverToBoxAdapter(child: SizedBox(height: 20)),
-              SliverPosterGrid(
-                itemCount: series.length,
-                itemBuilder: (_, i) => SeriesCard(series: series[i]),
-              ),
             ],
-          ],
+          );
+        }
+        return LetterGrid(
+          key: ValueKey('series ${library.id}'),
+          headers: [SliverToBoxAdapter(child: header), const SliverToBoxAdapter(child: SizedBox(height: 20))],
+          itemCount: series.length,
+          itemBuilder: (_, i) => SeriesCard(series: series[i]),
+          letterOf: (i) => letterOf(series[i].name),
+          idOf: (i) => '${series[i].id}',
+          placeKey: 'library.${library.id}.series',
         );
     }
   }

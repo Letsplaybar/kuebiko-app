@@ -9,6 +9,8 @@ import 'package:kuebiko_web_client/data/models.dart';
 import 'package:kuebiko_web_client/widget/book_card.dart';
 import 'package:kuebiko_web_client/widget/cover.dart';
 import 'package:kuebiko_web_client/widget/poster_grid.dart';
+import 'package:kuebiko_web_client/widget/letter_grid.dart';
+import 'package:kuebiko_web_client/pages/library_page.dart';
 
 import 'fakes.dart';
 
@@ -383,6 +385,56 @@ void main() {
     }
     await open(tester, '/library/1', admin: false, readOnly: {2});
     expect(find.byTooltip('In „Light Novels“ hochladen'), findsOneWidget);
+  });
+
+  test('titles stand under their first letter, others under # (#46)', () {
+    expect(['Ärger', 'kupfer', ' Nordlicht', '7 Seeds', 'ワンピース', '', '¡Hola!'].map(letterOf),
+        ['A', 'K', 'N', '#', '#', '#', '#']);
+  });
+
+  testWidgets('the letter bar jumps to the titles of a letter and follows the place (#46)', (tester) async {
+    final state = await open(tester, '/library/1/all', size: const Size(360, 740));
+    Finder letter(String text) => find.descendant(of: find.byType(LetterBar), matching: find.text(text));
+    expect(letter('N'), findsOneWidget);
+    final scroll = tester.state<ScrollableState>(
+      find.descendant(of: find.byType(LetterGrid), matching: find.byType(Scrollable)).first,
+    );
+    expect(scroll.position.pixels, 0);
+    // a letter without titles leads nowhere
+    await tester.tap(letter('Q'));
+    await settle(tester);
+    expect(scroll.position.pixels, 0);
+    await tester.tap(letter('N'));
+    await settle(tester);
+    expect(scroll.position.pixels, greaterThan(0));
+    final place = tester.getTopLeft(find.text('Nordlicht 1')).dy;
+    expect(place, lessThan(700), reason: 'on the screen');
+    expect(tester.widget<Text>(letter('N')).style?.fontWeight, FontWeight.w800, reason: 'the place is marked');
+
+    // a reload leads back to the same title
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpWidget(appFor(state, '/library/1/all'));
+    await settle(tester);
+    await settle(tester);
+    expect(tester.getTopLeft(find.text('Nordlicht 1')).dy, closeTo(place, 1));
+
+    // dates have no letters
+    await tester.pumpWidget(appFor(state, '/library/1/all?sort=upload'));
+    await settle(tester);
+    expect(find.byType(LetterBar), findsNothing);
+    // series have their bar, too
+    await tester.pumpWidget(appFor(state, '/library/1/series'));
+    await settle(tester);
+    expect(letter('L'), findsOneWidget);
+  });
+
+  testWidgets('the direction of the list is kept in the address (#46)', (tester) async {
+    await open(tester, '/library/1/all');
+    await tap(tester, find.byTooltip('Aufsteigend'));
+    final router = GoRouter.of(tester.element(find.byType(LetterGrid)));
+    expect(router.routerDelegate.currentConfiguration.uri.toString(), '/library/1/all?sort=name&order=desc');
+    expect(LibraryPage.allBooks(1, BookSort.upload), '/library/1/all?sort=upload');
+    expect(LibraryPage.allBooks(1, BookSort.upload, false), '/library/1/all?sort=upload&order=asc');
   });
 
   testWidgets('a library is created with a folder, scanned and removed', (tester) async {

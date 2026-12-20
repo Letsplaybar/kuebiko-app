@@ -2398,6 +2398,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That was the last volume of this series.'**
   String get lastVolume;
+
+  /// No description provided for @letterBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters to jump to'**
+  String get letterBar;
 }
 
 class _AppLocalizationsDelegate

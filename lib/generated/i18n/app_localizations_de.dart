@@ -1362,4 +1362,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get lastVolume => 'Das war der letzte Band dieser Serie.';
+
+  @override
+  String get letterBar => 'Buchstaben zum Springen';
 }

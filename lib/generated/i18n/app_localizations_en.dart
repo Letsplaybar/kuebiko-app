@@ -1353,4 +1353,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lastVolume => 'That was the last volume of this series.';
+
+  @override
+  String get letterBar => 'Letters to jump to';
 }

@@ -819,5 +819,6 @@
       }
     }
   },
-  "lastVolume": "That was the last volume of this series."
+  "lastVolume": "That was the last volume of this series.",
+  "letterBar": "Letters to jump to"
 }

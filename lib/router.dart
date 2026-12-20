@@ -38,7 +38,14 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
   GoRoute library(String path, LibraryTab tab) => page(path, (context, state) {
     final library = AppScope.of(context).library(id(state));
     final sort = BookSort.parse(state.uri.queryParameters['sort']);
-    return library == null ? missing(context) : LibraryPage(library: library, tab: tab, sort: sort);
+    final descending = switch (state.uri.queryParameters['order']) {
+      'desc' => true,
+      'asc' => false,
+      _ => null,
+    };
+    return library == null
+        ? missing(context)
+        : LibraryPage(library: library, tab: tab, sort: sort, descending: descending);
   });
 
   GoRoute admin(String path, Widget child) => page(path, (context, _) {
