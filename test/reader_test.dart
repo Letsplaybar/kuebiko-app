@@ -6,10 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
 import 'package:kuebiko_web_client/enum/page_side.dart';
 import 'package:kuebiko_web_client/services/ebook/page_sides.dart';
 import 'package:kuebiko_web_client/services/reader/fullscreen.dart';
+import 'package:kuebiko_web_client/services/reader/next_volume.dart';
+import 'package:kuebiko_web_client/data/models.dart';
 import 'package:kuebiko_web_client/services/reader/reading_progress.dart';
 import 'package:kuebiko_web_client/services/storage/storage.dart';
 import 'package:kuebiko_web_client/widget/reader/page_turner.dart';
@@ -27,16 +30,17 @@ void main() {
     int page = 0,
     Size size = const Size(375, 760),
     String file = 'novel',
+    int id = 2,
   }) async {
     server = FakeServer();
-    server.books[1].page = page;
+    server.books[id - 1].page = page;
     state = await openApp(tester, '/', server: server, size: size);
     // unpacking the file is real work, outside of the time of the test
     await tester.runAsync(() async {
-      await StorageService.service.files.write('home-2.epub', File('test/assets/$file.epub').openRead());
+      await StorageService.service.files.write('home-$id.epub', File('test/assets/$file.epub').openRead());
     });
     await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(appFor(state, '/read/2'));
+    await tester.pumpWidget(appFor(state, '/read/$id'));
     for (var i = 0; i < 40 && find.byType(PageTurner).evaluate().isEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
       await tester.pump(const Duration(milliseconds: 60));
@@ -46,6 +50,85 @@ void main() {
   }
 
   PageTurner turner(WidgetTester tester) => tester.widget(find.byType(PageTurner));
+
+  /// To the last page and one tap further.
+  Future<void> pastTheEnd(WidgetTester tester) async {
+    await tester.drag(find.byType(Slider), const Offset(500, 0));
+    await settle(tester);
+    expect(find.text('Ende des Bandes'), findsNothing);
+    await tester.tapAt(const Offset(350, 380));
+    await settle(tester);
+  }
+
+  testWidgets('after the last page the next volume is offered; read on saves this one and opens it (#40)', (
+    tester,
+  ) async {
+    await read(tester);
+    await tester.runAsync(() async {
+      await StorageService.service.files.write('home-3.epub', File('test/assets/novel.epub').openRead());
+    });
+    await pastTheEnd(tester);
+    expect(find.text('Ende des Bandes'), findsOneWidget);
+    expect(find.text('Laternen 3'), findsOneWidget);
+    expect(find.text('Band 3'), findsOneWidget);
+    expect(find.textContaining('nicht da'), findsNothing);
+    // back to the last page, and never on without a tap on "Read on"
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await settle(tester);
+    expect(find.text('Ende des Bandes'), findsNothing);
+    expect(turner(tester).page, turner(tester).pageCount);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await settle(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await settle(tester);
+    expect(find.text('Ende des Bandes'), findsOneWidget);
+
+    await tap(tester, find.text('Weiterlesen'));
+    for (var i = 0; i < 40 && find.text('Ende des Bandes').evaluate().isNotEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    for (var i = 0; i < 40 && find.byType(PageTurner).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+    await settle(tester);
+    // at its own place: the server has it at 42 %
+    expect(turner(tester).page / turner(tester).pageCount, closeTo(.42, .05));
+    expect(find.text('Laternen 3'), findsOneWidget);
+    expect(state.book(2)!.isFinished, isTrue);
+    // closing leads to the volume read last, not back through the ones before
+    await tap(tester, find.byTooltip('Buch schließen'));
+    expect(find.byType(PageTurner), findsNothing);
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/book/3');
+  });
+
+  testWidgets('after the last volume there is no "Read on", only the way to the series (#40)', (tester) async {
+    await read(tester, id: 4);
+    await pastTheEnd(tester);
+    expect(find.text('Das war der letzte Band dieser Serie.'), findsOneWidget);
+    expect(find.text('Weiterlesen'), findsNothing);
+    expect(find.text('Zur Serie'), findsOneWidget);
+    expect(find.text('Zurück zur letzten Seite'), findsOneWidget);
+  });
+
+  testWidgets('the next volume follows the numbers and tells of a gap (#40)', (tester) async {
+    final server = FakeServer();
+    Book volume(int id, num? number) =>
+        Book(id: id, libraryId: 1, source: server.books[0])..number = number;
+    Future<void> none(Book _) async {}
+    final four = volume(1, 4);
+    var next = await findNextVolume(four, [volume(9, 3), four, volume(2, 4), volume(3, 4.5), volume(4, 6)], none);
+    expect((next.book?.id, next.missing), (3, null), reason: 'another edition of 4 is skipped, 4,5 follows');
+    next = await findNextVolume(four, [four, volume(4, 6)], none);
+    expect((next.book?.id, next.missing), (4, 5));
+    next = await findNextVolume(four, [volume(9, 1), four], none);
+    expect(next.book, isNull);
+    next = await findNextVolume(volume(5, null), [volume(5, null), volume(6, null)], none);
+    expect(next.book?.id, 6, reason: 'without numbers the order of the server');
+    expect(volumeNumber(4.5, 'de'), '4,5');
+    expect(volumeNumber(4.0, 'en'), '4');
+  });
 
   testWidgets('a book opens where it was left on the server', (tester) async {
     await read(tester, page: 50);
@@ -364,6 +447,10 @@ void main() {
       }
       expect(server.books[1].page, 100);
       expect(state.book(2)!.isFinished, isTrue);
+      // the offer of the next volume stands at the end of the text (#40)
+      expect(find.text('Ende des Bandes'), findsOneWidget);
+      expect(find.text('Weiterlesen'), findsOneWidget);
+      expect(find.text('Zurück zur letzten Seite'), findsNothing);
     });
   }
 

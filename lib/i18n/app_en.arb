@@ -805,5 +805,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "endOfVolume": "End of the volume",
+  "readOn": "Read on",
+  "toSeries": "To the series",
+  "toBook": "To the book",
+  "backToLastPage": "Back to the last page",
+  "volumeMissing": "Volume {number} is not there",
+  "@volumeMissing": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "lastVolume": "That was the last volume of this series."
 }

@@ -2356,6 +2356,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'May upload into {library}'**
   String mayUploadTo(String library);
+
+  /// No description provided for @endOfVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'End of the volume'**
+  String get endOfVolume;
+
+  /// No description provided for @readOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on'**
+  String get readOn;
+
+  /// No description provided for @toSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'To the series'**
+  String get toSeries;
+
+  /// No description provided for @toBook.
+  ///
+  /// In en, this message translates to:
+  /// **'To the book'**
+  String get toBook;
+
+  /// No description provided for @backToLastPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the last page'**
+  String get backToLastPage;
+
+  /// No description provided for @volumeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume {number} is not there'**
+  String volumeMissing(String number);
+
+  /// No description provided for @lastVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'That was the last volume of this series.'**
+  String get lastVolume;
 }
 
 class _AppLocalizationsDelegate

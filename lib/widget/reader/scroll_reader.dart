@@ -12,6 +12,7 @@ class ScrollReader extends StatefulWidget {
     required this.onTap,
     this.maxWidth = double.infinity,
     this.line = 0,
+    this.footer,
   });
 
   final int start;
@@ -26,12 +27,16 @@ class ScrollReader extends StatefulWidget {
   /// Where the item that is read lies, as part of the height: 0 is the upper edge.
   final double line;
 
+  /// After the last item, like the offer of the next volume (#40). It does not count as content.
+  final Widget? footer;
+
   @override
   State<ScrollReader> createState() => ScrollReaderState();
 }
 
 class ScrollReaderState extends State<ScrollReader> {
   static const _after = ValueKey('after');
+  final _footer = GlobalKey();
 
   late int _anchor = widget.start;
   var _controller = ScrollController();
@@ -91,7 +96,9 @@ class ScrollReaderState extends State<ScrollReader> {
       final bottom = rendered.localToGlobal(Offset(0, rendered.size.height), ancestor: box).dy;
       if (bottom > line && (item == null || index < item)) item = index;
     }
-    final atEnd = _controller.position.extentAfter <= 1;
+    final footer = _footer.currentContext?.findRenderObject();
+    final below = footer is RenderBox && footer.hasSize ? footer.size.height : 0.0;
+    final atEnd = _controller.position.extentAfter <= below + 1;
     widget.onItem(item ?? widget.count - 1, atEnd: atEnd, settled: settled);
   }
 
@@ -135,6 +142,11 @@ class ScrollReaderState extends State<ScrollReader> {
                 itemCount: widget.count - _anchor,
                 itemBuilder: (_, index) => _item(_anchor + index),
               ),
+              if (widget.footer case final footer?)
+                SliverToBoxAdapter(
+                  // taps on the offer are its own, not the menu's
+                  child: GestureDetector(onTap: () {}, child: KeyedSubtree(key: _footer, child: footer)),
+                ),
             ],
           ),
         ),

@@ -109,7 +109,9 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
       page('/password-forget', (_, _) => const ForgotPasswordPage()),
       page('/read/:id', (context, state) {
         final book = AppScope.of(context).book(id(state));
-        return book == null ? Scaffold(body: missing(context)) : ReaderPage(key: ValueKey(book.id), book: book);
+        return book == null
+            ? Scaffold(body: missing(context))
+            : ReaderPage(key: ValueKey(book.id), book: book, continued: state.uri.queryParameters['continued'] == '1');
       }),
     ],
   );

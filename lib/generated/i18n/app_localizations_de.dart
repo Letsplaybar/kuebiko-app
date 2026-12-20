@@ -1339,4 +1339,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String mayUploadTo(String library) {
     return 'Darf in $library hochladen';
   }
+
+  @override
+  String get endOfVolume => 'Ende des Bandes';
+
+  @override
+  String get readOn => 'Weiterlesen';
+
+  @override
+  String get toSeries => 'Zur Serie';
+
+  @override
+  String get toBook => 'Zum Buch';
+
+  @override
+  String get backToLastPage => 'Zurück zur letzten Seite';
+
+  @override
+  String volumeMissing(String number) {
+    return 'Band $number ist nicht da';
+  }
+
+  @override
+  String get lastVolume => 'Das war der letzte Band dieser Serie.';
 }

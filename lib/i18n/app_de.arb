@@ -382,5 +382,19 @@
         "type": "String"
       }
     }
-  }
+  },
+  "endOfVolume": "Ende des Bandes",
+  "readOn": "Weiterlesen",
+  "toSeries": "Zur Serie",
+  "toBook": "Zum Buch",
+  "backToLastPage": "Zurück zur letzten Seite",
+  "volumeMissing": "Band {number} ist nicht da",
+  "@volumeMissing": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "lastVolume": "Das war der letzte Band dieser Serie."
 }

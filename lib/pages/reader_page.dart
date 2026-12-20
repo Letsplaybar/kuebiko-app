@@ -16,10 +16,12 @@ import '../l10n.dart';
 import '../services/ebook/pagination.dart';
 import '../services/ebook/reader_interface.dart';
 import '../services/reader/fullscreen.dart';
+import '../services/reader/next_volume.dart';
 import '../services/reader/reader_cache.dart';
 import '../services/storage/storage.dart';
 import '../theme/kuebiko_theme.dart';
 import '../widget/feedback.dart';
+import '../widget/reader/end_of_volume.dart';
 import '../widget/reader/page_turner.dart';
 import '../widget/reader/scroll_reader.dart';
 import 'reader/content/image.dart';
@@ -38,9 +40,12 @@ enum Paper {
 /// Loads a book onto this device if needed, lays it out for the size of the window and shows it as
 /// a book whose pages turn.
 class ReaderPage extends StatefulWidget {
-  const ReaderPage({super.key, required this.book});
+  const ReaderPage({super.key, required this.book, this.continued = false});
 
   final Book book;
+
+  /// Opened with "Read on" from the volume before (#40): closing leads to this book, not back through those.
+  final bool continued;
 
   @override
   State<ReaderPage> createState() => _ReaderPageState();
@@ -72,6 +77,13 @@ class _ReaderPageState extends State<ReaderPage> {
   final Map<int, double> _aspects = {};
 
   bool _bars = true;
+
+  /// After the last page: the offer of the next volume is shown (#40).
+  bool _atEnd = false;
+
+  /// The volume after this one, once it was looked for.
+  NextVolume? _following;
+
   Paper? _paper;
   double _spacing = 1.5;
 
@@ -161,6 +173,7 @@ class _ReaderPageState extends State<ReaderPage> {
           Paper.values.where((p) => p.name == paper).firstOrNull ??
           (Theme.of(context).brightness == Brightness.dark ? Paper.dark : Paper.cream);
       await state.loadDetails(_book).catchError((_) {});
+      unawaited(_findNext());
       await for (final progress in state.store(_book)) {
         if (!mounted) return;
         setState(() => _loading = progress);
@@ -231,8 +244,65 @@ class _ReaderPageState extends State<ReaderPage> {
     _resize = Timer(first ? Duration.zero : const Duration(milliseconds: 250), _restyle);
   }
 
-  void _next() => _scrolls ? _scroller.currentState?.step(true) : _turner.currentState?.next();
-  void _previous() => _scrolls ? _scroller.currentState?.step(false) : _turner.currentState?.previous();
+  void _next() {
+    // never on to the next volume without a tap on "Read on"
+    if (_atEnd) return;
+    _scrolls ? _scroller.currentState?.step(true) : _turner.currentState?.next();
+  }
+
+  void _previous() {
+    if (_atEnd) return setState(() => _atEnd = false);
+    _scrolls ? _scroller.currentState?.step(false) : _turner.currentState?.previous();
+  }
+
+  /// Looks for the next volume of the series while the book is read.
+  Future<void> _findNext() async {
+    final state = AppScope.read(context);
+    final series = state.series(_book.seriesId);
+    if (series == null) return;
+    try {
+      final volumes = await state.loadBooksOf(series);
+      final following = await findNextVolume(_book, volumes, state.loadDetails);
+      if (mounted) setState(() => _following = following);
+    } catch (_) {
+      if (mounted) setState(() => _following = const NextVolume());
+    }
+  }
+
+  /// Turned on from the last page: the book is read.
+  void _showEnd() {
+    final layout = _layout;
+    if (layout == null) return;
+    AppScope.read(context).savePosition(_book, layout.elementCount, layout.elementCount);
+    setState(() => _atEnd = true);
+  }
+
+  /// Saves this volume as read and opens [next] in place of it, at its own place.
+  Future<void> _readOn(Book next) async {
+    final layout = _layout;
+    if (layout != null) {
+      await AppScope.read(context).savePosition(_book, layout.elementCount, layout.elementCount).catchError((_) {});
+    }
+    if (!mounted) return;
+    context.pushReplacement('/read/${next.id}?continued=1');
+  }
+
+  void _leave(String path) {
+    if (_fullscreen) {
+      _fullscreen = false;
+      setFullscreen(false);
+    }
+    context.go(path);
+  }
+
+  Widget _endOfVolume({required bool back}) => EndOfVolume(
+    next: _following,
+    ink: _paper!.ink,
+    onReadOn: _readOn,
+    onSeries: _book.seriesId == null ? null : () => _leave('/series/${_book.seriesId}'),
+    onBook: _book.seriesId == null ? () => _leave('/book/${_book.id}') : null,
+    onBack: back ? _previous : null,
+  );
 
   /// For the slider and the chapters.
   void _goTo(int page) {
@@ -300,7 +370,8 @@ class _ReaderPageState extends State<ReaderPage> {
       _fullscreen = false;
       setFullscreen(false);
     }
-    context.canPop() ? context.pop() : context.go('/book/${_book.id}');
+    // after "Read on" the volumes before are not on the way back
+    !widget.continued && context.canPop() ? context.pop() : context.go('/book/${_book.id}');
   }
 
   Future<void> _showChapters() {
@@ -483,6 +554,7 @@ class _ReaderPageState extends State<ReaderPage> {
         line: .33,
         onItem: _scrolled,
         onTap: _toggleBars,
+        footer: _endOfVolume(back: false),
         builder: (context, index) {
           if (_pictureOf(index + 1) case final picture?) {
             return picture.renderInColumn(fill: true, aspect: _aspectOf(index + 1));
@@ -503,6 +575,7 @@ class _ReaderPageState extends State<ReaderPage> {
       maxWidth: 720,
       onItem: _scrolled,
       onTap: _toggleBars,
+      footer: _endOfVolume(back: false),
       builder: (context, index) => DefaultTextStyle(
         style: _textStyle,
         child: Padding(
@@ -562,18 +635,34 @@ class _ReaderPageState extends State<ReaderPage> {
             if (_scrolls) return KeyedSubtree(key: ObjectKey(layout), child: _column(layout));
             return Listener(
               onPointerSignal: _wheelTurn,
-              child: PageTurner(
-              key: _turner,
-              page: _page,
-              pageCount: layout.pages.length,
-              spread: _isSpread,
-              rightToLeft: _rightToLeft,
-              paper: _comic ? Colors.white : _paper!.ground,
-              aspectOf: _comic ? _aspectOf : null,
-              sideOf: (page) => layout.sides[page],
-              onPage: _turn,
-              onTapMiddle: _toggleBars,
-              builder: _pageWidget,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  PageTurner(
+                    key: _turner,
+                    page: _page,
+                    pageCount: layout.pages.length,
+                    spread: _isSpread,
+                    rightToLeft: _rightToLeft,
+                    paper: _comic ? Colors.white : _paper!.ground,
+                    aspectOf: _comic ? _aspectOf : null,
+                    sideOf: (page) => layout.sides[page],
+                    onPage: _turn,
+                    onTapMiddle: _toggleBars,
+                    onPastEnd: _showEnd,
+                    builder: _pageWidget,
+                  ),
+                  if (_atEnd)
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      // a swipe back leads to the last page again
+                      onHorizontalDragEnd: (details) {
+                        final velocity = details.primaryVelocity ?? 0;
+                        if (_rightToLeft ? velocity < -200 : velocity > 200) _previous();
+                      },
+                      child: ColoredBox(color: _paper!.ground, child: _endOfVolume(back: true)),
+                    ),
+                ],
               ),
             );
           },

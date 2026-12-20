@@ -22,6 +22,7 @@ class PageTurner extends StatefulWidget {
     this.rightToLeft = false,
     this.aspectOf,
     this.sideOf,
+    this.onPastEnd,
   });
 
   final int page;
@@ -45,6 +46,9 @@ class PageTurner extends StatefulWidget {
   /// like the covers of a closed book.
   final PageSide? Function(int page)? sideOf;
 
+  /// Turning on from the last page, by tap, swipe, key or wheel (#40).
+  final VoidCallback? onPastEnd;
+
   @override
   State<PageTurner> createState() => PageTurnerState();
 }
@@ -57,6 +61,7 @@ class PageTurnerState extends State<PageTurner> with SingleTickerProviderStateMi
   bool? _forward;
   bool _fromTop = false;
   bool _dragging = false;
+  bool _pastEnd = false;
   double _dragged = 0;
   double _leafWidth = 1;
 
@@ -118,7 +123,10 @@ class PageTurnerState extends State<PageTurner> with SingleTickerProviderStateMi
 
   void _start(bool forward) {
     _settle();
-    if (!_possible(forward)) return;
+    if (!_possible(forward)) {
+      if (forward) widget.onPastEnd?.call();
+      return;
+    }
     if (MediaQuery.disableAnimationsOf(context)) return _arrive(forward);
     setState(() {
       _forward = forward;
@@ -180,6 +188,8 @@ class PageTurnerState extends State<PageTurner> with SingleTickerProviderStateMi
     // distance towards the next page
     _dragged += widget.rightToLeft ? details.delta.dx : -details.delta.dx;
     if (_forward == null) {
+      // on the last page a swipe onwards asks for what comes after the book
+      _pastEnd = _dragged > 48 && !_possible(true);
       if (_dragged == 0 || !_possible(_dragged > 0)) return;
       setState(() => _forward = _dragged > 0);
     }
@@ -195,7 +205,11 @@ class PageTurnerState extends State<PageTurner> with SingleTickerProviderStateMi
     if (!_dragging) return;
     _dragging = false;
     final forward = _forward;
-    if (forward == null) return;
+    if (forward == null) {
+      if (_pastEnd) widget.onPastEnd?.call();
+      _pastEnd = false;
+      return;
+    }
     final speed = (widget.rightToLeft ? velocity : -velocity) * (forward ? 1 : -1);
     final turned = forward ? _turn.value : 1 - _turn.value;
     _release(complete: speed > 250 || (turned > .3 && speed > -250));
