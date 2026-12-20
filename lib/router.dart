@@ -100,7 +100,11 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
             final library = AppScope.of(context).library(id(state));
             return library == null
                 ? missing(context)
-                : AuthorPage(library: library, authorKey: state.pathParameters['author'] ?? '~');
+                : AuthorPage(
+                    library: library,
+                    authorKey: state.pathParameters['author'] ?? '~',
+                    elsewhere: state.uri.queryParameters['tab'] == 'elsewhere',
+                  );
           }),
           page('/series/:id', (context, state) {
             final series = AppScope.of(context).series(id(state));

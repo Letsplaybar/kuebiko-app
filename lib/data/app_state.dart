@@ -233,6 +233,17 @@ class AppState extends ChangeNotifier {
 
   final Map<int, Future<List<api.LibraryAuthor>>> _authors = {};
   final Map<int, Future<api.LibraryTerms>> _terms = {};
+  final Map<String, Future<List<api.AuthorWork>>> _works = {};
+
+  /// What an author made besides the series on the server (#67); asked for once per loading of the lists.
+  Future<List<api.AuthorWork>> authorWorksOf(Library library, String key) {
+    final source = library.source;
+    if (source == null || key.isEmpty) return Future.value(const []);
+    return _works['${library.id}/$key'] ??= source.authorWorks(key).catchError((Object error) {
+      _works.remove('${library.id}/$key');
+      throw error;
+    });
+  }
 
   /// Genres and tags of [library] (#55); asked for once per loading of the lists.
   Future<api.LibraryTerms> termsOf(Library library) {
@@ -324,6 +335,7 @@ class AppState extends ChangeNotifier {
     _series.clear();
     _authors.clear();
     _terms.clear();
+    _works.clear();
     _reading = _unread = _finished = [];
     _pinned = [];
     uploads.clear();
@@ -356,6 +368,7 @@ class AppState extends ChangeNotifier {
     bool outdated() => generation != _generation;
     _authors.clear();
     _terms.clear();
+    _works.clear();
     isLoading = true;
     error = null;
     notifyListeners();

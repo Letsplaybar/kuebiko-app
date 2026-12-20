@@ -37,7 +37,7 @@ void main() {
       testWidgets('all pages fit ${size.width.toInt()} px, light and dark, $language', (tester) async {
         for (final path in [
           '/', '/libraries', '/library/1', '/library/2/all', '/library/1/series', '/series/1', '/book/1', '/book/3', //
-          '/library/1/authors', '/library/1/genres?genre=fantasy', //
+          '/library/1/authors', '/library/1/genres?genre=fantasy', '/library/1/authors/mio%20hanabara?tab=elsewhere', //
           '/search?q=kupfer', '/search?q=xyz', '/tasks', '/users', '/settings', '/settings/reader', //
           '/settings/profile', '/settings/devices', '/settings/general', '/settings/metadata', '/settings/mail', //
           '/settings/connections', '/servers', '/servers/add/local', '/servers/add/jNovelClub', '/login', //
@@ -496,6 +496,19 @@ void main() {
     expect(switchOf('Inhalte für Erwachsene').value, isTrue);
     await tap(tester, find.text('Anlegen'));
     expect(server.calls, contains('createLibrary Neu new fetch adult'));
+  });
+
+  testWidgets('an author shows more series that are not on the server (#67)', (tester) async {
+    await open(tester, '/library/1/authors/mio%20hanabara');
+    expect(find.byType(SeriesCard), findsOneWidget);
+    await tap(tester, find.widgetWithText(ChoiceChip, 'Weitere Serien'));
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+    expect(router.routerDelegate.currentConfiguration.uri.toString(), '/library/1/authors/mio%20hanabara?tab=elsewhere');
+    expect(find.byType(SeriesCard), findsNothing);
+    expect(find.byType(WorkTile), findsOneWidget);
+    expect(find.text('Story & Art · AniList'), findsOneWidget);
+    await open(tester, '/library/1/authors/jonna%20falk?tab=elsewhere');
+    expect(find.textContaining('AniList kennt keine weiteren Serien'), findsOneWidget);
   });
 
   testWidgets('genres lead to the series and single volumes that have them (#55)', (tester) async {

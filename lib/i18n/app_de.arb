@@ -425,5 +425,8 @@
         "type": "int"
       }
     }
-  }
+  },
+  "onThisServer": "Auf dem Server",
+  "moreSeries": "Weitere Serien",
+  "noMoreSeries": "AniList kennt keine weiteren Serien dieses Autors, oder sie sind noch nicht geladen."
 }

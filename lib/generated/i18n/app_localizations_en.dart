@@ -1412,4 +1412,14 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get onThisServer => 'On this server';
+
+  @override
+  String get moreSeries => 'More series';
+
+  @override
+  String get noMoreSeries =>
+      'AniList knows no more series of this author, or they are not loaded yet.';
 }

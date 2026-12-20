@@ -211,6 +211,13 @@ class FakeLibrary extends KuebikoLibrary {
     );
   }
 
+  /// AniList knows one more work of Mio Hanabara (#67).
+  @override
+  Future<List<AuthorWork>> authorWorks(String key) async => [
+    if (key == 'mio hanabara')
+      AuthorWork(anilistId: 99, title: 'Sternenwind', url: 'https://anilist.co/manga/99', role: 'Story & Art'),
+  ];
+
   /// Like the server, but one author per field.
   @override
   Future<List<LibraryAuthor>> authors() async {

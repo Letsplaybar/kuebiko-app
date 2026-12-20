@@ -2488,6 +2488,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 title} other{{count} titles}}'**
   String titleCount(int count);
+
+  /// No description provided for @onThisServer.
+  ///
+  /// In en, this message translates to:
+  /// **'On this server'**
+  String get onThisServer;
+
+  /// No description provided for @moreSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'More series'**
+  String get moreSeries;
+
+  /// No description provided for @noMoreSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'AniList knows no more series of this author, or they are not loaded yet.'**
+  String get noMoreSeries;
 }
 
 class _AppLocalizationsDelegate
