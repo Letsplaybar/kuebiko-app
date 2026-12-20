@@ -370,5 +370,7 @@
   "sourceIdLocked": "Von Hand gesetzt",
   "sourceIdAutomatic": "Automatisch gefunden",
   "idInvalid": "Nur eine Zahl",
-  "openAt": "Bei {source} öffnen"
+  "openAt": "Bei {source} öffnen",
+  "libraryAccess": "Sieht diese Bibliotheken",
+  "libraryAccessHint": "Admins sehen alle. Eine neue Bibliothek sieht nur, wem sie hier freigegeben wird."
 }

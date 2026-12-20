@@ -133,13 +133,20 @@ mixin UnsupportedClient implements Client {
       String password,
       List<String> role,
       [String? anilistName,
-      String? anilistToken]
+      String? anilistToken,
+      List<int>? libraries]
   ) => throw UnimplementedError();
 }
 
 mixin UnsupportedUser implements User {
   @override
   String? get anilistName => null;
+
+  @override
+  List<int>? get libraryIds => null;
+
+  @override
+  set libraryIds(List<int>? libraries) {}
 
   @override
   bool get isAdmin => false;

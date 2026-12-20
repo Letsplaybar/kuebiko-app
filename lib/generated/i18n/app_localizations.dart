@@ -2326,6 +2326,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open at {source}'**
   String openAt(String source);
+
+  /// No description provided for @libraryAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Sees these libraries'**
+  String get libraryAccess;
+
+  /// No description provided for @libraryAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins see all. A new library is seen only by those it is released to here.'**
+  String get libraryAccessHint;
 }
 
 class _AppLocalizationsDelegate

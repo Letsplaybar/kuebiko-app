@@ -928,15 +928,28 @@ class AppState extends ChangeNotifier {
     required String email,
     required String password,
     required bool admin,
-  }) => client!.createUser(email, name, password, [admin ? api.User.roleAdmin : api.User.roleUser]);
+    List<int> libraries = const [],
+  }) => client!.createUser(email, name, password, [
+    admin ? api.User.roleAdmin : api.User.roleUser,
+  ], null, null, libraries);
 
-  Future<void> updateUser(api.User user, {String? name, String? email, String? password, bool? admin}) async {
+  Future<void> updateUser(
+    api.User user, {
+    String? name,
+    String? email,
+    String? password,
+    bool? admin,
+    List<int>? libraries,
+  }) async {
+    if (libraries != null && !_sameIds(libraries, user.libraryIds)) user.libraryIds = libraries;
     if (name != null && name != user.name) user.name = name;
     if (email != null && email != user.email) user.email = email;
     if (password != null && password.isNotEmpty) user.newPassword = password;
     if (admin != null && admin != user.isAdmin) user.roles = [admin ? api.User.roleAdmin : api.User.roleUser];
     await user.adminUpdate();
   }
+
+  static bool _sameIds(List<int> a, List<int>? b) => b != null && a.toSet().containsAll(b) && b.toSet().containsAll(a);
 
   Future<void> saveProfile({
     required String name,

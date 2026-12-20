@@ -60,7 +60,7 @@ class FakeServer extends KuebikoClient {
   final List<String> calls = [];
   late final List<User> accounts = [
     FakeUser(this, 1, 'azusa', 'azusa@example.org', [admin ? User.roleAdmin : User.roleUser]),
-    FakeUser(this, 2, 'mika', 'mika@example.org', [User.roleUser]),
+    FakeUser(this, 2, 'mika', 'mika@example.org', [User.roleUser], libraries: [1]),
   ];
   late final FakeSettings settings = FakeSettings(this);
 
@@ -95,8 +95,16 @@ class FakeServer extends KuebikoClient {
   Future<List<User>> getUsers() async => accounts;
 
   @override
-  Future<User> createUser(String email, String name, String password, List<String> role, [String? a, String? b]) async {
-    call('createUser $name $email $role');
+  Future<User> createUser(
+    String email,
+    String name,
+    String password,
+    List<String> role, [
+    String? a,
+    String? b,
+    List<int>? libraries,
+  ]) async {
+    call('createUser $name $email $role${libraries == null || libraries.isEmpty ? '' : ' $libraries'}');
     final user = FakeUser(this, accounts.length + 1, name, email, role);
     accounts.add(user);
     return user;
@@ -292,8 +300,8 @@ class FakeBook extends KuebikoBook {
 }
 
 class FakeUser extends KuebikoUser {
-  FakeUser(this.server, int id, String name, String email, List<String> roles)
-    : super(id, name, email, roles, server.client, FakeCaches(server));
+  FakeUser(this.server, int id, String name, String email, List<String> roles, {List<int>? libraries})
+    : super(id, name, email, roles, server.client, FakeCaches(server), libraries: libraries);
 
   final FakeServer server;
 
@@ -307,7 +315,7 @@ class FakeUser extends KuebikoUser {
   Future<List<Book>> unreadBooks() async => server.books.where((b) => b.page == 0).toList();
 
   @override
-  Future<void> adminUpdate() async => server.call('updateUser $name $roles');
+  Future<void> adminUpdate() async => server.call('updateUser $name $roles${isAdmin ? '' : ' $libraryIds'}');
 
   @override
   Future<void> adminDelete() async {

@@ -793,5 +793,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "libraryAccess": "Sees these libraries",
+  "libraryAccessHint": "Admins see all. A new library is seen only by those it is released to here."
 }

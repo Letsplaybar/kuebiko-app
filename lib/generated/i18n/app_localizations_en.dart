@@ -1311,4 +1311,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String openAt(String source) {
     return 'Open at $source';
   }
+
+  @override
+  String get libraryAccess => 'Sees these libraries';
+
+  @override
+  String get libraryAccessHint =>
+      'Admins see all. A new library is seen only by those it is released to here.';
 }

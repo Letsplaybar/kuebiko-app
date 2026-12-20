@@ -410,12 +410,35 @@ void main() {
     await tap(tester, find.byTooltip('mika bearbeiten'));
     await tap(tester, find.byType(Switch));
     await tap(tester, find.text('Speichern'));
-    expect(server.calls, contains('updateUser mika [Admin]'));
+    expect(server.calls, contains('updateUser mika [Admin]'), reason: 'admins see all libraries anyway');
 
     await tap(tester, find.byTooltip('neu bearbeiten'));
     await tap(tester, find.text('Benutzer löschen'));
     await tap(tester, find.widgetWithText(FilledButton, 'Benutzer löschen'));
     expect(server.calls, contains('deleteUser neu'));
+  });
+
+  testWidgets('admins choose which libraries a user sees (#59)', (tester) async {
+    await open(tester, '/users');
+    await tap(tester, find.byTooltip('mika bearbeiten'));
+    expect(find.text('Sieht diese Bibliotheken'), findsOneWidget);
+    final novels = find.widgetWithText(CheckboxListTile, 'Light Novels');
+    expect(tester.widget<CheckboxListTile>(novels).value, isTrue);
+    await tap(tester, novels);
+    await tap(tester, find.widgetWithText(CheckboxListTile, 'Manga'));
+    await tap(tester, find.text('Speichern'));
+    expect(server.calls, contains('updateUser mika [User] [2]'));
+
+    // a new account sees nothing until libraries are chosen
+    await tap(tester, find.text('Konto erstellen'));
+    expect(tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'Manga')).value, isFalse);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'neu');
+    await tester.enterText(find.widgetWithText(TextFormField, 'E-Mail'), 'neu@example.org');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Passwort'), 'Geheim-123');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Passwort wiederholen'), 'Geheim-123');
+    await tap(tester, find.widgetWithText(CheckboxListTile, 'Manga'));
+    await tap(tester, find.text('Anlegen'));
+    expect(server.calls, contains('createUser neu neu@example.org [User] [2]'));
   });
 
   testWidgets('devices and profile', (tester) async {

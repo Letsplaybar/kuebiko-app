@@ -1319,4 +1319,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String openAt(String source) {
     return 'Bei $source öffnen';
   }
+
+  @override
+  String get libraryAccess => 'Sieht diese Bibliotheken';
+
+  @override
+  String get libraryAccessHint =>
+      'Admins sehen alle. Eine neue Bibliothek sieht nur, wem sie hier freigegeben wird.';
 }

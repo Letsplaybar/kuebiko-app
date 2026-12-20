@@ -26,6 +26,9 @@ class _UserDialogState extends State<UserDialog> {
   late bool _admin = widget.user?.isAdmin ?? false;
   String _password = '';
 
+  /// The libraries the user sees (#59); null where the server does not tell.
+  late final Set<int>? _libraries = widget.user == null ? {} : widget.user!.libraryIds?.toSet();
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final state = AppScope.read(context);
@@ -33,8 +36,21 @@ class _UserDialogState extends State<UserDialog> {
     final saved = await attempt(
       context,
       () => user == null
-          ? state.createUser(name: _name, email: _email, password: _password, admin: _admin)
-          : state.updateUser(user, name: _name, email: _email, password: _password, admin: _admin),
+          ? state.createUser(
+              name: _name,
+              email: _email,
+              password: _password,
+              admin: _admin,
+              libraries: _libraries?.toList() ?? const [],
+            )
+          : state.updateUser(
+              user,
+              name: _name,
+              email: _email,
+              password: _password,
+              admin: _admin,
+              libraries: _libraries?.toList(),
+            ),
       done: context.l10n.saved,
     );
     if (saved && mounted) Navigator.pop(context, true);
@@ -100,6 +116,18 @@ class _UserDialogState extends State<UserDialog> {
                   value: _admin,
                   onChanged: widget.isLastAdmin ? null : (v) => setState(() => _admin = v),
                 ),
+                if (_libraries != null && !_admin && AppScope.of(context).libraries.isNotEmpty) ...[
+                  Text(l.libraryAccess, style: Theme.of(context).textTheme.titleSmall),
+                  Text(l.libraryAccessHint, style: Theme.of(context).textTheme.bodySmall),
+                  for (final library in AppScope.of(context).libraries)
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      title: Text(library.name),
+                      value: _libraries.contains(library.id),
+                      onChanged: (on) => setState(() => on == true ? _libraries.add(library.id) : _libraries.remove(library.id)),
+                    ),
+                ],
                 if (user != null && !widget.isLastAdmin)
                   Align(
                     alignment: Alignment.centerLeft,
