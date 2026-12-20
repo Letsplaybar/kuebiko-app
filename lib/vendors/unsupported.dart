@@ -37,6 +37,7 @@ mixin UnsupportedBook implements Book {
     String? ageRating,
     DateTime? releaseDate,
     BookType? type,
+    String? isbn,
     List<String>? locked
   }) => throw UnimplementedError();
 }

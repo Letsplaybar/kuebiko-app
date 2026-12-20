@@ -355,11 +355,12 @@ class FakeBook extends KuebikoBook {
     String? ageRating,
     DateTime? releaseDate,
     BookType? type,
+    String? isbn,
     List<String>? locked,
   }) async {
-    server.call('update $id $name $locked');
+    server.call('update $id $name $locked${isbn == null ? '' : ' isbn $isbn'}');
     this.name = name ?? this.name;
-    details.addAll({'author': author, 'number_of_volume': numberOfVolume, 'locked': locked});
+    details.addAll({'author': author, 'number_of_volume': numberOfVolume, 'isbn': isbn, 'locked': locked});
   }
 
   @override

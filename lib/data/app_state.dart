@@ -767,6 +767,7 @@ class AppState extends ChangeNotifier {
     required List<String> tags,
     required DateTime? released,
     required Set<BookField> locked,
+    String? isbn,
   }) async {
     await book.source.update(
       name: name,
@@ -781,6 +782,7 @@ class AppState extends ChangeNotifier {
       genre: genres,
       tag: tags,
       releaseDate: released,
+      isbn: isbn,
       locked: [for (final field in locked) field.api],
     );
     final oldSeries = book.seriesId;

@@ -36,7 +36,8 @@ enum BookField {
   ageRating('age_rating'),
   genre('genre'),
   tag('tag'),
-  description('description');
+  description('description'),
+  isbn('isbn');
 
   const BookField(this.api);
   final String api;

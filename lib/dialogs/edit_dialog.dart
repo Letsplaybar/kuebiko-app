@@ -21,6 +21,7 @@ String fieldLabel(AppLocalizations l, BookField field) => switch (field) {
   BookField.genre => l.genres,
   BookField.tag => l.tags,
   BookField.description => l.description,
+  BookField.isbn => 'ISBN',
 };
 
 String typeLabel(AppLocalizations l, BookType type) => switch (type) {
@@ -63,6 +64,7 @@ class _EditDialogState extends State<EditDialog> {
       BookField.genre: book.genres.join(', '),
       BookField.tag: book.tags.join(', '),
       BookField.description: book.description,
+      BookField.isbn: book.isbn,
     }.map((field, value) => MapEntry(field, TextEditingController(text: value)));
   }
 
@@ -104,6 +106,8 @@ class _EditDialogState extends State<EditDialog> {
         genres: _list(text(BookField.genre)),
         tags: _list(text(BookField.tag)),
         description: text(BookField.description),
+        // only when changed: usually it comes from the metadata
+        isbn: text(BookField.isbn) == widget.book.isbn ? null : text(BookField.isbn),
         locked: _locked,
       ),
       done: context.l10n.saved,
@@ -230,7 +234,7 @@ class _EditDialogState extends State<EditDialog> {
         ),
       ),
       pair(_field(BookField.genre, hint: l.commaSeparated), _field(BookField.tag, hint: l.commaSeparated)),
-      _field(BookField.ageRating),
+      pair(_field(BookField.ageRating), _field(BookField.isbn, hint: '978…')),
       _field(BookField.description, lines: 3),
     ];
 

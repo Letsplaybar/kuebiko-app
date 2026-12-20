@@ -158,6 +158,20 @@ void main() {
     expect(state.book(2)!.formats.map((f) => f.name), contains('pdf'), reason: 'a finished task of the server');
   });
 
+  testWidgets('admins set the ISBN, which locks it against the metadata (#63)', (tester) async {
+    await open(tester, '/book/1');
+    await tap(tester, find.text('Bearbeiten'));
+    final field = find.widgetWithText(TextFormField, 'ISBN');
+    await tester.ensureVisible(field);
+    expect(tester.widget<TextFormField>(field).controller!.text, '978-3-7704-4308-7');
+    await tester.enterText(field, '9780000000002');
+    await settle(tester);
+    expect(find.byTooltip('ISBN: gesperrt'), findsOneWidget);
+    await tap(tester, find.text('Speichern'));
+    expect(server.calls.where((call) => call.startsWith('update 1 ')).single, endsWith('[isbn] isbn 9780000000002'));
+    expect(find.widgetWithText(SelectableText, '9780000000002'), findsOneWidget);
+  });
+
   testWidgets('editing a field locks it, the lock can be opened again', (tester) async {
     await open(tester, '/book/3');
     await tap(tester, find.text('Bearbeiten'));
