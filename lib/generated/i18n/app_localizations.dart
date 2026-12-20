@@ -1778,7 +1778,7 @@ abstract class AppLocalizations {
   /// No description provided for @seriesSourcesHint.
   ///
   /// In en, this message translates to:
-  /// **'Loads rating, authors and similar series in the background.'**
+  /// **'Rating, authors, characters, pictures and similar series. Asked from top to bottom: if a source has nothing, the next one is. Sources that are off are skipped.'**
   String get seriesSourcesHint;
 
   /// No description provided for @scanAgain.

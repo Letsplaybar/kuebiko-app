@@ -600,14 +600,20 @@ void main() {
     expect(server.calls, contains('profile azusa azusa@example.org alt'));
   });
 
-  testWidgets('MangaBaka and aniSearch can be switched off as sources of series details', (tester) async {
+  testWidgets('the sources of series details come in their order and can be switched off (#64)', (tester) async {
     await open(tester, '/settings/metadata');
     final mangabaka = find.widgetWithText(SwitchListTile, 'MangaBaka');
     expect(tester.widget<SwitchListTile>(mangabaka).value, isTrue, reason: 'on until saved otherwise');
+    final names = tester
+        .widgetList<SwitchListTile>(find.byType(SwitchListTile))
+        .map((tile) => (tile.title as Text).data)
+        .where((name) => ['AniList', 'aniSearch', 'MangaBaka'].contains(name));
+    expect(names, ['AniList', 'aniSearch', 'MangaBaka'], reason: 'in their order');
     await tap(tester, mangabaka);
     await tap(tester, find.text('Speichern'));
-    expect(server.calls.last, 'settings {"sources":["anisearch"]}');
+    expect(server.calls.last, 'settings {"sources":["anilist","anisearch"]}');
     await tap(tester, find.widgetWithText(SwitchListTile, 'aniSearch'));
+    await tap(tester, find.widgetWithText(SwitchListTile, 'AniList'));
     await tap(tester, find.text('Speichern'));
     expect(server.calls.last, 'settings {"sources":[]}');
   });

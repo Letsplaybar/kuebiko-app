@@ -276,12 +276,13 @@ class _SourceChips extends StatelessWidget {
     final anilist = details.anilist, mangabaka = details.mangabaka, anisearch = details.anisearch;
     String join(List<String?> parts) => parts.whereType<String>().where((p) => p.isNotEmpty).join(' · ');
     String? status(String? value) => value == null ? null : statusLabel(l, value);
-    final chips = [
-      if (anilist != null) ('AniList', join(['${anilist.averageScore ?? ''}', status(anilist.status)]), anilist.url),
+    final bySource = {
+      if (anilist != null)
+        'anilist': ('AniList', join(['${anilist.averageScore ?? ''}', status(anilist.status)]), anilist.url),
       if (mangabaka != null)
-        ('MangaBaka', join(['${mangabaka.rating ?? ''}', status(mangabaka.status)]), mangabaka.url),
+        'mangabaka': ('MangaBaka', join(['${mangabaka.rating ?? ''}', status(mangabaka.status)]), mangabaka.url),
       if (anisearch != null)
-        (
+        'anisearch': (
           'aniSearch',
           join([
             '${anisearch.score ?? ''}',
@@ -290,7 +291,9 @@ class _SourceChips extends StatelessWidget {
           ]),
           anisearch.url,
         ),
-    ];
+    };
+    // in the order of the sources in the settings (#64)
+    final chips = [for (final source in details.sourceOrder) ?bySource[source]];
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -322,11 +325,12 @@ class _Sections extends StatelessWidget {
     final l = context.l10n;
     final details = this.details;
     final gutter = Dimens.gutter(context);
-    final sources = [
-      if (details?.anilist != null) 'AniList',
-      if (details?.anisearch != null) 'aniSearch',
-      if (details?.mangabaka != null) 'MangaBaka (CC BY-NC-SA 4.0)',
-    ];
+    final named = {
+      if (details?.anilist != null) 'anilist': 'AniList',
+      if (details?.anisearch != null) 'anisearch': 'aniSearch',
+      if (details?.mangabaka != null) 'mangabaka': 'MangaBaka (CC BY-NC-SA 4.0)',
+    };
+    final sources = [for (final source in details?.sourceOrder ?? const <String>[]) ?named[source]];
     // main characters first, as AniList and aniSearch name the role
     int rank(api.SeriesPerson person) => person.role.toUpperCase() == 'MAIN' ? 0 : 1;
     final characters = [...?details?.characters]..sort((a, b) => rank(a).compareTo(rank(b)));

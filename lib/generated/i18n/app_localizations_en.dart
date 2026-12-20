@@ -973,7 +973,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get seriesSourcesHint =>
-      'Loads rating, authors and similar series in the background.';
+      'Rating, authors, characters, pictures and similar series. Asked from top to bottom: if a source has nothing, the next one is. Sources that are off are skipped.';
 
   @override
   String get scanAgain => 'Scan again';

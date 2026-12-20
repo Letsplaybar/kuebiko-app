@@ -439,6 +439,13 @@ class _MetadataForm extends StatefulWidget {
 class _MetadataFormState extends State<_MetadataForm> {
   late final List<MetadataProvider> _providers = [...widget.settings.providerOrder ?? MetadataProvider.values];
   late final Set<SeriesSource> _sources = {...widget.settings.seriesSources ?? SeriesSource.values};
+
+  /// The sources of series data in their order (#64): those that are on as saved, then the others.
+  late final List<SeriesSource> _sourceOrder = [
+    ...?widget.settings.seriesSources,
+    for (final source in SeriesSource.values)
+      if (!(widget.settings.seriesSources ?? const []).contains(source)) source,
+  ];
   late bool _review = widget.settings.metadataReview ?? true;
   late double _threshold = (widget.settings.matchThreshold ?? .85).clamp(.5, 1);
   late String _anilist = widget.settings.anilistToken ?? '';
@@ -451,7 +458,11 @@ class _MetadataFormState extends State<_MetadataForm> {
     MetadataProvider.openlibrary: 'OpenLibrary',
   };
 
-  static const _sourceNames = {SeriesSource.mangabaka: 'MangaBaka', SeriesSource.anisearch: 'aniSearch'};
+  static const _sourceNames = {
+    SeriesSource.anilist: 'AniList',
+    SeriesSource.mangabaka: 'MangaBaka',
+    SeriesSource.anisearch: 'aniSearch',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -462,7 +473,7 @@ class _MetadataFormState extends State<_MetadataForm> {
       title: l.metadata,
       onSave: () => state.server!.getSettings().update(
         providerOrder: _providers,
-        seriesSources: [for (final source in SeriesSource.values) if (_sources.contains(source)) source],
+        seriesSources: [for (final source in _sourceOrder) if (_sources.contains(source)) source],
         metadataReview: _review,
         matchThreshold: _threshold,
         anilistToken: _anilist,
@@ -500,13 +511,33 @@ class _MetadataFormState extends State<_MetadataForm> {
         const Divider(),
         Text(l.seriesSources, style: text.titleLarge),
         Text(l.seriesSourcesHint, style: text.bodySmall),
-        for (final source in SeriesSource.values)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(_sourceNames[source]!),
-            value: _sources.contains(source),
-            onChanged: (on) => setState(() => on ? _sources.add(source) : _sources.remove(source)),
-          ),
+        ReorderableListView(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          buildDefaultDragHandles: false,
+          onReorderItem: (from, to) => setState(() => _sourceOrder.insert(to, _sourceOrder.removeAt(from))),
+          children: [
+            for (final (index, source) in _sourceOrder.indexed)
+              Material(
+                key: ValueKey(source),
+                color: Colors.transparent,
+                child: SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(_sourceNames[source]!),
+                  value: _sources.contains(source),
+                  onChanged: (on) => setState(() => on ? _sources.add(source) : _sources.remove(source)),
+                  secondary: ReorderableDragStartListener(
+                    index: index,
+                    child: Tooltip(
+                      message: l.dragToMove,
+                      child: const Padding(padding: EdgeInsets.all(12), child: Icon(Icons.drag_indicator)),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
         const Divider(),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

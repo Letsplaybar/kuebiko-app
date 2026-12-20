@@ -979,7 +979,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get seriesSourcesHint =>
-      'Lädt im Hintergrund Wertung, Autoren und ähnliche Serien.';
+      'Wertung, Autoren, Figuren, Bilder und ähnliche Serien. Gefragt wird von oben nach unten: Hat eine Quelle nichts, kommt die nächste dran. Abgeschaltete Quellen werden übersprungen.';
 
   @override
   String get scanAgain => 'Neu scannen';

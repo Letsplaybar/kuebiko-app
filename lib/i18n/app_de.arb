@@ -279,7 +279,7 @@
   "reviewMatchesHint": "Sie warten unter „Aufgaben“, statt übernommen zu werden.",
   "saved": "Gespeichert.",
   "seriesSources": "Weitere Quellen für Seriendetails",
-  "seriesSourcesHint": "Lädt im Hintergrund Wertung, Autoren und ähnliche Serien.",
+  "seriesSourcesHint": "Wertung, Autoren, Figuren, Bilder und ähnliche Serien. Gefragt wird von oben nach unten: Hat eine Quelle nichts, kommt die nächste dran. Abgeschaltete Quellen werden übersprungen.",
   "scanAgain": "Neu scannen",
   "scanInterval": "Bibliotheken nach neuen Dateien durchsuchen",
   "scanNever": "Nie automatisch",
