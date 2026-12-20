@@ -820,5 +820,17 @@
     }
   },
   "lastVolume": "That was the last volume of this series.",
-  "letterBar": "Letters to jump to"
+  "letterBar": "Letters to jump to",
+  "authors": "Authors",
+  "authorsOf": "Authors in {library}",
+  "@authorsOf": {
+    "placeholders": {
+      "library": {
+        "type": "String"
+      }
+    }
+  },
+  "unknownAuthor": "Unknown",
+  "noAuthorsTitle": "No authors yet",
+  "noAuthorsText": "As soon as there are books with metadata, their authors are listed here."
 }

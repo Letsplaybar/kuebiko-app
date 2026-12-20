@@ -1356,4 +1356,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get letterBar => 'Letters to jump to';
+
+  @override
+  String get authors => 'Authors';
+
+  @override
+  String authorsOf(String library) {
+    return 'Authors in $library';
+  }
+
+  @override
+  String get unknownAuthor => 'Unknown';
+
+  @override
+  String get noAuthorsTitle => 'No authors yet';
+
+  @override
+  String get noAuthorsText =>
+      'As soon as there are books with metadata, their authors are listed here.';
 }

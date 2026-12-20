@@ -176,6 +176,30 @@ class FakeLibrary extends KuebikoLibrary {
   @override
   Future<List<Series>> series() async => server.allSeries.where((s) => s.library == this).toList();
 
+  /// Like the server, but one author per field.
+  @override
+  Future<List<LibraryAuthor>> authors() async {
+    final found = <String, (Set<int>, Set<int>, int)>{};
+    for (final book in server.books.where((b) => b.library == this)) {
+      final author = (book.details['author'] as String?) ?? '';
+      final (series, singles, count) = found[author] ?? (<int>{}, <int>{}, 0);
+      final inSeries = book.details['series'] as FakeSeries?;
+      inSeries == null ? singles.add(book.id) : series.add(int.parse(inSeries.id));
+      found[author] = (series, singles, count + 1);
+    }
+    final names = found.keys.toList()..sort((a, b) => a.isEmpty ? 1 : b.isEmpty ? -1 : a.compareTo(b));
+    return [
+      for (final name in names)
+        LibraryAuthor(
+          name: name.isEmpty ? null : name,
+          key: name.toLowerCase(),
+          seriesIds: found[name]!.$1.toList(),
+          bookIds: found[name]!.$2.toList(),
+          bookCount: found[name]!.$3,
+        ),
+    ];
+  }
+
   @override
   Future<Task> scan() async {
     server.call('scan $name');

@@ -5,6 +5,7 @@ import 'data/app_state.dart';
 import 'data/models.dart';
 import 'l10n.dart';
 import 'pages/admin_pages.dart';
+import 'pages/author_page.dart';
 import 'pages/auth_pages.dart';
 import 'pages/book_page.dart';
 import 'pages/home_page.dart';
@@ -83,6 +84,13 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
           library('/library/:id', LibraryTab.dashboard),
           library('/library/:id/all', LibraryTab.all),
           library('/library/:id/series', LibraryTab.series),
+          library('/library/:id/authors', LibraryTab.authors),
+          page('/library/:id/authors/:author', (context, state) {
+            final library = AppScope.of(context).library(id(state));
+            return library == null
+                ? missing(context)
+                : AuthorPage(library: library, authorKey: state.pathParameters['author'] ?? '~');
+          }),
           page('/series/:id', (context, state) {
             final series = AppScope.of(context).series(id(state));
             return series == null ? missing(context) : SeriesPage(series: series);

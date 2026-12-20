@@ -11,6 +11,8 @@ import 'package:kuebiko_web_client/widget/cover.dart';
 import 'package:kuebiko_web_client/widget/poster_grid.dart';
 import 'package:kuebiko_web_client/widget/letter_grid.dart';
 import 'package:kuebiko_web_client/pages/library_page.dart';
+import 'package:kuebiko_web_client/pages/author_page.dart';
+import 'package:kuebiko_web_client/widget/series_card.dart';
 
 import 'fakes.dart';
 
@@ -435,6 +437,28 @@ void main() {
     expect(router.routerDelegate.currentConfiguration.uri.toString(), '/library/1/all?sort=name&order=desc');
     expect(LibraryPage.allBooks(1, BookSort.upload), '/library/1/all?sort=upload');
     expect(LibraryPage.allBooks(1, BookSort.upload, false), '/library/1/all?sort=upload&order=asc');
+  });
+
+  testWidgets('a library lists its authors, an author their series and single volumes (#54)', (tester) async {
+    await open(tester, '/library/1');
+    await tap(tester, find.text('Autoren'));
+    expect(find.text('Jonna Falk'), findsOneWidget);
+    expect(find.text('1 Serie · 2 Bücher'), findsOneWidget);
+    expect(find.text('Mio Hanabara'), findsOneWidget);
+    expect(find.text('1 Serie · 4 Bücher'), findsOneWidget);
+    expect(find.text('MH'), findsOneWidget, reason: 'initials in place of a picture');
+    expect(find.byType(LetterBar), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Jonna Falk')).dy, lessThan(tester.getTopLeft(find.text('Mio Hanabara')).dy));
+
+    await tap(tester, find.text('Mio Hanabara'));
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/library/1/authors/mio%20hanabara');
+    final cards = tester.widgetList<SeriesCard>(find.byType(SeriesCard)).map((card) => card.series.name);
+    expect(cards, ['Laternen']);
+    await tap(tester, find.text('Autoren in Light Novels'));
+    expect(find.text('Jonna Falk'), findsOneWidget);
+    expect(authorPath(1, ''), '/library/1/authors/~');
+    expect(initialsOf('Eiichiro Oda'), 'EO');
   });
 
   testWidgets('a library is created with a folder, scanned and removed', (tester) async {

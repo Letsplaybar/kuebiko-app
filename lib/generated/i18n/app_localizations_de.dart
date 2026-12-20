@@ -1365,4 +1365,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get letterBar => 'Buchstaben zum Springen';
+
+  @override
+  String get authors => 'Autoren';
+
+  @override
+  String authorsOf(String library) {
+    return 'Autoren in $library';
+  }
+
+  @override
+  String get unknownAuthor => 'Unbekannt';
+
+  @override
+  String get noAuthorsTitle => 'Noch keine Autoren';
+
+  @override
+  String get noAuthorsText =>
+      'Sobald Bücher mit Metadaten da sind, stehen ihre Autoren hier.';
 }

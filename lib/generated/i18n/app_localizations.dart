@@ -2404,6 +2404,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Letters to jump to'**
   String get letterBar;
+
+  /// No description provided for @authors.
+  ///
+  /// In en, this message translates to:
+  /// **'Authors'**
+  String get authors;
+
+  /// No description provided for @authorsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Authors in {library}'**
+  String authorsOf(String library);
+
+  /// No description provided for @unknownAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknownAuthor;
+
+  /// No description provided for @noAuthorsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No authors yet'**
+  String get noAuthorsTitle;
+
+  /// No description provided for @noAuthorsText.
+  ///
+  /// In en, this message translates to:
+  /// **'As soon as there are books with metadata, their authors are listed here.'**
+  String get noAuthorsText;
 }
 
 class _AppLocalizationsDelegate

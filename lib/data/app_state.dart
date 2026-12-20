@@ -230,6 +230,21 @@ class AppState extends ChangeNotifier {
   Iterable<Book> get books => _books.values;
   Library? library(int id) => libraries.where((l) => l.id == id).firstOrNull;
   Series? series(int? id) => _series[id];
+
+  final Map<int, Future<List<api.LibraryAuthor>>> _authors = {};
+
+  /// Only servers group their books by author (#54).
+  bool hasAuthors(Library library) => server != null && library.source is api.KuebikoLibrary;
+
+  /// Who wrote what in [library] (#54); asked for once per loading of the lists.
+  Future<List<api.LibraryAuthor>> authorsOf(Library library) {
+    final source = library.source;
+    if (source == null) return Future.value(const []);
+    return _authors[library.id] ??= source.authors().catchError((Object error) {
+      _authors.remove(library.id);
+      throw error;
+    });
+  }
   Book? book(int id) => _books[id];
   List<Book> inLibrary(int id) => books.where((b) => b.libraryId == id).toList();
   List<Series> seriesOf(int library) =>
@@ -296,6 +311,7 @@ class AppState extends ChangeNotifier {
     libraries = [];
     _books.clear();
     _series.clear();
+    _authors.clear();
     _reading = _unread = _finished = [];
     _pinned = [];
     uploads.clear();
@@ -326,6 +342,7 @@ class AppState extends ChangeNotifier {
     if (client == null) return;
     final generation = ++_generation;
     bool outdated() => generation != _generation;
+    _authors.clear();
     isLoading = true;
     error = null;
     notifyListeners();

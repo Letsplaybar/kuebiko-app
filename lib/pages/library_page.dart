@@ -12,12 +12,14 @@ import '../widget/pin_button.dart';
 import '../widget/poster_grid.dart';
 import '../widget/series_card.dart';
 import '../widget/shelf.dart';
+import 'author_page.dart';
 import 'message_page.dart';
 
 enum LibraryTab {
   dashboard(''),
   all('/all'),
-  series('/series');
+  series('/series'),
+  authors('/authors');
 
   const LibraryTab(this.path);
   final String path;
@@ -117,6 +119,8 @@ class LibraryPage extends StatelessWidget {
           idOf: (i) => '${series[i].id}',
           placeKey: 'library.${library.id}.series',
         );
+      case LibraryTab.authors:
+        return AuthorList(library: library, header: header);
     }
   }
 }
@@ -135,11 +139,13 @@ class _Header extends StatelessWidget {
     final tabs = [
       if (library.source != null) ...[LibraryTab.dashboard, LibraryTab.all],
       if (state.hasSeries) LibraryTab.series,
+      if (state.hasAuthors(library)) LibraryTab.authors,
     ];
     String label(LibraryTab t) => switch (t) {
       LibraryTab.dashboard => l.dashboard,
       LibraryTab.all => l.all,
       LibraryTab.series => l.series,
+      LibraryTab.authors => l.authors,
     };
     final colors = KuebikoColors.of(context);
     final gutter = Dimens.gutter(context);

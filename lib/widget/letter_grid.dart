@@ -40,7 +40,11 @@ class LetterGrid extends StatefulWidget {
     this.idOf,
     this.placeKey,
     this.footer = const [],
+    this.rowHeight,
   });
+
+  /// Rows of this height, one entry each, instead of covers side by side.
+  final double? rowHeight;
 
   /// Slivers above the grid.
   final List<Widget> headers;
@@ -173,11 +177,25 @@ class LetterGridState extends State<LetterGrid> {
       controller: _controller,
       slivers: [
         ...widget.headers,
-        SliverPosterGrid(
-          itemCount: widget.itemCount,
-          itemBuilder: widget.itemBuilder,
-          onLayout: (geometry) => _geometry = geometry,
-        ),
+        if (widget.rowHeight case final height?)
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 48),
+            sliver: SliverLayoutBuilder(
+              builder: (context, constraints) {
+                _geometry = GridGeometry(top: constraints.precedingScrollExtent, columns: 1, rowExtent: height);
+                return SliverFixedExtentList(
+                  itemExtent: height,
+                  delegate: SliverChildBuilderDelegate(widget.itemBuilder, childCount: widget.itemCount),
+                );
+              },
+            ),
+          )
+        else
+          SliverPosterGrid(
+            itemCount: widget.itemCount,
+            itemBuilder: widget.itemBuilder,
+            onLayout: (geometry) => _geometry = geometry,
+          ),
         ...widget.footer,
       ],
     );

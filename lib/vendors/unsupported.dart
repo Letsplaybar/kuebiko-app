@@ -42,6 +42,9 @@ mixin UnsupportedBook implements Book {
 }
 
 mixin UnsupportedLibrary implements Library {
+  @override
+  Future<List<LibraryAuthor>> authors() async => const [];
+
   /// Without a server nobody else decides: books on the device can always be added.
   @override
   bool get canUpload => true;

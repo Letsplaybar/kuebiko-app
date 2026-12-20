@@ -397,5 +397,17 @@
     }
   },
   "lastVolume": "Das war der letzte Band dieser Serie.",
-  "letterBar": "Buchstaben zum Springen"
+  "letterBar": "Buchstaben zum Springen",
+  "authors": "Autoren",
+  "authorsOf": "Autoren in {library}",
+  "@authorsOf": {
+    "placeholders": {
+      "library": {
+        "type": "String"
+      }
+    }
+  },
+  "unknownAuthor": "Unbekannt",
+  "noAuthorsTitle": "Noch keine Autoren",
+  "noAuthorsText": "Sobald Bücher mit Metadaten da sind, stehen ihre Autoren hier."
 }
