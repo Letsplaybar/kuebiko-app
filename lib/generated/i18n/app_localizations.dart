@@ -2458,6 +2458,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Also use matches and suggestions marked as 18+.'**
   String get adultContentHint;
+
+  /// No description provided for @genresAndTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Genres & tags'**
+  String get genresAndTags;
+
+  /// No description provided for @noTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'None yet.'**
+  String get noTerms;
+
+  /// No description provided for @unassigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get unassigned;
+
+  /// No description provided for @chooseTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose genres or tags. With several, only titles that have all of them appear.'**
+  String get chooseTerms;
+
+  /// No description provided for @titleCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 title} other{{count} titles}}'**
+  String titleCount(int count);
 }
 
 class _AppLocalizationsDelegate

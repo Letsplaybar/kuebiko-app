@@ -232,6 +232,17 @@ class AppState extends ChangeNotifier {
   Series? series(int? id) => _series[id];
 
   final Map<int, Future<List<api.LibraryAuthor>>> _authors = {};
+  final Map<int, Future<api.LibraryTerms>> _terms = {};
+
+  /// Genres and tags of [library] (#55); asked for once per loading of the lists.
+  Future<api.LibraryTerms> termsOf(Library library) {
+    final source = library.source;
+    if (source == null) return Future.value(api.LibraryTerms.empty);
+    return _terms[library.id] ??= source.terms().catchError((Object error) {
+      _terms.remove(library.id);
+      throw error;
+    });
+  }
 
   /// Only servers group their books by author (#54).
   bool hasAuthors(Library library) => server != null && library.source is api.KuebikoLibrary;
@@ -312,6 +323,7 @@ class AppState extends ChangeNotifier {
     _books.clear();
     _series.clear();
     _authors.clear();
+    _terms.clear();
     _reading = _unread = _finished = [];
     _pinned = [];
     uploads.clear();
@@ -343,6 +355,7 @@ class AppState extends ChangeNotifier {
     final generation = ++_generation;
     bool outdated() => generation != _generation;
     _authors.clear();
+    _terms.clear();
     isLoading = true;
     error = null;
     notifyListeners();

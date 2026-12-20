@@ -176,6 +176,40 @@ class FakeLibrary extends KuebikoLibrary {
   @override
   Future<List<Series>> series() async => server.allSeries.where((s) => s.library == this).toList();
 
+  /// Like the server: the genres of the books count for their series; spellings are not merged here.
+  @override
+  Future<LibraryTerms> terms() async {
+    final works = <String, (Set<int>, Set<int>)>{};
+    final assigned = <String>{};
+    final all = <String>{};
+    for (final book in server.books.where((b) => b.library == this)) {
+      final series = book.details['series'] as FakeSeries?;
+      final work = series == null ? 'b${book.id}' : 's${series.id}';
+      all.add(work);
+      for (final genre in (book.details['genre'] as List?) ?? const []) {
+        final (inSeries, singles) = works.putIfAbsent('$genre', () => (<int>{}, <int>{}));
+        series == null ? singles.add(book.id) : inSeries.add(int.parse(series.id));
+        assigned.add(work);
+      }
+    }
+    final names = works.keys.toList()..sort();
+    final rest = all.difference(assigned);
+    return LibraryTerms(
+      genres: [
+        for (final name in names)
+          LibraryTerm(
+            name: name,
+            key: name.toLowerCase(),
+            seriesIds: works[name]!.$1.toList(),
+            bookIds: works[name]!.$2.toList(),
+          ),
+      ],
+      tags: const [],
+      unassignedSeriesIds: [for (final w in rest) if (w.startsWith('s')) int.parse(w.substring(1))],
+      unassignedBookIds: [for (final w in rest) if (w.startsWith('b')) int.parse(w.substring(1))],
+    );
+  }
+
   /// Like the server, but one author per field.
   @override
   Future<List<LibraryAuthor>> authors() async {

@@ -14,19 +14,35 @@ import '../widget/series_card.dart';
 import '../widget/shelf.dart';
 import 'author_page.dart';
 import 'message_page.dart';
+import 'terms_page.dart';
 
 enum LibraryTab {
   dashboard(''),
   all('/all'),
   series('/series'),
-  authors('/authors');
+  authors('/authors'),
+  genres('/genres');
 
   const LibraryTab(this.path);
   final String path;
 }
 
 class LibraryPage extends StatelessWidget {
-  const LibraryPage({super.key, required this.library, required this.tab, this.sort, this.descending});
+  const LibraryPage({
+    super.key,
+    required this.library,
+    required this.tab,
+    this.sort,
+    this.descending,
+    this.genres = const {},
+    this.tags = const {},
+    this.unassigned = false,
+  });
+
+  /// Chosen genres and tags, from the address (#55).
+  final Set<String> genres;
+  final Set<String> tags;
+  final bool unassigned;
 
   final Library library;
   final LibraryTab tab;
@@ -121,6 +137,8 @@ class LibraryPage extends StatelessWidget {
         );
       case LibraryTab.authors:
         return AuthorList(library: library, header: header);
+      case LibraryTab.genres:
+        return TermsView(library: library, header: header, genres: genres, tags: tags, none: unassigned);
     }
   }
 }
@@ -139,13 +157,14 @@ class _Header extends StatelessWidget {
     final tabs = [
       if (library.source != null) ...[LibraryTab.dashboard, LibraryTab.all],
       if (state.hasSeries) LibraryTab.series,
-      if (state.hasAuthors(library)) LibraryTab.authors,
+      if (state.hasAuthors(library)) ...[LibraryTab.authors, LibraryTab.genres],
     ];
     String label(LibraryTab t) => switch (t) {
       LibraryTab.dashboard => l.dashboard,
       LibraryTab.all => l.all,
       LibraryTab.series => l.series,
       LibraryTab.authors => l.authors,
+      LibraryTab.genres => l.genresAndTags,
     };
     final colors = KuebikoColors.of(context);
     final gutter = Dimens.gutter(context);

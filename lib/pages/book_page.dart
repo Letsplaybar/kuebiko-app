@@ -10,6 +10,7 @@ import '../l10n.dart';
 import '../theme/kuebiko_theme.dart';
 import '../dialogs/edit_dialog.dart' show typeLabel;
 import '../services/ebook/book_part.dart';
+import 'terms_page.dart';
 import '../widget/book_menu.dart';
 import '../widget/cover.dart';
 import '../widget/feedback.dart';
@@ -228,8 +229,6 @@ class _Info extends StatelessWidget {
       if (book.released != null) (l.released, DateFormat.yMd(locale).format(book.released!)),
       if (book.language.isNotEmpty) (l.language, book.language),
       if (book.ageRating.isNotEmpty) (l.ageRating, book.ageRating),
-      if (book.genres.isNotEmpty) (l.genres, book.genres.join(', ')),
-      if (book.tags.isNotEmpty) (l.tags, book.tags.join(', ')),
       if (book.formats.isNotEmpty) (l.formats, book.formats.map((f) => f.label).join(', ')),
     ];
 
@@ -333,6 +332,20 @@ class _Info extends StatelessWidget {
                   Text(value, style: text.titleSmall),
                 ],
               ),
+            // they lead to the works of the library with the same genre or tag (#55)
+            for (final (label, names, tags) in [(l.genres, book.genres, false), (l.tags, book.tags, true)])
+              if (names.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(label, style: text.bodySmall),
+                    if (state.hasAuthors(state.library(book.libraryId)!))
+                      TermLinks(library: book.libraryId, names: names, tags: tags)
+                    else
+                      Text(names.join(', '), style: text.titleSmall),
+                  ],
+                ),
           ],
         ),
       ],

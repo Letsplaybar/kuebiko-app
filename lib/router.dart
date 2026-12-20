@@ -39,6 +39,8 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
   GoRoute library(String path, LibraryTab tab) => page(path, (context, state) {
     final library = AppScope.of(context).library(id(state));
     final sort = BookSort.parse(state.uri.queryParameters['sort']);
+    Set<String> keys(String name) =>
+        {...?state.uri.queryParameters[name]?.split(',').map((key) => key.trim()).where((key) => key.isNotEmpty)};
     final descending = switch (state.uri.queryParameters['order']) {
       'desc' => true,
       'asc' => false,
@@ -46,7 +48,15 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
     };
     return library == null
         ? missing(context)
-        : LibraryPage(library: library, tab: tab, sort: sort, descending: descending);
+        : LibraryPage(
+            library: library,
+            tab: tab,
+            sort: sort,
+            descending: descending,
+            genres: keys('genre'),
+            tags: keys('tag'),
+            unassigned: state.uri.queryParameters['none'] == '1',
+          );
   });
 
   GoRoute admin(String path, Widget child) => page(path, (context, _) {
@@ -85,6 +95,7 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
           library('/library/:id/all', LibraryTab.all),
           library('/library/:id/series', LibraryTab.series),
           library('/library/:id/authors', LibraryTab.authors),
+          library('/library/:id/genres', LibraryTab.genres),
           page('/library/:id/authors/:author', (context, state) {
             final library = AppScope.of(context).library(id(state));
             return library == null

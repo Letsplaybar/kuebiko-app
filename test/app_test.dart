@@ -12,6 +12,7 @@ import 'package:kuebiko_web_client/widget/poster_grid.dart';
 import 'package:kuebiko_web_client/widget/letter_grid.dart';
 import 'package:kuebiko_web_client/pages/library_page.dart';
 import 'package:kuebiko_web_client/pages/author_page.dart';
+import 'package:kuebiko_web_client/pages/terms_page.dart';
 import 'package:kuebiko_web_client/widget/series_card.dart';
 import 'package:kuebiko_web_client/widget/series_sections.dart';
 
@@ -36,6 +37,7 @@ void main() {
       testWidgets('all pages fit ${size.width.toInt()} px, light and dark, $language', (tester) async {
         for (final path in [
           '/', '/libraries', '/library/1', '/library/2/all', '/library/1/series', '/series/1', '/book/1', '/book/3', //
+          '/library/1/authors', '/library/1/genres?genre=fantasy', //
           '/search?q=kupfer', '/search?q=xyz', '/tasks', '/users', '/settings', '/settings/reader', //
           '/settings/profile', '/settings/devices', '/settings/general', '/settings/metadata', '/settings/mail', //
           '/settings/connections', '/servers', '/servers/add/local', '/servers/add/jNovelClub', '/login', //
@@ -480,6 +482,34 @@ void main() {
     expect(switchOf('Inhalte für Erwachsene').value, isTrue);
     await tap(tester, find.text('Anlegen'));
     expect(server.calls, contains('createLibrary Neu new fetch adult'));
+  });
+
+  testWidgets('genres lead to the series and single volumes that have them (#55)', (tester) async {
+    await open(tester, '/library/1');
+    await tap(tester, find.text('Genres & Tags'));
+    expect(find.text('Wähle Genres oder Tags. Bei mehreren erscheinen nur Titel, die alle haben.'), findsOneWidget);
+    expect(find.byType(SeriesCard), findsNothing);
+    await tap(tester, find.widgetWithText(FilterChip, 'Fantasy (2)'));
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+    expect(router.routerDelegate.currentConfiguration.uri.toString(), '/library/1/genres?genre=fantasy');
+    final names = tester.widgetList<SeriesCard>(find.byType(SeriesCard)).map((card) => card.series.name);
+    expect(names, ['Laternen', 'Nordlicht']);
+    expect(find.text('2 Titel'), findsOneWidget);
+    // a genre the library does not have finds nothing
+    await tester.pumpWidget(appFor(AppScope.of(tester.element(find.byType(Scaffold).first)), '/library/1/genres?genre=horror'));
+    await settle(tester);
+    expect(find.byType(SeriesCard), findsNothing);
+    expect(find.text('0 Titel'), findsOneWidget);
+    expect(termKey(' Slice-of_Life '), 'slice of life');
+    expect(termsPath(1, genres: ['slice of life'], tags: ['elves']), '/library/1/genres?genre=slice+of+life&tag=elves');
+  });
+
+  testWidgets('the genres of a book lead to the library (#55)', (tester) async {
+    await open(tester, '/book/1');
+    await tap(tester, find.descendant(of: find.byType(TermLinks), matching: find.text('Fantasy')));
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+    expect(router.routerDelegate.currentConfiguration.uri.toString(), '/library/1/genres?genre=fantasy');
+    expect(find.byType(SeriesCard), findsNWidgets(2));
   });
 
   testWidgets('a library is created with a folder, scanned and removed', (tester) async {

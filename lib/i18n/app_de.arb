@@ -413,5 +413,17 @@
   "fetchDetails": "Seriendaten holen",
   "fetchDetailsHint": "Zuordnung, Details, Bilder und Vorschläge von AniList, MangaBaka und aniSearch. Google Books und Open Library gelten für alle Bibliotheken.",
   "adultContent": "Inhalte für Erwachsene",
-  "adultContentHint": "Auch Treffer und Vorschläge nutzen, die als 18+ markiert sind."
+  "adultContentHint": "Auch Treffer und Vorschläge nutzen, die als 18+ markiert sind.",
+  "genresAndTags": "Genres & Tags",
+  "noTerms": "Noch keine.",
+  "unassigned": "Ohne Zuordnung",
+  "chooseTerms": "Wähle Genres oder Tags. Bei mehreren erscheinen nur Titel, die alle haben.",
+  "titleCount": "{count, plural, =1{1 Titel} other{{count} Titel}}",
+  "@titleCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

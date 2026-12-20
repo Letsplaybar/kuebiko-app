@@ -13,6 +13,7 @@ import '../widget/feedback.dart';
 import '../widget/poster_grid.dart';
 import '../widget/series_sections.dart';
 import 'message_page.dart';
+import 'terms_page.dart';
 
 /// Everything known about a series (#29): its head with the data of AniList, MangaBaka and aniSearch, the volumes
 /// right below, then writers, characters, reviews and similar series. Each part loads on its own; a server or
@@ -136,7 +137,6 @@ class _Head extends StatelessWidget {
       if (source.publisher.isNotEmpty) (l.publisher, source.publisher),
       if (source.language.isNotEmpty) (l.language, source.language),
       if (source.ageRatingText?.isNotEmpty ?? false) (l.ageRating, source.ageRatingText!),
-      if (source.genres.isNotEmpty) (l.genres, source.genres.join(', ')),
     ];
 
     // the own description first; without one the German one from aniSearch, which needs its link next to it
@@ -183,6 +183,19 @@ class _Head extends StatelessWidget {
                 children: [
                   Text(label, style: text.bodySmall),
                   Text(value, style: text.titleSmall),
+                ],
+              ),
+            if (source.genres.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l.genres, style: text.bodySmall),
+                  // to the works of the library with the same genre (#55)
+                  if (library != null && state.hasAuthors(library))
+                    TermLinks(library: library.id, names: source.genres)
+                  else
+                    Text(source.genres.join(', '), style: text.titleSmall),
                 ],
               ),
           ],

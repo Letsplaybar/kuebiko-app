@@ -1388,4 +1388,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adultContentHint =>
       'Also use matches and suggestions marked as 18+.';
+
+  @override
+  String get genresAndTags => 'Genres & tags';
+
+  @override
+  String get noTerms => 'None yet.';
+
+  @override
+  String get unassigned => 'Unassigned';
+
+  @override
+  String get chooseTerms =>
+      'Choose genres or tags. With several, only titles that have all of them appear.';
+
+  @override
+  String titleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count titles',
+      one: '1 title',
+    );
+    return '$_temp0';
+  }
 }
