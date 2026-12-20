@@ -1,0 +1,85 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../data/app_state.dart';
+import '../data/models.dart';
+import '../dialogs/edit_dialog.dart';
+import '../l10n.dart';
+import 'feedback.dart';
+
+/// What an admin can do with a series (#43): the menu of the series cards and the buttons of the series page share
+/// it.
+abstract final class SeriesActions {
+  /// Only on a server; local libraries have no series of their own.
+  static bool canManage(AppState state) => state.isAdmin && state.server != null;
+
+  static void edit(BuildContext context, Series series) => showDialog<void>(
+    context: context,
+    builder: (_) => EditDialog.series(series: series),
+  );
+
+  /// Asks with the number of volumes, deletes on the server and goes to the series of the library.
+  static Future<void> delete(BuildContext context, Series series) async {
+    final state = AppScope.read(context);
+    final router = GoRouter.of(context);
+    final l = context.l10n;
+    final books = await state.loadBooksOf(series, again: true).catchError((_) => series.books ?? const <Book>[]);
+    if (!context.mounted) return;
+    final sure = await confirm(
+      context,
+      title: l.deleteTitle(series.name),
+      text: books.isEmpty ? l.deleteSeriesText : l.deleteSeriesWithBooks(books.length),
+      action: l.deleteOnServer,
+    );
+    if (!sure || !context.mounted) return;
+    final worked = await attempt(context, () => state.deleteSeries(series), done: l.deleted(series.name));
+    if (worked) router.go('/library/${series.libraryId}/series');
+  }
+
+  static List<Widget> menu(BuildContext context, Series series) {
+    final l = context.l10n;
+    return [
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.edit_outlined),
+        onPressed: () => edit(context, series),
+        child: Text(l.editMetadata),
+      ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.delete_outline),
+        onPressed: () => delete(context, series),
+        child: Text(l.deleteOnServer),
+      ),
+    ];
+  }
+
+  /// The same on a phone, as a list.
+  static Future<void> sheet(BuildContext context, Series series) {
+    final l = context.l10n;
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      useRootNavigator: true,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+      builder: (sheet) {
+        Widget entry(IconData icon, String label, void Function() action) => ListTile(
+          leading: Icon(icon),
+          title: Text(label),
+          onTap: () {
+            Navigator.pop(sheet);
+            action();
+          },
+        );
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(title: Text(series.name, style: Theme.of(context).textTheme.titleLarge)),
+              entry(Icons.edit_outlined, l.editMetadata, () => edit(context, series)),
+              entry(Icons.delete_outline, l.deleteOnServer, () => delete(context, series)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

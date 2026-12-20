@@ -11,6 +11,7 @@ import '../theme/kuebiko_theme.dart';
 import '../widget/cover.dart';
 import '../widget/feedback.dart';
 import '../widget/poster_grid.dart';
+import '../widget/series_menu.dart';
 import '../widget/series_sections.dart';
 import 'message_page.dart';
 import 'terms_page.dart';
@@ -86,23 +87,7 @@ class _SeriesPageState extends State<SeriesPage> {
     );
   }
 
-  Future<void> _delete(BuildContext context) async {
-    final series = widget.series;
-    final state = AppScope.read(context);
-    final router = GoRouter.of(context);
-    final l = context.l10n;
-    final sure = await confirm(
-      context,
-      title: l.deleteTitle(series.name),
-      text: l.deleteSeriesText,
-      action: l.delete,
-    );
-    if (!sure || !context.mounted) return;
-    var gone = false;
-    final worked = await attempt(context, () async => gone = await state.deleteSeries(series));
-    // with books that arrived meanwhile the page stays and shows them
-    if (worked && gone) router.go('/library/${series.libraryId}/series');
-  }
+  Future<void> _delete(BuildContext context) => SeriesActions.delete(context, widget.series);
 }
 
 class _Head extends StatelessWidget {
@@ -200,7 +185,7 @@ class _Head extends StatelessWidget {
               ),
           ],
         ),
-        if (state.isAdmin && (books.isEmpty || onEditSources != null)) ...[
+        if (SeriesActions.canManage(state) || onEditSources != null) ...[
           const SizedBox(height: 14),
           Wrap(
             spacing: 10,
@@ -212,12 +197,19 @@ class _Head extends StatelessWidget {
                   icon: const Icon(Icons.link, size: 18),
                   label: Text(l.sourceIds),
                 ),
-              if (books.isEmpty)
+              // like a book (#43): edit with locks, delete with the volumes and their files
+              if (SeriesActions.canManage(state)) ...[
+                OutlinedButton.icon(
+                  onPressed: () => SeriesActions.edit(context, series),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: Text(l.editMetadata),
+                ),
                 OutlinedButton.icon(
                   onPressed: onDelete,
                   icon: const Icon(Icons.delete_outline, size: 18),
-                  label: Text(l.deleteSeries),
+                  label: Text(books.isEmpty ? l.deleteSeries : l.deleteOnServer),
                 ),
+              ],
             ],
           ),
         ],

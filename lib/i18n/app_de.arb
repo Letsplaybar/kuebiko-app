@@ -428,5 +428,13 @@
   },
   "onThisServer": "Auf dem Server",
   "moreSeries": "Weitere Serien",
-  "noMoreSeries": "AniList kennt keine weiteren Serien dieses Autors, oder sie sind noch nicht geladen."
+  "noMoreSeries": "AniList kennt keine weiteren Serien dieses Autors, oder sie sind noch nicht geladen.",
+  "deleteSeriesWithBooks": "{count, plural, =1{Die Serie und ihr Band werden auf dem Server für alle gelöscht, samt Datei, Cover und Lesefortschritt.} other{Die Serie und ihre {count} Bände werden auf dem Server für alle gelöscht, samt Dateien, Covern und Lesefortschritt.}}",
+  "@deleteSeriesWithBooks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

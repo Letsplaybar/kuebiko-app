@@ -1422,4 +1422,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noMoreSeries =>
       'AniList knows no more series of this author, or they are not loaded yet.';
+
+  @override
+  String deleteSeriesWithBooks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'The series and its $count volumes are deleted on the server for everyone, with files, covers and reading progress.',
+      one:
+          'The series and its volume are deleted on the server for everyone, with file, cover and reading progress.',
+    );
+    return '$_temp0';
+  }
 }

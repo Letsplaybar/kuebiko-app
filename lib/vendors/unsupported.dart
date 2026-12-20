@@ -108,6 +108,9 @@ mixin UnsupportedSeries implements Series {
   List<String> get locked => const [];
 
   @override
+  set locked(List<String> fields) => throw UnimplementedError();
+
+  @override
   set genres(List<String> genres) => throw UnimplementedError();
 
   @override

@@ -281,7 +281,14 @@ class FakeSeries extends KuebikoSeries {
       server.books.where((b) => b.details['series'] == this).toList();
 
   @override
-  Future<void> delete() async => server.allSeries.remove(this);
+  Future<void> delete() async {
+    server.call('deleteSeries $id');
+    server.allSeries.remove(this);
+    server.books.removeWhere((b) => b.details['series'] == this);
+  }
+
+  @override
+  Future<void> update() async => server.call('updateSeries $id $name $locked');
 
   @override
   Future<Uint8List?> cover({int? maxWidth, int? maxHeight}) async {

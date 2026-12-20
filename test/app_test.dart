@@ -129,13 +129,38 @@ void main() {
     }
     await openApp(tester, '/series/1', server: server, size: const Size(1440, 900));
     await tap(tester, find.text('Serie löschen'));
-    await tap(tester, find.text('Löschen'));
+    expect(find.text('Die Serie hat keine Bücher. Sie wird für alle gelöscht.'), findsOneWidget);
+    await tap(tester, find.widgetWithText(FilledButton, 'Auf dem Server löschen'));
     expect(server.allSeries.map((s) => s.id), isNot(contains('1')));
   });
 
-  testWidgets('a series with books cannot be deleted', (tester) async {
+  testWidgets('a series is deleted with its volumes, after saying how many (#43)', (tester) async {
+    final state = await open(tester, '/series/1');
+    await tap(tester, find.widgetWithText(OutlinedButton, 'Auf dem Server löschen'));
+    expect(find.textContaining('ihre 4 Bände werden auf dem Server'), findsOneWidget);
+    await tap(tester, find.widgetWithText(FilledButton, 'Auf dem Server löschen'));
+    expect(server.calls, contains('deleteSeries 1'));
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/library/1/series');
+    expect(state.book(1), isNull, reason: 'its volumes are gone, too');
+  });
+
+  testWidgets('admins edit a series with locks, also from the menu of its card (#43)', (tester) async {
     await open(tester, '/series/1');
-    expect(find.text('Serie löschen'), findsNothing);
+    await tap(tester, find.widgetWithText(OutlinedButton, 'Metadaten bearbeiten'));
+    expect(find.widgetWithText(TextFormField, 'Bände'), findsOneWidget);
+    expect(find.widgetWithText(TextFormField, 'ISBN'), findsNothing, reason: 'only fields of a series');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Titel'), 'Laternen der Nacht');
+    await settle(tester);
+    await tap(tester, find.text('Speichern'));
+    expect(server.calls, contains('updateSeries 1 Laternen der Nacht [name]'));
+
+    await open(tester, '/library/1/series');
+    await tap(tester, find.byTooltip('Menü zu Nordlicht'));
+    expect(find.text('Metadaten bearbeiten'), findsOneWidget);
+    expect(find.text('Auf dem Server löschen'), findsOneWidget);
+    await open(tester, '/library/1/series', admin: false);
+    expect(find.byTooltip('Menü zu Nordlicht'), findsNothing);
   });
 
   testWidgets('users without admin rights see no administration', (tester) async {

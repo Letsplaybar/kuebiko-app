@@ -31,12 +31,15 @@ String typeLabel(AppLocalizations l, BookType type) => switch (type) {
   BookType.other => l.typeOther,
 };
 
-/// The metadata of a book. The lock next to a field keeps the server from overwriting it when it
-/// fetches the metadata again (`locked` of PUT /v1/update). Typing in a field locks it.
+/// The metadata of a book, or of a series (#43). The lock next to a field keeps the server from overwriting it when
+/// it fetches the metadata again (`locked` of PUT /v1/update and /v1/series/update). Typing in a field locks it.
 class EditDialog extends StatefulWidget {
-  const EditDialog({super.key, required this.book});
+  const EditDialog({super.key, required Book this.book}) : series = null;
 
-  final Book book;
+  const EditDialog.series({super.key, required Series this.series}) : book = null;
+
+  final Book? book;
+  final Series? series;
 
   @override
   State<EditDialog> createState() => _EditDialogState();
@@ -44,15 +47,47 @@ class EditDialog extends StatefulWidget {
 
 class _EditDialogState extends State<EditDialog> {
   final _form = GlobalKey<FormState>();
-  late final Set<BookField> _locked = {...widget.book.locked};
+  late final Set<BookField> _locked = widget.book != null
+      ? {...widget.book!.locked}
+      : {for (final name in widget.series!.source.locked) ?BookField.of(name == 'number_of_volumes' ? 'number_of_volume' : name)};
   late final Map<BookField, TextEditingController> _text;
-  late BookType? _type = widget.book.type;
-  late int? _series = widget.book.seriesId;
+  late BookType? _type = widget.book != null ? widget.book!.type : widget.series!.source.bookType;
+  late int? _series = widget.book?.seriesId;
+
+  /// The fields a series has; its "number" is the number of volumes.
+  static const _seriesFields = [
+    BookField.name,
+    BookField.author,
+    BookField.number,
+    BookField.type,
+    BookField.language,
+    BookField.publisher,
+    BookField.genre,
+    BookField.ageRating,
+    BookField.description,
+  ];
+
+  String _label(BookField field) =>
+      widget.series != null && field == BookField.number ? context.l10n.volumes : fieldLabel(context.l10n, field);
 
   @override
   void initState() {
     super.initState();
-    final book = widget.book;
+    final series = widget.series?.source;
+    if (series != null) {
+      _text = {
+        BookField.name: series.name,
+        BookField.author: series.author ?? '',
+        BookField.number: series.numberOfVolumes?.toString() ?? '',
+        BookField.language: series.language,
+        BookField.publisher: series.publisher,
+        BookField.ageRating: series.ageRatingText ?? '',
+        BookField.genre: series.genres.join(', '),
+        BookField.description: series.description,
+      }.map((field, value) => MapEntry(field, TextEditingController(text: value)));
+      return;
+    }
+    final book = widget.book!;
     _text = {
       BookField.name: book.name,
       BookField.author: book.author,
@@ -90,10 +125,32 @@ class _EditDialogState extends State<EditDialog> {
     if (!_form.currentState!.validate()) return;
     final state = AppScope.read(context);
     String text(BookField field) => _text[field]!.text.trim();
+    if (widget.series case final series?) {
+      final saved = await attempt(
+        context,
+        () => state.saveSeries(
+          series,
+          name: text(BookField.name),
+          author: text(BookField.author),
+          volumes: int.tryParse(text(BookField.number)),
+          type: _type,
+          language: text(BookField.language),
+          publisher: text(BookField.publisher),
+          ageRating: text(BookField.ageRating),
+          genres: _list(text(BookField.genre)),
+          description: text(BookField.description),
+          locked: {for (final field in _locked) if (_seriesFields.contains(field)) field},
+        ),
+        done: context.l10n.saved,
+      );
+      if (saved && mounted) Navigator.pop(context);
+      return;
+    }
+    final book = widget.book!;
     final saved = await attempt(
       context,
       () => state.saveMetadata(
-        widget.book,
+        book,
         name: text(BookField.name),
         author: text(BookField.author),
         seriesId: _series,
@@ -107,7 +164,7 @@ class _EditDialogState extends State<EditDialog> {
         tags: _list(text(BookField.tag)),
         description: text(BookField.description),
         // only when changed: usually it comes from the metadata
-        isbn: text(BookField.isbn) == widget.book.isbn ? null : text(BookField.isbn),
+        isbn: text(BookField.isbn) == book.isbn ? null : text(BookField.isbn),
         locked: _locked,
       ),
       done: context.l10n.saved,
@@ -119,9 +176,7 @@ class _EditDialogState extends State<EditDialog> {
     final locked = _locked.contains(field);
     final colors = KuebikoColors.of(context);
     return IconButton(
-      tooltip: locked
-          ? context.l10n.fieldLocked(fieldLabel(context.l10n, field))
-          : context.l10n.fieldUnlocked(fieldLabel(context.l10n, field)),
+      tooltip: locked ? context.l10n.fieldLocked(_label(field)) : context.l10n.fieldUnlocked(_label(field)),
       isSelected: locked,
       color: locked ? colors.accentText : colors.muted,
       icon: Icon(locked ? Icons.lock : Icons.lock_open),
@@ -147,7 +202,7 @@ class _EditDialogState extends State<EditDialog> {
       borderSide: BorderSide(color: KuebikoColors.of(context).accentText, width: 1.5),
     );
     return InputDecoration(
-      labelText: fieldLabel(context.l10n, field),
+      labelText: _label(field),
       hintText: hint,
       suffixIcon: choice ? null : _lockButton(field),
       enabledBorder: _locked.contains(field) ? frame : null,
@@ -170,14 +225,17 @@ class _EditDialogState extends State<EditDialog> {
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 680;
 
-    final series = DropdownButtonFormField<int?>(
+    final book = widget.book;
+    final series = book == null
+        ? null
+        : DropdownButtonFormField<int?>(
       initialValue: _series,
       isExpanded: true,
       icon: _arrowAndLock(BookField.series),
       decoration: _decoration(BookField.series, choice: true),
       items: [
-        if (widget.book.seriesId == null) DropdownMenuItem(child: Text(l.noSeries)),
-        for (final s in state.seriesOf(widget.book.libraryId)) DropdownMenuItem(value: s.id, child: Text(s.name)),
+        if (book.seriesId == null) DropdownMenuItem(child: Text(l.noSeries)),
+        for (final s in state.seriesOf(book.libraryId)) DropdownMenuItem(value: s.id, child: Text(s.name)),
       ],
       onChanged: (value) {
         _series = value;
@@ -207,11 +265,27 @@ class _EditDialogState extends State<EditDialog> {
           )
         : Column(children: [a, const SizedBox(height: 14), b]);
 
-    final fields = [
-      _field(
-        BookField.name,
-        validator: (value) => value == null || value.trim().isEmpty ? l.fieldRequired : null,
-      ),
+    final name = _field(
+      BookField.name,
+      validator: (value) => value == null || value.trim().isEmpty ? l.fieldRequired : null,
+    );
+    final fields = series == null
+        ? [
+            name,
+            _field(BookField.author),
+            pair(
+              type,
+              _field(
+                BookField.number,
+                validator: (value) => value!.trim().isEmpty || int.tryParse(value.trim()) != null ? null : l.numberInvalid,
+              ),
+            ),
+            pair(_field(BookField.language, hint: 'de'), _field(BookField.publisher)),
+            pair(_field(BookField.genre, hint: l.commaSeparated), _field(BookField.ageRating)),
+            _field(BookField.description, lines: 3),
+          ]
+        : [
+      name,
       _field(BookField.author),
       pair(
         series,

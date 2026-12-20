@@ -2506,6 +2506,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AniList knows no more series of this author, or they are not loaded yet.'**
   String get noMoreSeries;
+
+  /// No description provided for @deleteSeriesWithBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{The series and its volume are deleted on the server for everyone, with file, cover and reading progress.} other{The series and its {count} volumes are deleted on the server for everyone, with files, covers and reading progress.}}'**
+  String deleteSeriesWithBooks(int count);
 }
 
 class _AppLocalizationsDelegate

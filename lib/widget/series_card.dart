@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../l10n.dart';
 import '../theme/kuebiko_theme.dart';
 import 'cover.dart';
+import 'series_menu.dart';
 
 /// The first volume in front of the next ones, so that a series does not look like a book.
 class SeriesCard extends StatefulWidget {
@@ -19,6 +20,19 @@ class SeriesCard extends StatefulWidget {
 
 class _SeriesCardState extends State<SeriesCard> {
   bool _active = false;
+  final _menu = MenuController();
+  final _card = GlobalKey();
+
+  /// Admins edit and delete here (#43): a menu at the pointer, on a phone a list.
+  void _openAt(Offset global) {
+    if (!SeriesActions.canManage(AppScope.read(context))) return;
+    if (Dimens.isCompact(context)) {
+      SeriesActions.sheet(context, widget.series);
+      return;
+    }
+    final box = _card.currentContext!.findRenderObject()! as RenderBox;
+    _menu.open(position: box.globalToLocal(global));
+  }
 
   @override
   void didChangeDependencies() {
@@ -106,21 +120,51 @@ class _SeriesCardState extends State<SeriesCard> {
       ),
     );
 
-    return InkWell(
+    final manage = SeriesActions.canManage(AppScope.of(context));
+    final card = InkWell(
+      key: _card,
       borderRadius: BorderRadius.circular(6),
       onHover: (value) => setState(() => _active = value),
       onFocusChange: (value) => setState(() => _active = value),
       onTap: () => context.push('/series/${widget.series.id}'),
+      onSecondaryTapDown: manage ? (details) => _openAt(details.globalPosition) : null,
+      onLongPress: manage
+          ? () {
+              final box = _card.currentContext!.findRenderObject()! as RenderBox;
+              _openAt(box.localToGlobal(box.size.center(Offset.zero)));
+            }
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           stack,
           const SizedBox(height: 8),
-          Text(
-            widget.series.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: text.titleSmall?.copyWith(height: 1.15),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  widget.series.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleSmall?.copyWith(height: 1.15),
+                ),
+              ),
+              if (manage)
+                Builder(
+                  builder: (button) => IconButton(
+                    tooltip: context.l10n.menuOf(widget.series.name),
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+                    icon: const Icon(Icons.more_vert, size: 20),
+                    onPressed: () {
+                      final box = button.findRenderObject()! as RenderBox;
+                      _openAt(box.localToGlobal(box.size.bottomLeft(Offset.zero)));
+                    },
+                  ),
+                ),
+            ],
           ),
           Text(
             widget.series.books == null ? '' : context.l10n.volumeCount(books.length),
@@ -129,5 +173,7 @@ class _SeriesCardState extends State<SeriesCard> {
         ],
       ),
     );
+    if (!manage) return card;
+    return MenuAnchor(controller: _menu, menuChildren: SeriesActions.menu(context, widget.series), child: card);
   }
 }

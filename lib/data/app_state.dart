@@ -825,13 +825,51 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Only a series without books: the server would delete them with it. Returns whether it is gone.
-  Future<bool> deleteSeries(Series series) async {
-    if ((await loadBooksOf(series, again: true)).isNotEmpty) return false;
+  /// Deletes a series on the server with its books and their files (#43).
+  Future<void> deleteSeries(Series series) async {
+    final books = series.books ?? await loadBooksOf(series, again: true);
     await series.source.delete();
     _series.remove(series.id);
+    for (final book in books) {
+      _books.remove(book.id);
+      _reading.remove(book.id);
+      _finished.remove(book.id);
+      _unread.remove(book.id);
+    }
     notifyListeners();
-    return true;
+  }
+
+  /// Saves the metadata of a series and exactly the given locks (#43). A new name also moves the folder of its
+  /// volumes on the server, so their details are loaded again.
+  Future<void> saveSeries(
+    Series series, {
+    required String name,
+    required String author,
+    required int? volumes,
+    required api.BookType? type,
+    required String language,
+    required String publisher,
+    required String ageRating,
+    required List<String> genres,
+    required String description,
+    required Set<BookField> locked,
+  }) async {
+    final source = series.source
+      ..name = name
+      ..author = author.isEmpty ? null : author
+      ..numberOfVolumes = volumes
+      ..bookType = type
+      ..language = language
+      ..publisher = publisher
+      ..ageRatingText = ageRating.isEmpty ? null : ageRating
+      ..genres = genres
+      ..description = description
+      ..locked = [for (final field in locked) field.api];
+    await source.update();
+    for (final book in series.books ?? const <Book>[]) {
+      unawaited(loadDetails(book, again: true).catchError((_) {}));
+    }
+    notifyListeners();
   }
 
   // --------------------------------------------------------------------------------------- libraries
