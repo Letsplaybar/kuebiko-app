@@ -1,11 +1,13 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:kuebiko_web_client/pages/reader_page.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
 import 'package:kuebiko_web_client/data/models.dart';
 import 'package:kuebiko_web_client/widget/book_card.dart';
 import 'package:kuebiko_web_client/widget/cover.dart';
+import 'package:kuebiko_web_client/widget/poster_grid.dart';
 
 import 'fakes.dart';
 
@@ -44,6 +46,33 @@ void main() {
     ]) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
+  });
+
+  testWidgets('the rows of the start page open the library sorted like the row (#61)', (tester) async {
+    await open(tester, '/', size: const Size(1440, 4000));
+    await tap(tester, find.text('Neu erschienen in Manga'));
+    expect(find.text('Sortiert nach Erschienen'), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_downward), findsOneWidget, reason: 'newest first');
+    final router = GoRouter.of(tester.element(find.byType(SortedBooks)));
+    expect(router.routerDelegate.currentConfiguration.uri.toString(), endsWith('/all?sort=published'));
+
+    // another sorting is kept in the address, so back and reload show it
+    await tap(tester, find.text('Sortiert nach Erschienen'));
+    await tap(tester, find.text('Name').last);
+    expect(router.routerDelegate.currentConfiguration.uri.toString(), endsWith('/all?sort=name'));
+    expect(find.byIcon(Icons.arrow_upward), findsOneWidget);
+
+    router.go('/');
+    await settle(tester);
+    await tap(tester, find.text('Neu hinzugefügt in Light Novels'));
+    expect(find.text('Sortiert nach Hinzugefügt'), findsOneWidget);
+  });
+
+  testWidgets('a library opened by its address keeps the sorting', (tester) async {
+    await open(tester, '/library/2/all?sort=upload');
+    expect(find.text('Sortiert nach Hinzugefügt'), findsOneWidget);
+    await open(tester, '/library/2/all?sort=unknown');
+    expect(find.text('Sortiert nach Name'), findsOneWidget);
   });
 
   testWidgets('after a finished volume the next one is suggested', (tester) async {

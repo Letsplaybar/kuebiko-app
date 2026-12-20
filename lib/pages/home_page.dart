@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/app_state.dart';
+import '../data/models.dart';
 import '../l10n.dart';
 import '../widget/feedback.dart';
 import '../widget/shelf.dart';
+import 'library_page.dart';
 import 'message_page.dart';
 
 /// The start page: reading goes on across all libraries, then come the rows of each library.
@@ -39,12 +41,12 @@ class HomePage extends StatelessWidget {
             Shelf(
               title: l.addedIn(library.name),
               books: state.recentlyAdded(library.id),
-              link: '/library/${library.id}',
+              link: LibraryPage.allBooks(library.id, BookSort.upload),
             ),
             Shelf(
               title: l.releasedIn(library.name),
               books: state.recentlyReleased(library.id),
-              link: '/library/${library.id}',
+              link: LibraryPage.allBooks(library.id, BookSort.published),
             ),
           ],
           Shelf(title: l.suggestions, books: state.suggestions()),

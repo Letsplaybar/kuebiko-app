@@ -23,10 +23,17 @@ enum LibraryTab {
 }
 
 class LibraryPage extends StatelessWidget {
-  const LibraryPage({super.key, required this.library, required this.tab});
+  const LibraryPage({super.key, required this.library, required this.tab, this.sort});
 
   final Library library;
   final LibraryTab tab;
+
+  /// Sorting of the list of all books, from the address (`/library/1/all?sort=upload`).
+  final BookSort? sort;
+
+  /// The list of all books of [library], sorted by [sort].
+  static String allBooks(int library, [BookSort? sort]) =>
+      '/library/$library/all${sort == null ? '' : '?sort=${sort.name}'}';
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +43,6 @@ class LibraryPage extends StatelessWidget {
 
     switch (tab) {
       case LibraryTab.dashboard:
-        final all = '/library/${library.id}/all';
         return ListView(
           padding: const EdgeInsets.only(bottom: 32),
           children: [
@@ -44,8 +50,16 @@ class LibraryPage extends StatelessWidget {
             const SizedBox(height: 12),
             Shelf(title: l.continueReading, books: state.continueReading(library.id)),
             Shelf(title: l.upNext, books: state.nextVolumes(library.id)),
-            Shelf(title: l.recentlyAdded, books: state.recentlyAdded(library.id), link: all),
-            Shelf(title: l.recentlyReleased, books: state.recentlyReleased(library.id), link: all),
+            Shelf(
+              title: l.recentlyAdded,
+              books: state.recentlyAdded(library.id),
+              link: allBooks(library.id, BookSort.upload),
+            ),
+            Shelf(
+              title: l.recentlyReleased,
+              books: state.recentlyReleased(library.id),
+              link: allBooks(library.id, BookSort.published),
+            ),
             Shelf(title: l.suggestions, books: state.suggestions(library.id)),
             Shelf(title: l.finished, books: state.finished(library.id)),
             if (state.inLibrary(library.id).isEmpty && !state.isLoading)
@@ -56,7 +70,14 @@ class LibraryPage extends StatelessWidget {
           ],
         );
       case LibraryTab.all:
-        return SortedBooks(key: ValueKey(library.id), header: header, books: state.inLibrary(library.id));
+        return SortedBooks(
+          key: ValueKey(library.id),
+          header: header,
+          books: state.inLibrary(library.id),
+          initialSort: sort ?? BookSort.name,
+          // in the address, so that back and reload keep it
+          onSort: (sort) => GoRouter.of(context).replace(allBooks(library.id, sort)),
+        );
       case LibraryTab.series:
         final series = state.seriesOf(library.id);
         return CustomScrollView(

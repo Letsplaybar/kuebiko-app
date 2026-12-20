@@ -53,11 +53,20 @@ String sortLabel(AppLocalizations l, BookSort sort) => switch (sort) {
 
 /// All given books with a choice of the order. Used for "Alle" of a library and for a series.
 class SortedBooks extends StatefulWidget {
-  const SortedBooks({super.key, required this.books, required this.header, this.initialSort = BookSort.name});
+  const SortedBooks({
+    super.key,
+    required this.books,
+    required this.header,
+    this.initialSort = BookSort.name,
+    this.onSort,
+  });
 
   final List<Book> books;
   final Widget header;
   final BookSort initialSort;
+
+  /// Called when the user picks another sorting, e.g. to keep it in the address.
+  final ValueChanged<BookSort>? onSort;
 
   @override
   State<SortedBooks> createState() => _SortedBooksState();
@@ -65,13 +74,28 @@ class SortedBooks extends StatefulWidget {
 
 class _SortedBooksState extends State<SortedBooks> {
   late BookSort _sort = widget.initialSort;
-  bool _descending = false;
+  late bool _descending = widget.initialSort.newestFirst;
 
-  void _sortBy(BookSort sort) => setState(() {
-    _sort = sort;
-    // newest first is what one looks for with dates
-    _descending = sort == BookSort.upload || sort == BookSort.published;
-  });
+  void _sortBy(BookSort sort) {
+    setState(() {
+      _sort = sort;
+      // newest first is what one looks for with dates
+      _descending = sort.newestFirst;
+    });
+    widget.onSort?.call(sort);
+  }
+
+  @override
+  void didUpdateWidget(SortedBooks old) {
+    super.didUpdateWidget(old);
+    // another link to the same list, e.g. "recently added" after "recently released"
+    if (widget.initialSort != old.initialSort && widget.initialSort != _sort) {
+      setState(() {
+        _sort = widget.initialSort;
+        _descending = _sort.newestFirst;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

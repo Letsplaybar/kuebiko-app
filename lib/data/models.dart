@@ -15,6 +15,12 @@ enum BookSort {
 
   const BookSort(this.sorting);
   final api.BookSorting sorting;
+
+  /// The sorting named in an address (`?sort=upload`), or null.
+  static BookSort? parse(String? name) => BookSort.values.where((sort) => sort.name == name).firstOrNull;
+
+  /// Dates are looked at newest first.
+  bool get newestFirst => this == BookSort.upload || this == BookSort.published;
 }
 
 /// Metadata fields that can be locked, with their names in the API.
