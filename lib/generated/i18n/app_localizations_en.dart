@@ -957,6 +957,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saved => 'Saved.';
 
   @override
+  String get seriesSources => 'More sources for series details';
+
+  @override
+  String get seriesSourcesHint =>
+      'Loads rating, authors and similar series in the background.';
+
+  @override
   String get scanAgain => 'Scan again';
 
   @override

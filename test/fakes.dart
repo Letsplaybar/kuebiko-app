@@ -379,6 +379,7 @@ class FakeSettings extends Settings {
     String? anilistToken,
     String? googleBooksKey,
     List<MetadataProvider>? providerOrder,
+    List<SeriesSource>? seriesSources,
     double? matchThreshold,
     bool? metadataReview,
     bool? keepOriginal,
@@ -386,7 +387,12 @@ class FakeSettings extends Settings {
     MysqlConfig? mysqlConfig,
     RedisConfig? redisConfig,
   }) async {
-    final sent = {'scan': ?scanInterval, 'redis': ?redisConfig?.host, 'mysql': ?mysqlConfig?.host};
+    final sent = {
+      'scan': ?scanInterval,
+      'redis': ?redisConfig?.host,
+      'mysql': ?mysqlConfig?.host,
+      'sources': ?seriesSources?.map((source) => source.value).toList(),
+    };
     server.call('settings ${jsonEncode(sent)}');
     return getServerSettings();
   }

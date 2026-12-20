@@ -1751,6 +1751,18 @@ abstract class AppLocalizations {
   /// **'Saved.'**
   String get saved;
 
+  /// No description provided for @seriesSources.
+  ///
+  /// In en, this message translates to:
+  /// **'More sources for series details'**
+  String get seriesSources;
+
+  /// No description provided for @seriesSourcesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Loads rating, authors and similar series in the background.'**
+  String get seriesSourcesHint;
+
   /// No description provided for @scanAgain.
   ///
   /// In en, this message translates to:

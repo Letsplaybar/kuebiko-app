@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:kuebiko_client/kuebiko_client.dart' show MetadataProvider, ServerSettings;
+import 'package:kuebiko_client/kuebiko_client.dart' show MetadataProvider, SeriesSource, ServerSettings;
 
 import '../cache/storage.dart';
 import '../data/app_state.dart';
@@ -438,6 +438,7 @@ class _MetadataForm extends StatefulWidget {
 
 class _MetadataFormState extends State<_MetadataForm> {
   late final List<MetadataProvider> _providers = [...widget.settings.providerOrder ?? MetadataProvider.values];
+  late final Set<SeriesSource> _sources = {...widget.settings.seriesSources ?? SeriesSource.values};
   late bool _review = widget.settings.metadataReview ?? true;
   late double _threshold = (widget.settings.matchThreshold ?? .85).clamp(.5, 1);
   late String _anilist = widget.settings.anilistToken ?? '';
@@ -449,6 +450,8 @@ class _MetadataFormState extends State<_MetadataForm> {
     MetadataProvider.openlibrary: 'OpenLibrary',
   };
 
+  static const _sourceNames = {SeriesSource.mangabaka: 'MangaBaka', SeriesSource.anisearch: 'aniSearch'};
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.read(context);
@@ -458,6 +461,7 @@ class _MetadataFormState extends State<_MetadataForm> {
       title: l.metadata,
       onSave: () => state.server!.getSettings().update(
         providerOrder: _providers,
+        seriesSources: [for (final source in SeriesSource.values) if (_sources.contains(source)) source],
         metadataReview: _review,
         matchThreshold: _threshold,
         anilistToken: _anilist,
@@ -491,6 +495,16 @@ class _MetadataFormState extends State<_MetadataForm> {
               ),
           ],
         ),
+        const Divider(),
+        Text(l.seriesSources, style: text.titleLarge),
+        Text(l.seriesSourcesHint, style: text.bodySmall),
+        for (final source in SeriesSource.values)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(_sourceNames[source]!),
+            value: _sources.contains(source),
+            onChanged: (on) => setState(() => on ? _sources.add(source) : _sources.remove(source)),
+          ),
         const Divider(),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

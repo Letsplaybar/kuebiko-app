@@ -312,6 +312,18 @@ void main() {
     expect(server.calls, contains('profile azusa azusa@example.org alt'));
   });
 
+  testWidgets('MangaBaka and aniSearch can be switched off as sources of series details', (tester) async {
+    await open(tester, '/settings/metadata');
+    final mangabaka = find.widgetWithText(SwitchListTile, 'MangaBaka');
+    expect(tester.widget<SwitchListTile>(mangabaka).value, isTrue, reason: 'on until saved otherwise');
+    await tap(tester, mangabaka);
+    await tap(tester, find.text('Speichern'));
+    expect(server.calls.last, 'settings {"sources":["anisearch"]}');
+    await tap(tester, find.widgetWithText(SwitchListTile, 'aniSearch'));
+    await tap(tester, find.text('Speichern'));
+    expect(server.calls.last, 'settings {"sources":[]}');
+  });
+
   testWidgets('only connections the server was not started with are sent', (tester) async {
     await open(tester, '/settings/connections');
     expect(find.textContaining('Verbunden mit mysql:3306'), findsOneWidget);

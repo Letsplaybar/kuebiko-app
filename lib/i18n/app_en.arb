@@ -557,6 +557,8 @@
   "reviewMatches": "Review uncertain matches",
   "reviewMatchesHint": "They wait under “Tasks” instead of being used.",
   "saved": "Saved.",
+  "seriesSources": "More sources for series details",
+  "seriesSourcesHint": "Loads rating, authors and similar series in the background.",
   "scanAgain": "Scan again",
   "scanInterval": "Look for new files in the libraries",
   "scanNever": "Never automatically",

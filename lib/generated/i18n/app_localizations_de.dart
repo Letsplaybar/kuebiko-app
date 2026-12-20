@@ -963,6 +963,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get saved => 'Gespeichert.';
 
   @override
+  String get seriesSources => 'Weitere Quellen für Seriendetails';
+
+  @override
+  String get seriesSourcesHint =>
+      'Lädt im Hintergrund Wertung, Autoren und ähnliche Serien.';
+
+  @override
   String get scanAgain => 'Neu scannen';
 
   @override

@@ -275,6 +275,8 @@
   "reviewMatches": "Unsichere Treffer prüfen",
   "reviewMatchesHint": "Sie warten unter „Aufgaben“, statt übernommen zu werden.",
   "saved": "Gespeichert.",
+  "seriesSources": "Weitere Quellen für Seriendetails",
+  "seriesSourcesHint": "Lädt im Hintergrund Wertung, Autoren und ähnliche Serien.",
   "scanAgain": "Neu scannen",
   "scanInterval": "Bibliotheken nach neuen Dateien durchsuchen",
   "scanNever": "Nie automatisch",
