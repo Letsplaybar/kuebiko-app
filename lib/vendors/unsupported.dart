@@ -63,6 +63,9 @@ mixin UnsupportedSeries implements Series {
   Future<SeriesDetails?> details() async => null;
 
   @override
+  Future<SeriesSuggestions?> suggestions() async => null;
+
+  @override
   List<String> get genres => genre.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
   @override
