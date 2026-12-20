@@ -96,6 +96,9 @@ class Book {
   String publisher = '';
   String language = '';
   String ageRating = '';
+
+  /// As stored on the server (#63); empty without one.
+  String isbn = '';
   String description = '';
   List<String> genres = [];
   List<String> tags = [];

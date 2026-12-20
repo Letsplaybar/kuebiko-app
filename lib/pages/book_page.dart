@@ -230,6 +230,7 @@ class _Info extends StatelessWidget {
       if (book.language.isNotEmpty) (l.language, book.language),
       if (book.ageRating.isNotEmpty) (l.ageRating, book.ageRating),
       if (book.formats.isNotEmpty) (l.formats, book.formats.map((f) => f.label).join(', ')),
+      if (book.isbn.isNotEmpty) ('ISBN', book.isbn),
     ];
 
     return Column(
@@ -329,7 +330,8 @@ class _Info extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(label, style: text.bodySmall),
-                  Text(value, style: text.titleSmall),
+                  // to copy, like the ISBN (#63)
+                  SelectableText(value, style: text.titleSmall),
                 ],
               ),
             // they lead to the works of the library with the same genre or tag (#55)

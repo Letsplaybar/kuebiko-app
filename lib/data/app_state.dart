@@ -565,6 +565,7 @@ class AppState extends ChangeNotifier {
       ..publisher = text('publisher')
       ..language = text('language') == 'und' ? '' : text('language')
       ..ageRating = text('age_rating')
+      ..isbn = text('isbn').trim()
       ..description = text('description')
       ..genres = list(data['genre'])
       ..tags = list(data['tag'])
@@ -592,6 +593,7 @@ class AppState extends ChangeNotifier {
       ..publisher = from.publisher
       ..language = from.language
       ..ageRating = from.ageRating
+      ..isbn = from.isbn
       ..description = from.description
       ..genres = from.genres
       ..tags = from.tags

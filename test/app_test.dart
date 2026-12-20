@@ -512,6 +512,14 @@ void main() {
     expect(find.byType(SeriesCard), findsNWidgets(2));
   });
 
+  testWidgets('a book shows its ISBN, if it has one, to copy (#63)', (tester) async {
+    await open(tester, '/book/1');
+    expect(find.text('ISBN'), findsOneWidget);
+    expect(find.widgetWithText(SelectableText, '978-3-7704-4308-7'), findsOneWidget);
+    await open(tester, '/book/2');
+    expect(find.text('ISBN'), findsNothing);
+  });
+
   testWidgets('a library is created with a folder, scanned and removed', (tester) async {
     final state = await open(tester, '/libraries');
     await tap(tester, find.text('Bibliothek erstellen'));

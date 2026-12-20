@@ -53,6 +53,7 @@ class FakeServer extends KuebikoClient {
       }
     }
     books[0].page = 100; // finished
+    books[0].details['isbn'] = '978-3-7704-4308-7';
     books[2].page = 42; // being read
   }
 
