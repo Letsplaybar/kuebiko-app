@@ -88,11 +88,20 @@ class _ReaderPageState extends State<ReaderPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _open());
+    _leftFullscreen = fullscreenLeft().listen((_) {
+      if (!mounted || !_fullscreen) return;
+      // left by the browser itself: the menu comes back, so the book can be closed with the next tap
+      _fullscreen = false;
+      setState(() => _bars = true);
+    });
   }
+
+  StreamSubscription<void>? _leftFullscreen;
 
   @override
   void dispose() {
     _resize?.cancel();
+    _leftFullscreen?.cancel();
     if (_fullscreen) setFullscreen(false);
     super.dispose();
   }
@@ -128,14 +137,13 @@ class _ReaderPageState extends State<ReaderPage> {
     dy > 0 ? _next() : _previous();
   }
 
-  /// A tap in the middle. Without the menu a handy or tablet also hides the bars of the system or browser.
+  /// A tap in the middle. Without the menu a handy or tablet also hides the bars of the system or browser; with the
+  /// menu they come back. In full screen a browser may lay its own controls over the X of the menu (#62).
   void _toggleBars() {
     setState(() => _bars = !_bars);
-    // the menu comes back over the full screen: leaving it would move the page and the buttons under the finger
-    if (!_bars && touchDevice && !_fullscreen) {
-      _fullscreen = true;
-      setFullscreen(true);
-    }
+    if (!touchDevice || _bars == !_fullscreen) return;
+    _fullscreen = !_bars;
+    setFullscreen(_fullscreen);
   }
 
   /// Whether this reader switched the system or browser to full screen.

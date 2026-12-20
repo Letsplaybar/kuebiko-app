@@ -6,5 +6,9 @@ import 'fullscreen_io.dart' if (dart.library.js_interop) 'fullscreen_web.dart' a
 /// Tests replace it.
 Future<void> Function(bool on) setFullscreen = platform.setFullscreen;
 
+/// Fires when the browser left the full screen by itself: its own X on the iPad, the back gesture, Escape.
+/// Tests replace it.
+Stream<void> Function() fullscreenLeft = platform.fullscreenLeft;
+
 /// Handys and tablets, also in the browser: on a computer the bars stay.
 bool get touchDevice => defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS;

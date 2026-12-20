@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -200,7 +201,7 @@ void main() {
     });
   }
 
-  testWidgets('without the menu a handy reads in full screen, the X leaves it with the book', (tester) async {
+  testWidgets('without the menu a handy reads in full screen, the menu leaves it, the X closes the book', (tester) async {
     final calls = <bool>[];
     setFullscreen = (on) async => calls.add(on);
     addTearDown(() => setFullscreen = (_) async {});
@@ -209,15 +210,52 @@ void main() {
     await tester.tapAt(const Offset(187, 380));
     await settle(tester);
     expect(calls, [true]);
-    // the menu comes back over the full screen, so nothing moves under the finger
+    // the menu leaves the full screen: there a browser may lay its own X over ours (#62)
     await tester.tapAt(const Offset(187, 380));
     await settle(tester);
-    expect(calls, [true]);
+    expect(calls, [true, false]);
     expect(close.hitTestable(), findsOneWidget);
-    // one tap on the X: full screen and book are gone (#58)
     await tester.tap(close);
     await settle(tester);
     expect(calls, [true, false]);
+    expect(find.byType(PageTurner), findsNothing);
+  });
+
+  testWidgets('Escape in full screen leaves full screen and book in one step', (tester) async {
+    final calls = <bool>[];
+    setFullscreen = (on) async => calls.add(on);
+    addTearDown(() => setFullscreen = (_) async {});
+    await read(tester);
+    await tester.tapAt(const Offset(187, 380));
+    await settle(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+    expect(calls, [true, false]);
+    expect(find.byType(PageTurner), findsNothing);
+  });
+
+  testWidgets('when the browser leaves the full screen by itself, the menu comes back', (tester) async {
+    final calls = <bool>[];
+    final left = StreamController<void>.broadcast();
+    setFullscreen = (on) async => calls.add(on);
+    fullscreenLeft = () => left.stream;
+    addTearDown(() {
+      setFullscreen = (_) async {};
+      fullscreenLeft = () => const Stream.empty();
+      left.close();
+    });
+    await read(tester);
+    final close = find.byTooltip('Buch schließen');
+    await tester.tapAt(const Offset(187, 380));
+    await settle(tester);
+    expect(close.hitTestable(), findsNothing);
+    left.add(null);
+    await settle(tester);
+    expect(close.hitTestable(), findsOneWidget);
+    // the reader knows it is out: the X does not ask a second time, the next tap hides the menu again
+    await tester.tap(close);
+    await settle(tester);
+    expect(calls, [true]);
     expect(find.byType(PageTurner), findsNothing);
   });
 
