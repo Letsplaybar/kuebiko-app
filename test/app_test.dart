@@ -13,6 +13,7 @@ import 'package:kuebiko_web_client/widget/letter_grid.dart';
 import 'package:kuebiko_web_client/pages/library_page.dart';
 import 'package:kuebiko_web_client/pages/author_page.dart';
 import 'package:kuebiko_web_client/widget/series_card.dart';
+import 'package:kuebiko_web_client/widget/series_sections.dart';
 
 import 'fakes.dart';
 
@@ -446,7 +447,12 @@ void main() {
     expect(find.text('1 Serie · 2 Bücher'), findsOneWidget);
     expect(find.text('Mio Hanabara'), findsOneWidget);
     expect(find.text('1 Serie · 4 Bücher'), findsOneWidget);
-    expect(find.text('MH'), findsOneWidget, reason: 'initials in place of a picture');
+    expect(find.text('JF'), findsOneWidget, reason: 'initials without a picture');
+    expect(
+      find.descendant(of: find.byType(AuthorPicture).at(1), matching: find.byType(LoadedPicture)),
+      findsOneWidget,
+      reason: 'the picture of AniList',
+    );
     expect(find.byType(LetterBar), findsOneWidget);
     expect(tester.getTopLeft(find.text('Jonna Falk')).dy, lessThan(tester.getTopLeft(find.text('Mio Hanabara')).dy));
 

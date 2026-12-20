@@ -11,6 +11,7 @@ import '../widget/feedback.dart';
 import '../widget/letter_grid.dart';
 import '../widget/poster_grid.dart';
 import '../widget/series_card.dart';
+import '../widget/series_sections.dart';
 import 'message_page.dart';
 
 /// The address of an author of a library; books without an author are `~`.
@@ -88,14 +89,9 @@ class _AuthorTile extends StatelessWidget {
     final l = context.l10n;
     final gutter = Dimens.gutter(context);
     final colors = KuebikoColors.of(context);
-    final scheme = Theme.of(context).colorScheme;
     return ListTile(
       contentPadding: EdgeInsets.symmetric(horizontal: gutter),
-      leading: CircleAvatar(
-        backgroundColor: scheme.secondaryContainer,
-        foregroundColor: scheme.onSecondaryContainer,
-        child: author.name == null ? const Icon(Icons.help_outline) : Text(initialsOf(author.name)),
-      ),
+      leading: AuthorPicture(author: author, size: 40),
       title: Text(author.name ?? l.unknownAuthor, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(
         [if (author.seriesIds.isNotEmpty) l.seriesCount(author.seriesIds.length), l.bookCount(author.bookCount)]
@@ -103,6 +99,35 @@ class _AuthorTile extends StatelessWidget {
         style: TextStyle(color: colors.muted),
       ),
       onTap: () => context.go(authorPath(library.id, author.key)),
+    );
+  }
+}
+
+/// The picture of an author, if AniList has one, otherwise the initials.
+class AuthorPicture extends StatelessWidget {
+  const AuthorPicture({super.key, required this.author, required this.size});
+
+  final LibraryAuthor author;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final initials = CircleAvatar(
+      radius: size / 2,
+      backgroundColor: scheme.secondaryContainer,
+      foregroundColor: scheme.onSecondaryContainer,
+      child: author.name == null
+          ? Icon(Icons.help_outline, size: size / 2)
+          : Text(initialsOf(author.name), style: TextStyle(fontSize: size * .36)),
+    );
+    if (!author.hasImage) return initials;
+    final pixels = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    return ClipOval(
+      child: SizedBox.square(
+        dimension: size,
+        child: LoadedPicture(owner: author, load: () => author.image(maxWidth: pixels), placeholder: initials),
+      ),
     );
   }
 }
@@ -146,7 +171,13 @@ class AuthorPage extends StatelessWidget {
                       label: Text(l.authorsOf(library.name)),
                     ),
                     const SizedBox(height: 8),
-                    PageTitle(author.name ?? l.unknownAuthor),
+                    Row(
+                      children: [
+                        AuthorPicture(author: author, size: 64),
+                        const SizedBox(width: 16),
+                        Flexible(child: PageTitle(author.name ?? l.unknownAuthor)),
+                      ],
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       [if (series.isNotEmpty) l.seriesCount(series.length), l.bookCount(author.bookCount)].join(' · '),

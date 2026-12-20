@@ -196,6 +196,9 @@ class FakeLibrary extends KuebikoLibrary {
           seriesIds: found[name]!.$1.toList(),
           bookIds: found[name]!.$2.toList(),
           bookCount: found[name]!.$3,
+          // AniList knows one of them with a picture
+          image: name == 'Mio Hanabara' ? '/v1/anilist/people/7/image' : null,
+          httpClient: name == 'Mio Hanabara' ? server.client : null,
         ),
     ];
   }
