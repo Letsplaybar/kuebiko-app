@@ -1215,4 +1215,100 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get volumeSingle => 'Volume';
+
+  @override
+  String get volumes => 'Volumes';
+
+  @override
+  String volumesOf(int have, int total) {
+    return '$have of $total';
+  }
+
+  @override
+  String get score => 'Score';
+
+  @override
+  String rankNumber(int rank) {
+    return 'Rank $rank';
+  }
+
+  @override
+  String get seriesStatus => 'Status';
+
+  @override
+  String get statusReleasing => 'releasing';
+
+  @override
+  String get statusFinished => 'finished';
+
+  @override
+  String get statusHiatus => 'on hiatus';
+
+  @override
+  String get statusCancelled => 'cancelled';
+
+  @override
+  String get statusUpcoming => 'announced';
+
+  @override
+  String get staffTitle => 'Writers and artists';
+
+  @override
+  String get charactersTitle => 'Characters';
+
+  @override
+  String get reviewsTitle => 'Reviews';
+
+  @override
+  String reviewBy(String author) {
+    return 'by $author';
+  }
+
+  @override
+  String reviewHelpful(int rating, int amount) {
+    return '$rating of $amount found this helpful';
+  }
+
+  @override
+  String get wholeReview => 'Whole review at AniList';
+
+  @override
+  String get moreReviews => 'More reviews';
+
+  @override
+  String get similarSeries => 'Similar series';
+
+  @override
+  String get notOnServer => 'Not on this server';
+
+  @override
+  String descriptionFrom(String source) {
+    return 'Description from $source';
+  }
+
+  @override
+  String dataFrom(String sources) {
+    return 'Data from $sources';
+  }
+
+  @override
+  String get sourceIds => 'Match sources';
+
+  @override
+  String get sourceIdsHint =>
+      'Kuebiko keeps an id set here and loads the data again. An empty field removes the match.';
+
+  @override
+  String get sourceIdLocked => 'Set by hand';
+
+  @override
+  String get sourceIdAutomatic => 'Found automatically';
+
+  @override
+  String get idInvalid => 'A number only';
+
+  @override
+  String openAt(String source) {
+    return 'Open at $source';
+  }
 }

@@ -203,6 +203,28 @@ class FakeSeries extends KuebikoSeries {
     server.call('seriesCover $id');
     return null;
   }
+
+  /// What the server knows about the series (#29); none unless a test sets it.
+  SeriesDetails? detailsData;
+  SeriesSuggestions? suggestionsData;
+  List<SeriesReview> reviewsData = [];
+
+  @override
+  Future<SeriesDetails?> details() async => detailsData;
+
+  @override
+  Future<SeriesSuggestions?> suggestions() async => suggestionsData;
+
+  @override
+  Future<SeriesReviews?> reviews({int page = 1, int perPage = 10}) async => SeriesReviews(
+    reviews: reviewsData.skip((page - 1) * perPage).take(perPage).toList(),
+    page: page,
+    perPage: perPage,
+    total: reviewsData.length,
+  );
+
+  @override
+  Future<void> setSourceIds(Map<String, int?> ids) async => server.call('sourceIds $id ${jsonEncode(ids)}');
 }
 
 class FakeBook extends KuebikoBook {

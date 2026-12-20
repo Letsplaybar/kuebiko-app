@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kuebiko_client/kuebiko_client.dart' show AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_web_client/pages/reader_page.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
@@ -214,6 +215,96 @@ void main() {
     await open(tester, '/book/1', size: const Size(1440, 1400));
     expect(find.text('Mehr aus Laternen'), findsOneWidget);
     expect(find.text('Laternen 2'), findsWidgets);
+  });
+
+  testWidgets('the series page shows what AniList, MangaBaka and aniSearch know (#29)', (tester) async {
+    server = FakeServer();
+    final laternen = server.allSeries.first;
+    laternen.detailsData = SeriesDetails(
+      volumes: 4,
+      libraryName: 'Light Novels',
+      anilist: AniListInfo(id: 21, url: 'https://anilist.co/manga/21', status: 'RELEASING', averageScore: 89),
+      anilistLocked: true,
+      mangabaka: MangaBakaInfo(id: 377, url: 'https://mangabaka.org/manga/377', rating: 84),
+      anisearch: AniSearchInfo(id: 724, url: 'https://www.anisearch.com/manga/724', score: 90, rank: 3,
+          synopsis: 'Eine Stadt voller Laternen.', synopsisSource: 'anisearch'),
+      staff: [SeriesPerson(anilistId: 1, name: 'Mio Hanabara', role: 'Story', url: 'https://anilist.co/staff/1')],
+      characters: [
+        SeriesPerson(name: 'Nebenfigur', role: 'SUPPORTING', source: 'anisearch'),
+        SeriesPerson(name: 'Hauptfigur', role: 'MAIN', source: 'anisearch'),
+      ],
+    );
+    laternen.suggestionsData = SeriesSuggestions(
+      here: [SuggestedSeries(id: '2', name: 'Nordlicht', hasCover: false, reason: 'genres')],
+      elsewhere: [AniListTitle(anilistId: 40, title: 'Somali', url: 'https://anilist.co/manga/40')],
+    );
+    laternen.reviewsData = [
+      for (var i = 1; i <= 6; i++)
+        SeriesReview(anilistId: i, summary: 'Review $i', score: 80, rating: 4, ratingAmount: 5, author: 'Holo', url: 'u'),
+    ];
+    await openApp(tester, '/series/1', server: server, size: const Size(1440, 4000));
+
+    expect(find.text('AniList  89 · läuft'), findsOneWidget);
+    expect(find.text('aniSearch  90 · Rang 3'), findsOneWidget);
+    expect(find.text('Eine Stadt voller Laternen.'), findsOneWidget);
+    expect(find.text('Beschreibung von aniSearch'), findsOneWidget, reason: 'its link stands next to it');
+    expect(find.text('Autoren und Zeichner'), findsOneWidget);
+    expect(find.text('Story'), findsOneWidget, reason: 'the role of Mio Hanabara');
+    expect(tester.getTopLeft(find.text('Hauptfigur')).dx, lessThan(tester.getTopLeft(find.text('Nebenfigur')).dx),
+        reason: 'main characters first');
+    expect(find.text('Laternen 1'), findsWidgets, reason: 'the volumes stay on the page');
+    expect(tester.getTopLeft(find.text('Laternen 1').first).dy, lessThan(tester.getTopLeft(find.text('Reviews')).dy),
+        reason: 'the volumes come before the sections');
+    expect(find.text('Review 5'), findsOneWidget);
+    expect(find.text('Review 6'), findsNothing);
+    await tap(tester, find.text('Weitere Reviews'));
+    expect(find.text('Review 6'), findsOneWidget);
+    expect(find.text('Weitere Reviews'), findsNothing);
+    expect(find.text('Ähnliche Serien'), findsOneWidget);
+    expect(find.text('Nordlicht'), findsWidgets);
+    expect(find.text('Nicht auf diesem Server'), findsOneWidget);
+    expect(find.text('Somali'), findsWidgets);
+    expect(find.text('Daten von AniList, aniSearch, MangaBaka (CC BY-NC-SA 4.0)'), findsOneWidget);
+
+    // admins match the sources by hand
+    await tap(tester, find.text('Quellen zuordnen'));
+    expect(find.byIcon(Icons.lock), findsOneWidget, reason: 'the AniList id was set by hand');
+    await tester.enterText(find.widgetWithText(TextFormField, 'MangaBaka'), '');
+    await tap(tester, find.text('Speichern'));
+    expect(server.calls.last, 'sourceIds 1 {"mangabaka_id":null}');
+  });
+
+  testWidgets('the series page fits on a phone, in dark mode too', (tester) async {
+    server = FakeServer();
+    server.allSeries.first
+      ..detailsData = SeriesDetails(
+        volumes: 4,
+        libraryName: 'Light Novels',
+        anilist: AniListInfo(id: 21, url: 'u', status: 'FINISHED', averageScore: 70),
+        anilistLocked: false,
+        staff: [for (var i = 0; i < 8; i++) SeriesPerson(name: 'Person mit einem sehr langen Namen $i', role: 'Story & Art')],
+        characters: const [],
+      )
+      ..reviewsData = [SeriesReview(anilistId: 1, summary: 'Lang ' * 200, rating: 1, ratingAmount: 2, author: 'A', url: 'u')];
+    final state = await openApp(tester, '/series/1', server: server, size: const Size(390, 3000));
+    state.setThemeMode(ThemeMode.dark);
+    await settle(tester);
+    expect(find.text('AniList  70 · abgeschlossen'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a series without data from the sources shows its volumes only', (tester) async {
+    await open(tester, '/series/2');
+    expect(find.text('Nordlicht 1'), findsWidgets);
+    for (final title in ['Autoren und Zeichner', 'Charaktere', 'Reviews', 'Ähnliche Serien', 'Quellen zuordnen']) {
+      expect(find.text(title), findsNothing, reason: title);
+    }
+  });
+
+  testWidgets('a book page shows its series and leads there (#29)', (tester) async {
+    await open(tester, '/book/1', size: const Size(1440, 1400));
+    await tap(tester, find.textContaining('Bände: 4'));
+    expect(find.text('Serien in Light Novels'), findsOneWidget);
   });
 
   testWidgets('covers show a bar while reading and a check mark when finished', (tester) async {

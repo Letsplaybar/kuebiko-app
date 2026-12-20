@@ -133,6 +133,7 @@ class _BookPageState extends State<BookPage> {
           ],
         ),
         if (book.source is PartedBook) _Parts(key: ValueKey(book.id), book: book),
+        if (series != null) _SeriesTile(series: series),
         if (series != null)
           Shelf(
             title: l.moreFrom(series.name),
@@ -141,6 +142,70 @@ class _BookPageState extends State<BookPage> {
           ),
         const SizedBox(height: 24),
       ],
+    );
+  }
+}
+
+/// The series of a book with its cover and main data (#29); a tap opens the series page.
+class _SeriesTile extends StatelessWidget {
+  const _SeriesTile({required this.series});
+
+  final Series series;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final gutter = Dimens.gutter(context);
+    final books = series.books ?? const <Book>[];
+    final source = series.source;
+    final facts = [
+      if (series.author.isNotEmpty) series.author,
+      if (books.isNotEmpty) '${l.volumes}: ${books.length}',
+      if (source.genres.isNotEmpty) source.genres.take(3).join(', '),
+    ];
+    return Padding(
+      padding: EdgeInsets.fromLTRB(gutter, 0, gutter, 16),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: Card(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => context.push('/series/${series.id}'),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 64,
+                    child: AspectRatio(
+                      aspectRatio: Cover.aspectRatio,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: SeriesCoverImage(
+                          series: series,
+                          fallback: books.isEmpty ? const ColoredBox(color: Brand.shadow) : CoverImage(book: books.first),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(series.name, style: text.titleMedium),
+                        if (facts.isNotEmpty) Text(facts.join(' · '), style: text.bodySmall),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

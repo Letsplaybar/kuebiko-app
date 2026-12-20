@@ -69,6 +69,9 @@ mixin UnsupportedSeries implements Series {
   Future<SeriesReviews?> reviews({int page = 1, int perPage = 10}) async => null;
 
   @override
+  Future<void> setSourceIds(Map<String, int?> ids) async => throw UnsupportedError('no sources here');
+
+  @override
   List<String> get genres => genre.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
 
   @override

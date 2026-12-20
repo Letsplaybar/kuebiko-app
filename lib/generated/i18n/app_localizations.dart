@@ -2164,6 +2164,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Volume'**
   String get volumeSingle;
+
+  /// No description provided for @volumes.
+  ///
+  /// In en, this message translates to:
+  /// **'Volumes'**
+  String get volumes;
+
+  /// No description provided for @volumesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{have} of {total}'**
+  String volumesOf(int have, int total);
+
+  /// No description provided for @score.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get score;
+
+  /// No description provided for @rankNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank {rank}'**
+  String rankNumber(int rank);
+
+  /// No description provided for @seriesStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get seriesStatus;
+
+  /// No description provided for @statusReleasing.
+  ///
+  /// In en, this message translates to:
+  /// **'releasing'**
+  String get statusReleasing;
+
+  /// No description provided for @statusFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'finished'**
+  String get statusFinished;
+
+  /// No description provided for @statusHiatus.
+  ///
+  /// In en, this message translates to:
+  /// **'on hiatus'**
+  String get statusHiatus;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @statusUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'announced'**
+  String get statusUpcoming;
+
+  /// No description provided for @staffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Writers and artists'**
+  String get staffTitle;
+
+  /// No description provided for @charactersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Characters'**
+  String get charactersTitle;
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviewsTitle;
+
+  /// No description provided for @reviewBy.
+  ///
+  /// In en, this message translates to:
+  /// **'by {author}'**
+  String reviewBy(String author);
+
+  /// No description provided for @reviewHelpful.
+  ///
+  /// In en, this message translates to:
+  /// **'{rating} of {amount} found this helpful'**
+  String reviewHelpful(int rating, int amount);
+
+  /// No description provided for @wholeReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole review at AniList'**
+  String get wholeReview;
+
+  /// No description provided for @moreReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'More reviews'**
+  String get moreReviews;
+
+  /// No description provided for @similarSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Similar series'**
+  String get similarSeries;
+
+  /// No description provided for @notOnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on this server'**
+  String get notOnServer;
+
+  /// No description provided for @descriptionFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Description from {source}'**
+  String descriptionFrom(String source);
+
+  /// No description provided for @dataFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from {sources}'**
+  String dataFrom(String sources);
+
+  /// No description provided for @sourceIds.
+  ///
+  /// In en, this message translates to:
+  /// **'Match sources'**
+  String get sourceIds;
+
+  /// No description provided for @sourceIdsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kuebiko keeps an id set here and loads the data again. An empty field removes the match.'**
+  String get sourceIdsHint;
+
+  /// No description provided for @sourceIdLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by hand'**
+  String get sourceIdLocked;
+
+  /// No description provided for @sourceIdAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Found automatically'**
+  String get sourceIdAutomatic;
+
+  /// No description provided for @idInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'A number only'**
+  String get idInvalid;
+
+  /// No description provided for @openAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Open at {source}'**
+  String openAt(String source);
 }
 
 class _AppLocalizationsDelegate

@@ -1223,4 +1223,100 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get volumeSingle => 'Band';
+
+  @override
+  String get volumes => 'Bände';
+
+  @override
+  String volumesOf(int have, int total) {
+    return '$have von $total';
+  }
+
+  @override
+  String get score => 'Wertung';
+
+  @override
+  String rankNumber(int rank) {
+    return 'Rang $rank';
+  }
+
+  @override
+  String get seriesStatus => 'Status';
+
+  @override
+  String get statusReleasing => 'läuft';
+
+  @override
+  String get statusFinished => 'abgeschlossen';
+
+  @override
+  String get statusHiatus => 'pausiert';
+
+  @override
+  String get statusCancelled => 'abgebrochen';
+
+  @override
+  String get statusUpcoming => 'angekündigt';
+
+  @override
+  String get staffTitle => 'Autoren und Zeichner';
+
+  @override
+  String get charactersTitle => 'Charaktere';
+
+  @override
+  String get reviewsTitle => 'Reviews';
+
+  @override
+  String reviewBy(String author) {
+    return 'von $author';
+  }
+
+  @override
+  String reviewHelpful(int rating, int amount) {
+    return '$rating von $amount fanden das hilfreich';
+  }
+
+  @override
+  String get wholeReview => 'Ganzes Review bei AniList';
+
+  @override
+  String get moreReviews => 'Weitere Reviews';
+
+  @override
+  String get similarSeries => 'Ähnliche Serien';
+
+  @override
+  String get notOnServer => 'Nicht auf diesem Server';
+
+  @override
+  String descriptionFrom(String source) {
+    return 'Beschreibung von $source';
+  }
+
+  @override
+  String dataFrom(String sources) {
+    return 'Daten von $sources';
+  }
+
+  @override
+  String get sourceIds => 'Quellen zuordnen';
+
+  @override
+  String get sourceIdsHint =>
+      'Eine gesetzte ID behält Kuebiko und lädt die Daten neu. Ein leeres Feld entfernt die Zuordnung.';
+
+  @override
+  String get sourceIdLocked => 'Von Hand gesetzt';
+
+  @override
+  String get sourceIdAutomatic => 'Automatisch gefunden';
+
+  @override
+  String get idInvalid => 'Nur eine Zahl';
+
+  @override
+  String openAt(String source) {
+    return 'Bei $source öffnen';
+  }
 }

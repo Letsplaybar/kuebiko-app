@@ -711,5 +711,87 @@
       }
     }
   },
-  "volumeSingle": "Volume"
+  "volumeSingle": "Volume",
+  "volumes": "Volumes",
+  "volumesOf": "{have} of {total}",
+  "@volumesOf": {
+    "placeholders": {
+      "have": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "score": "Score",
+  "rankNumber": "Rank {rank}",
+  "@rankNumber": {
+    "placeholders": {
+      "rank": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesStatus": "Status",
+  "statusReleasing": "releasing",
+  "statusFinished": "finished",
+  "statusHiatus": "on hiatus",
+  "statusCancelled": "cancelled",
+  "statusUpcoming": "announced",
+  "staffTitle": "Writers and artists",
+  "charactersTitle": "Characters",
+  "reviewsTitle": "Reviews",
+  "reviewBy": "by {author}",
+  "@reviewBy": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      }
+    }
+  },
+  "reviewHelpful": "{rating} of {amount} found this helpful",
+  "@reviewHelpful": {
+    "placeholders": {
+      "rating": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "wholeReview": "Whole review at AniList",
+  "moreReviews": "More reviews",
+  "similarSeries": "Similar series",
+  "notOnServer": "Not on this server",
+  "descriptionFrom": "Description from {source}",
+  "@descriptionFrom": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "dataFrom": "Data from {sources}",
+  "@dataFrom": {
+    "placeholders": {
+      "sources": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceIds": "Match sources",
+  "sourceIdsHint": "Kuebiko keeps an id set here and loads the data again. An empty field removes the match.",
+  "sourceIdLocked": "Set by hand",
+  "sourceIdAutomatic": "Found automatically",
+  "idInvalid": "A number only",
+  "openAt": "Open at {source}",
+  "@openAt": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  }
 }

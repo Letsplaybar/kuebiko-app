@@ -59,11 +59,15 @@ class SortedBooks extends StatefulWidget {
     required this.header,
     this.initialSort = BookSort.name,
     this.onSort,
+    this.footer = const [],
   });
 
   final List<Book> books;
   final Widget header;
   final BookSort initialSort;
+
+  /// Slivers below the books, e.g. the sections of a series page.
+  final List<Widget> footer;
 
   /// Called when the user picks another sorting, e.g. to keep it in the address.
   final ValueChanged<BookSort>? onSort;
@@ -142,6 +146,7 @@ class _SortedBooksState extends State<SortedBooks> {
           itemCount: books.length,
           itemBuilder: (_, i) => BookCard(key: ValueKey(books[i].id), book: books[i]),
         ),
+        ...widget.footer,
       ],
     );
   }
