@@ -25,7 +25,9 @@ class HomePage extends StatelessWidget {
       if (state.isLoading) return const Center(child: CircularProgressIndicator());
       return MessagePage(
         title: l.emptyTitle,
-        text: state.hasLibraries ? (state.canUpload ? l.emptyUploadText : l.emptyText) : l.emptySeriesText,
+        text: state.hasLibraries
+            ? (state.canUpload && state.libraries.any((library) => library.canUpload) ? l.emptyUploadText : l.emptyText)
+            : l.emptySeriesText,
         action: FilledButton(
           onPressed: () => context.go(state.hasLibraries ? '/libraries' : '/library/0/series'),
           child: Text(state.hasLibraries ? l.libraries : l.series),

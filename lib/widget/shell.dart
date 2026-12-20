@@ -70,14 +70,17 @@ class _TopBarState extends State<_TopBar> {
     super.dispose();
   }
 
-  /// The library the page belongs to; uploads go there, so there is no "+" elsewhere.
-  Library? _library(AppState state) => !state.canUpload
-      ? null
-      : switch (widget.location.pathSegments) {
-          ['library', final id, ...] => state.library(int.tryParse(id) ?? -1),
-          ['series', final id] => state.library(state.series(int.tryParse(id))?.libraryId ?? -1),
-          _ => null,
-        };
+  /// The library the page belongs to; uploads go there, so there is no "+" elsewhere. Only where the user may
+  /// upload (#30).
+  Library? _library(AppState state) {
+    if (!state.canUpload) return null;
+    final library = switch (widget.location.pathSegments) {
+      ['library', final id, ...] => state.library(int.tryParse(id) ?? -1),
+      ['series', final id] => state.library(state.series(int.tryParse(id))?.libraryId ?? -1),
+      _ => null,
+    };
+    return library != null && library.canUpload ? library : null;
+  }
 
   @override
   Widget build(BuildContext context) {

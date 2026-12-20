@@ -29,6 +29,27 @@ class _UserDialogState extends State<UserDialog> {
   /// The libraries the user sees (#59); null where the server does not tell.
   late final Set<int>? _libraries = widget.user == null ? {} : widget.user!.libraryIds?.toSet();
 
+  /// The libraries the user may upload into (#30); always some of [_libraries].
+  late final Set<int> _uploads = widget.user == null ? {} : (widget.user!.uploadLibraryIds?.toSet() ?? {});
+
+  void _see(int library, bool on) => setState(() {
+    if (on) {
+      _libraries!.add(library);
+    } else {
+      _libraries!.remove(library);
+      _uploads.remove(library);
+    }
+  });
+
+  void _upload(int library, bool on) => setState(() {
+    if (on) {
+      _uploads.add(library);
+      _libraries!.add(library);
+    } else {
+      _uploads.remove(library);
+    }
+  });
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final state = AppScope.read(context);
@@ -42,6 +63,7 @@ class _UserDialogState extends State<UserDialog> {
               password: _password,
               admin: _admin,
               libraries: _libraries?.toList() ?? const [],
+              uploads: _uploads.toList(),
             )
           : state.updateUser(
               user,
@@ -50,6 +72,7 @@ class _UserDialogState extends State<UserDialog> {
               password: _password,
               admin: _admin,
               libraries: _libraries?.toList(),
+              uploads: _libraries == null ? null : _uploads.toList(),
             ),
       done: context.l10n.saved,
     );
@@ -125,7 +148,13 @@ class _UserDialogState extends State<UserDialog> {
                       controlAffinity: ListTileControlAffinity.leading,
                       title: Text(library.name),
                       value: _libraries.contains(library.id),
-                      onChanged: (on) => setState(() => on == true ? _libraries.add(library.id) : _libraries.remove(library.id)),
+                      onChanged: (on) => _see(library.id, on == true),
+                      secondary: FilterChip(
+                        label: Text(l.mayUpload),
+                        tooltip: l.mayUploadTo(library.name),
+                        selected: _uploads.contains(library.id),
+                        onSelected: (on) => _upload(library.id, on),
+                      ),
                     ),
                 ],
                 if (user != null && !widget.isLastAdmin)

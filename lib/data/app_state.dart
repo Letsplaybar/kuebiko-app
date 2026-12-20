@@ -929,9 +929,10 @@ class AppState extends ChangeNotifier {
     required String password,
     required bool admin,
     List<int> libraries = const [],
+    List<int> uploads = const [],
   }) => client!.createUser(email, name, password, [
     admin ? api.User.roleAdmin : api.User.roleUser,
-  ], null, null, libraries);
+  ], null, null, libraries, uploads);
 
   Future<void> updateUser(
     api.User user, {
@@ -940,8 +941,10 @@ class AppState extends ChangeNotifier {
     String? password,
     bool? admin,
     List<int>? libraries,
+    List<int>? uploads,
   }) async {
     if (libraries != null && !_sameIds(libraries, user.libraryIds)) user.libraryIds = libraries;
+    if (uploads != null && !_sameIds(uploads, user.uploadLibraryIds)) user.uploadLibraryIds = uploads;
     if (name != null && name != user.name) user.name = name;
     if (email != null && email != user.email) user.email = email;
     if (password != null && password.isNotEmpty) user.newPassword = password;

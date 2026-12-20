@@ -2336,7 +2336,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryAccessHint.
   ///
   /// In en, this message translates to:
-  /// **'Admins see all. A new library is seen only by those it is released to here.'**
+  /// **'Admins see all and may upload everywhere. A new library is seen only by those it is released to here. \"Upload\" also allows replacing existing books.'**
   String get libraryAccessHint;
 
   /// No description provided for @pinForHome.
@@ -2344,6 +2344,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pin libraries to see their new books here.'**
   String get pinForHome;
+
+  /// No description provided for @mayUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get mayUpload;
+
+  /// No description provided for @mayUploadTo.
+  ///
+  /// In en, this message translates to:
+  /// **'May upload into {library}'**
+  String mayUploadTo(String library);
 }
 
 class _AppLocalizationsDelegate

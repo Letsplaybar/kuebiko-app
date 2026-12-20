@@ -372,6 +372,15 @@
   "idInvalid": "Nur eine Zahl",
   "openAt": "Bei {source} öffnen",
   "libraryAccess": "Sieht diese Bibliotheken",
-  "libraryAccessHint": "Admins sehen alle. Eine neue Bibliothek sieht nur, wem sie hier freigegeben wird.",
-  "pinForHome": "Hefte Bibliotheken an, damit ihre neuen Bücher hier erscheinen."
+  "libraryAccessHint": "Admins sehen alle und dürfen überall hochladen. Eine neue Bibliothek sieht nur, wem sie hier freigegeben wird. „Hochladen“ erlaubt auch, vorhandene Bücher zu ersetzen.",
+  "pinForHome": "Hefte Bibliotheken an, damit ihre neuen Bücher hier erscheinen.",
+  "mayUpload": "Hochladen",
+  "mayUploadTo": "Darf in {library} hochladen",
+  "@mayUploadTo": {
+    "placeholders": {
+      "library": {
+        "type": "String"
+      }
+    }
+  }
 }

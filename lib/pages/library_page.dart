@@ -65,7 +65,7 @@ class LibraryPage extends StatelessWidget {
             if (state.inLibrary(library.id).isEmpty && !state.isLoading)
               Padding(
                 padding: const EdgeInsets.only(top: 80),
-                child: MessagePage(title: l.emptyTitle, text: state.canUpload ? l.emptyLibraryText : l.emptyText),
+                child: MessagePage(title: l.emptyTitle, text: state.canUpload && library.canUpload ? l.emptyLibraryText : l.emptyText),
               ),
           ],
         );

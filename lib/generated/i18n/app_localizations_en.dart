@@ -1318,8 +1318,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get libraryAccessHint =>
-      'Admins see all. A new library is seen only by those it is released to here.';
+      'Admins see all and may upload everywhere. A new library is seen only by those it is released to here. \"Upload\" also allows replacing existing books.';
 
   @override
   String get pinForHome => 'Pin libraries to see their new books here.';
+
+  @override
+  String get mayUpload => 'Upload';
+
+  @override
+  String mayUploadTo(String library) {
+    return 'May upload into $library';
+  }
 }

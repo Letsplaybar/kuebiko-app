@@ -57,6 +57,9 @@ class Library {
   final api.Library? source;
 
   String get path => source?.path ?? '';
+
+  /// Whether the user may upload here (#30); the server says so per library.
+  bool get canUpload => source?.canUpload ?? false;
 }
 
 class Series {

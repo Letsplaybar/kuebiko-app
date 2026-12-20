@@ -42,6 +42,10 @@ mixin UnsupportedBook implements Book {
 }
 
 mixin UnsupportedLibrary implements Library {
+  /// Without a server nobody else decides: books on the device can always be added.
+  @override
+  bool get canUpload => true;
+
   @override
   Future<Task> scan() => throw UnimplementedError();
 
@@ -134,7 +138,8 @@ mixin UnsupportedClient implements Client {
       List<String> role,
       [String? anilistName,
       String? anilistToken,
-      List<int>? libraries]
+      List<int>? libraries,
+      List<int>? uploadLibraries]
   ) => throw UnimplementedError();
 }
 
@@ -147,6 +152,12 @@ mixin UnsupportedUser implements User {
 
   @override
   set libraryIds(List<int>? libraries) {}
+
+  @override
+  List<int>? get uploadLibraryIds => null;
+
+  @override
+  set uploadLibraryIds(List<int>? libraries) {}
 
   @override
   bool get isAdmin => false;

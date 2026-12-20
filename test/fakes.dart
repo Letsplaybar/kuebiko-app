@@ -16,7 +16,7 @@ import 'package:version/version.dart';
 
 /// A Kuebiko server in memory. It records what the app sends in [calls].
 class FakeServer extends KuebikoClient {
-  FakeServer({this.admin = true})
+  FakeServer({this.admin = true, Set<int> readOnly = const {}})
     : super(
         KuebikoConfig(
           appName: 'Test',
@@ -25,7 +25,10 @@ class FakeServer extends KuebikoClient {
           deviceName: 'test',
         ),
       ) {
-    libraries = [FakeLibrary(this, 1, 'Light Novels', 'novels'), FakeLibrary(this, 2, 'Manga', 'manga')];
+    libraries = [
+      FakeLibrary(this, 1, 'Light Novels', 'novels', canUpload: !readOnly.contains(1)),
+      FakeLibrary(this, 2, 'Manga', 'manga', canUpload: !readOnly.contains(2)),
+    ];
     for (final (index, (name, author, volumes, library, type)) in const [
       ('Laternen', 'Mio Hanabara', 4, 0, BookType.lightNovel),
       ('Nordlicht', 'Jonna Falk', 2, 0, BookType.lightNovel),
@@ -103,8 +106,12 @@ class FakeServer extends KuebikoClient {
     String? a,
     String? b,
     List<int>? libraries,
+    List<int>? uploads,
   ]) async {
-    call('createUser $name $email $role${libraries == null || libraries.isEmpty ? '' : ' $libraries'}');
+    call(
+      'createUser $name $email $role${libraries == null || libraries.isEmpty ? '' : ' $libraries'}'
+      '${uploads == null || uploads.isEmpty ? '' : ' upload $uploads'}',
+    );
     final user = FakeUser(this, accounts.length + 1, name, email, role);
     accounts.add(user);
     return user;
@@ -159,7 +166,8 @@ class _LibraryCache implements LibraryCache {
 }
 
 class FakeLibrary extends KuebikoLibrary {
-  FakeLibrary(this.server, int id, String name, String path) : super(id, name, path, FakeCaches(server), server.client);
+  FakeLibrary(this.server, int id, String name, String path, {super.canUpload})
+    : super(id, name, path, FakeCaches(server), server.client);
 
   final FakeServer server;
 
@@ -315,7 +323,10 @@ class FakeUser extends KuebikoUser {
   Future<List<Book>> unreadBooks() async => server.books.where((b) => b.page == 0).toList();
 
   @override
-  Future<void> adminUpdate() async => server.call('updateUser $name $roles${isAdmin ? '' : ' $libraryIds'}');
+  Future<void> adminUpdate() async => server.call(
+    'updateUser $name $roles${isAdmin ? '' : ' $libraryIds'}'
+    '${isAdmin || (uploadLibraryIds ?? const []).isEmpty ? '' : ' upload $uploadLibraryIds'}',
+  );
 
   @override
   Future<void> adminDelete() async {

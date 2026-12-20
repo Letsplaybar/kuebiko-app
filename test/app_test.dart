@@ -15,8 +15,14 @@ import 'fakes.dart';
 void main() {
   late FakeServer server;
 
-  Future<AppState> open(WidgetTester tester, String path, {Size size = const Size(1440, 900), bool admin = true}) {
-    server = FakeServer(admin: admin);
+  Future<AppState> open(
+    WidgetTester tester,
+    String path, {
+    Size size = const Size(1440, 900),
+    bool admin = true,
+    Set<int> readOnly = const {},
+  }) {
+    server = FakeServer(admin: admin, readOnly: readOnly);
     return openApp(tester, path, server: server, size: size);
   }
 
@@ -370,6 +376,13 @@ void main() {
       await open(tester, path);
       expect(find.byTooltip('In „Manga“ hochladen'), findsOneWidget, reason: path);
     }
+    // only where the user may upload (#30)
+    for (final path in ['/library/2', '/series/3']) {
+      await open(tester, path, admin: false, readOnly: {2});
+      expect(find.byIcon(Icons.add), findsNothing, reason: path);
+    }
+    await open(tester, '/library/1', admin: false, readOnly: {2});
+    expect(find.byTooltip('In „Light Novels“ hochladen'), findsOneWidget);
   });
 
   testWidgets('a library is created with a folder, scanned and removed', (tester) async {
@@ -459,6 +472,21 @@ void main() {
     await tap(tester, find.widgetWithText(CheckboxListTile, 'Manga'));
     await tap(tester, find.text('Anlegen'));
     expect(server.calls, contains('createUser neu neu@example.org [User] [2]'));
+  });
+
+  testWidgets('admins choose where a user may upload; that releases the library, too (#30)', (tester) async {
+    await open(tester, '/users');
+    await tap(tester, find.byTooltip('mika bearbeiten'));
+    expect(tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'Manga')).value, isFalse);
+    await tap(tester, find.byTooltip('Darf in Manga hochladen'));
+    expect(tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, 'Manga')).value, isTrue);
+    await tap(tester, find.text('Speichern'));
+    expect(server.calls, contains('updateUser mika [User] [1, 2] upload [2]'));
+
+    // taking a library away takes the upload with it
+    await tap(tester, find.byTooltip('mika bearbeiten'));
+    await tap(tester, find.widgetWithText(CheckboxListTile, 'Manga'));
+    expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Hochladen').last).selected, isFalse);
   });
 
   testWidgets('devices and profile', (tester) async {

@@ -795,6 +795,15 @@
     }
   },
   "libraryAccess": "Sees these libraries",
-  "libraryAccessHint": "Admins see all. A new library is seen only by those it is released to here.",
-  "pinForHome": "Pin libraries to see their new books here."
+  "libraryAccessHint": "Admins see all and may upload everywhere. A new library is seen only by those it is released to here. \"Upload\" also allows replacing existing books.",
+  "pinForHome": "Pin libraries to see their new books here.",
+  "mayUpload": "Upload",
+  "mayUploadTo": "May upload into {library}",
+  "@mayUploadTo": {
+    "placeholders": {
+      "library": {
+        "type": "String"
+      }
+    }
+  }
 }

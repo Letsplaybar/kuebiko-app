@@ -1326,9 +1326,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libraryAccessHint =>
-      'Admins sehen alle. Eine neue Bibliothek sieht nur, wem sie hier freigegeben wird.';
+      'Admins sehen alle und dürfen überall hochladen. Eine neue Bibliothek sieht nur, wem sie hier freigegeben wird. „Hochladen“ erlaubt auch, vorhandene Bücher zu ersetzen.';
 
   @override
   String get pinForHome =>
       'Hefte Bibliotheken an, damit ihre neuen Bücher hier erscheinen.';
+
+  @override
+  String get mayUpload => 'Hochladen';
+
+  @override
+  String mayUploadTo(String library) {
+    return 'Darf in $library hochladen';
+  }
 }
