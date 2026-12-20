@@ -26,7 +26,7 @@ class LocalClient with UnsupportedClient implements Client {
   }
 
   @override
-  Future<Library> createLibrary(String name, String path) async {
+  Future<Library> createLibrary(String name, String path, {bool fetchDetails = false, bool adultContent = false}) async {
     LocalLibrary library = LocalLibrary(name, (await getApplicationDocumentsDirectory()).path + path);
     List libraryNames = jsonDecode(await storage.read(key: librariesListKey) ?? '[]')
       ..add(name);

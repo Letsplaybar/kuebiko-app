@@ -25,7 +25,7 @@ class JNovelClubClient with UnsupportedClient implements Client {
   }
 
   @override
-  Future<Library> createLibrary(String name, String path) {
+  Future<Library> createLibrary(String name, String path, {bool fetchDetails = false, bool adultContent = false}) {
     // no support
     throw UnimplementedError();
   }

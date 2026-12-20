@@ -842,8 +842,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> createFolder(String path) => client!.createFolder(path);
 
-  Future<void> addLibrary(String name, String path) async {
-    await client!.createLibrary(name, path);
+  Future<void> addLibrary(String name, String path, {bool fetchDetails = false, bool adultContent = false}) async {
+    await client!.createLibrary(name, path, fetchDetails: fetchDetails, adultContent: adultContent);
     final known = {for (final library in libraries) library.id};
     await load();
     for (final library in libraries) {
@@ -851,10 +851,18 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<void> updateLibrary(Library library, String name, String path) async {
+  Future<void> updateLibrary(
+    Library library,
+    String name,
+    String path, {
+    bool? fetchDetails,
+    bool? adultContent,
+  }) async {
     library.source!
       ..name = name
-      ..path = path;
+      ..path = path
+      ..fetchDetails = fetchDetails ?? library.source!.fetchDetails
+      ..adultContent = adultContent ?? library.source!.adultContent;
     await library.source!.update();
     library.name = name;
     notifyListeners();

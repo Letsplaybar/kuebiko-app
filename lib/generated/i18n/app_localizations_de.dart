@@ -1383,4 +1383,18 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get noAuthorsText =>
       'Sobald Bücher mit Metadaten da sind, stehen ihre Autoren hier.';
+
+  @override
+  String get fetchDetails => 'Seriendaten holen';
+
+  @override
+  String get fetchDetailsHint =>
+      'Zuordnung, Details, Bilder und Vorschläge von AniList, MangaBaka und aniSearch. Google Books und Open Library gelten für alle Bibliotheken.';
+
+  @override
+  String get adultContent => 'Inhalte für Erwachsene';
+
+  @override
+  String get adultContentHint =>
+      'Auch Treffer und Vorschläge nutzen, die als 18+ markiert sind.';
 }

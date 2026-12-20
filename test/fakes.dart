@@ -121,8 +121,8 @@ class FakeServer extends KuebikoClient {
   Future<List<String>> getFolderContent([String? path]) async => ['.kuebiko', 'novels', 'manga', 'new'];
 
   @override
-  Future<Library> createLibrary(String name, String path) async {
-    call('createLibrary $name $path');
+  Future<Library> createLibrary(String name, String path, {bool fetchDetails = false, bool adultContent = false}) async {
+    call('createLibrary $name $path${fetchDetails ? ' fetch' : ''}${adultContent ? ' adult' : ''}');
     final library = FakeLibrary(this, libraries.length + 1, name, path);
     libraries.add(library);
     return library;

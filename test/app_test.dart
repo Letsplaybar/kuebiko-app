@@ -467,6 +467,21 @@ void main() {
     expect(initialsOf('Eiichiro Oda'), 'EO');
   });
 
+  testWidgets('a new library fetches series data and adult content only when chosen (#65)', (tester) async {
+    await open(tester, '/libraries');
+    await tap(tester, find.text('Bibliothek erstellen'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Bibliotheksname'), 'Neu');
+    await tap(tester, find.text('new'));
+    SwitchListTile switchOf(String title) => tester.widget(find.widgetWithText(SwitchListTile, title));
+    expect(switchOf('Seriendaten holen').value, isFalse);
+    expect(switchOf('Inhalte für Erwachsene').onChanged, isNull, reason: 'only with series data');
+    await tap(tester, find.text('Seriendaten holen'));
+    await tap(tester, find.text('Inhalte für Erwachsene'));
+    expect(switchOf('Inhalte für Erwachsene').value, isTrue);
+    await tap(tester, find.text('Anlegen'));
+    expect(server.calls, contains('createLibrary Neu new fetch adult'));
+  });
+
   testWidgets('a library is created with a folder, scanned and removed', (tester) async {
     final state = await open(tester, '/libraries');
     await tap(tester, find.text('Bibliothek erstellen'));

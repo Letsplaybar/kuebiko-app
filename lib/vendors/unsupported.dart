@@ -42,6 +42,16 @@ mixin UnsupportedBook implements Book {
 }
 
 mixin UnsupportedLibrary implements Library {
+  /// Books on the device fetch nothing from series sources.
+  @override
+  bool get fetchDetails => false;
+  @override
+  set fetchDetails(bool on) {}
+  @override
+  bool get adultContent => false;
+  @override
+  set adultContent(bool on) {}
+
   @override
   Future<List<LibraryAuthor>> authors() async => const [];
 

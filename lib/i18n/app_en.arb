@@ -832,5 +832,9 @@
   },
   "unknownAuthor": "Unknown",
   "noAuthorsTitle": "No authors yet",
-  "noAuthorsText": "As soon as there are books with metadata, their authors are listed here."
+  "noAuthorsText": "As soon as there are books with metadata, their authors are listed here.",
+  "fetchDetails": "Fetch series data",
+  "fetchDetailsHint": "Matches, details, pictures and suggestions from AniList, MangaBaka and aniSearch. Google Books and Open Library apply to all libraries.",
+  "adultContent": "Adult content",
+  "adultContentHint": "Also use matches and suggestions marked as 18+."
 }

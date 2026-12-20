@@ -409,5 +409,9 @@
   },
   "unknownAuthor": "Unbekannt",
   "noAuthorsTitle": "Noch keine Autoren",
-  "noAuthorsText": "Sobald Bücher mit Metadaten da sind, stehen ihre Autoren hier."
+  "noAuthorsText": "Sobald Bücher mit Metadaten da sind, stehen ihre Autoren hier.",
+  "fetchDetails": "Seriendaten holen",
+  "fetchDetailsHint": "Zuordnung, Details, Bilder und Vorschläge von AniList, MangaBaka und aniSearch. Google Books und Open Library gelten für alle Bibliotheken.",
+  "adultContent": "Inhalte für Erwachsene",
+  "adultContentHint": "Auch Treffer und Vorschläge nutzen, die als 18+ markiert sind."
 }

@@ -22,6 +22,10 @@ class _LibraryDialogState extends State<LibraryDialog> {
   late String _name = widget.library?.name ?? '';
   late String? _path = widget.library?.path;
   String _newFolder = '';
+
+  /// Series data and adult content (#65): off for a new library unless chosen.
+  late bool _fetch = widget.library?.source?.fetchDetails ?? false;
+  late bool _adult = widget.library?.source?.adultContent ?? false;
   bool _adding = false;
 
   Future<void> _submit() async {
@@ -31,8 +35,13 @@ class _LibraryDialogState extends State<LibraryDialog> {
     final saved = await attempt(
       context,
       () => library == null
-          ? state.addLibrary(_name, state.server == null ? '/$_name' : _path!)
-          : state.updateLibrary(library, _name, _path!),
+          ? state.addLibrary(
+              _name,
+              state.server == null ? '/$_name' : _path!,
+              fetchDetails: _fetch,
+              adultContent: _adult,
+            )
+          : state.updateLibrary(library, _name, _path!, fetchDetails: _fetch, adultContent: _adult),
       done: context.l10n.saved,
     );
     if (saved && mounted) Navigator.pop(context);
@@ -151,7 +160,23 @@ class _LibraryDialogState extends State<LibraryDialog> {
                   validator: Check(l).required,
                   onChanged: (v) => _name = v.trim(),
                 ),
-                if (state.server != null) Loaded(load: state.folders, builder: _folders),
+                if (state.server != null) ...[
+                  Loaded(load: state.folders, builder: _folders),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.fetchDetails),
+                    subtitle: Text(l.fetchDetailsHint),
+                    value: _fetch,
+                    onChanged: (on) => setState(() => _fetch = on),
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.adultContent),
+                    subtitle: Text(l.adultContentHint),
+                    value: _adult,
+                    onChanged: _fetch ? (on) => setState(() => _adult = on) : null,
+                  ),
+                ],
               ],
             ),
           ),

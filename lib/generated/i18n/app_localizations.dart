@@ -2434,6 +2434,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'As soon as there are books with metadata, their authors are listed here.'**
   String get noAuthorsText;
+
+  /// No description provided for @fetchDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetch series data'**
+  String get fetchDetails;
+
+  /// No description provided for @fetchDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Matches, details, pictures and suggestions from AniList, MangaBaka and aniSearch. Google Books and Open Library apply to all libraries.'**
+  String get fetchDetailsHint;
+
+  /// No description provided for @adultContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Adult content'**
+  String get adultContent;
+
+  /// No description provided for @adultContentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Also use matches and suggestions marked as 18+.'**
+  String get adultContentHint;
 }
 
 class _AppLocalizationsDelegate
