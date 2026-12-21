@@ -67,7 +67,11 @@ class MissingVolumes extends StatelessWidget {
               trailing: Wrap(
                 spacing: 4,
                 children: [
-                  for (final (shop, url) in [('Kobo', missing.koboUrl), ('BookWalker', missing.bookwalkerUrl)])
+                  for (final (shop, url) in [
+                    ('Kobo', missing.koboUrl),
+                    ('BookWalker', missing.bookwalkerUrl),
+                    ('J-Novel Club', missing.jncUrl),
+                  ])
                     if (url != null)
                       TextButton.icon(
                         onPressed: () => openSource(url),

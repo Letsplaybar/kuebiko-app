@@ -218,7 +218,7 @@ void main() {
     // Laternen: volume 1 finished, 2 being read; 5 and 6 missing
     server.missingVolumes[1] = const [
       MissingVolume(volume: ReleaseVolume(number: 5, available: true), source: 'series', koboUrl: 'https://www.kobo.com/de/de/search?query=Laternen+5'),
-      MissingVolume(volume: ReleaseVolume(number: 6, releaseDate: '2999-04-00'), title: 'Das Ende', source: 'anisearch', koboUrl: 'https://www.kobo.com/de/de/search?query=Laternen+6', bookwalkerUrl: 'https://bookwalker.com/browse?search=Laternen'),
+      MissingVolume(volume: ReleaseVolume(number: 6, releaseDate: '2999-04-00'), title: 'Das Ende', source: 'anisearch', koboUrl: 'https://www.kobo.com/de/de/search?query=Laternen+6', bookwalkerUrl: 'https://bookwalker.com/browse?search=Laternen', jncUrl: 'https://j-novel.club/series/laternen#volume-6'),
     ];
     await openApp(tester, '/series/1', server: server, size: const Size(1440, 2400));
     expect(find.text('Nicht auf dem Server'), findsOneWidget);
@@ -226,6 +226,7 @@ void main() {
     expect(find.text('Das Ende · erscheint 04.2999'), findsOneWidget);
     expect(find.widgetWithText(TextButton, 'Kobo'), findsNWidgets(2));
     expect(find.widgetWithText(TextButton, 'BookWalker'), findsOneWidget, reason: 'only where the server sends one');
+    expect(find.widgetWithText(TextButton, 'J-Novel Club'), findsOneWidget);
     // after volume 3 (being read) comes 4 on the server, so nothing missing is next
     expect(find.text('Als Nächstes'), findsNothing);
 
