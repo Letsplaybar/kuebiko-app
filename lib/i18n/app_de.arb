@@ -496,5 +496,19 @@
   "twoFactorLocked": "Zu viele falsche Codes. Versuche es in einer Viertelstunde wieder.",
   "twoFactorReset": "Zwei-Faktor zurücksetzen",
   "twoFactorResetText": "{name} kann sich danach wieder nur mit dem Passwort anmelden und den zweiten Faktor neu einrichten.",
-  "twoFactorResetDone": "Zwei-Faktor von {name} zurückgesetzt"
+  "twoFactorResetDone": "Zwei-Faktor von {name} zurückgesetzt",
+  "passkeys": "Passkeys und Sicherheitsschlüssel",
+  "passkeysHint": "Ein YubiKey, Windows Hello, Face ID oder ein Passkey im Passwortmanager meldet dich ohne Passwort an und ersetzt beim Passwort-Login den Code.",
+  "passkeyAdd": "Passkey hinzufügen",
+  "passkeyName": "Name des Schlüssels",
+  "passkeyNameHint": "Zum Beispiel „YubiKey“ oder „Handy“.",
+  "passkeyAdded": "Passkey hinzugefügt",
+  "passkeyRemove": "Passkey entfernen",
+  "passkeyRemoveText": "„{name}“ kann dich danach nicht mehr anmelden.",
+  "passkeyUsed": "Zuletzt benutzt {date}",
+  "passkeysUnsupported": "Passkeys gehen im Moment nur in der Web-App, in einem aktuellen Browser.",
+  "authenticatorApp": "Authenticator-App",
+  "loginWithPasskey": "Mit Passkey anmelden",
+  "usePasskey": "Sicherheitsschlüssel verwenden",
+  "passkeyUnknown": "Dieser Passkey gehört zu keinem Konto auf diesem Server."
 }

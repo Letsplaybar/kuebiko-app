@@ -11,6 +11,7 @@ import 'package:kuebiko_web_client/cache/storage.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
 import 'package:kuebiko_web_client/main.dart';
 import 'package:kuebiko_web_client/services/client.dart';
+import 'package:kuebiko_web_client/services/passkey/passkey.dart';
 import 'package:kuebiko_web_client/services/storage/memory_file_store.dart';
 import 'package:kuebiko_web_client/services/storage/storage.dart';
 import 'package:version/version.dart';
@@ -42,6 +43,13 @@ class FakeServer extends KuebikoClient {
 
   @override
   TwoFactor get twoFactor => FakeTwoFactor(this);
+
+  /// Passkeys of the account (#21).
+  final List<Passkey> passkeyList = [];
+  final List<Map> registeredCredentials = [];
+
+  @override
+  Passkeys get passkeys => FakePasskeys(this);
 
   @override
   Follows get follows => FakeFollows(this);
@@ -734,7 +742,8 @@ class FakeTwoFactor extends TwoFactor {
   final FakeServer server;
 
   @override
-  Future<TwoFactorStatus> status() async => TwoFactorStatus(totp: server.totp, recoveryCodesLeft: server.totp ? 10 : 0);
+  Future<TwoFactorStatus> status() async =>
+      TwoFactorStatus(totp: server.totp, recoveryCodesLeft: server.totp ? 10 : 0, passkeys: server.passkeyList.length);
 
   @override
   Future<TotpSetup> setup(String password) async {
@@ -766,6 +775,16 @@ class TwoFactorLogin extends ClientService {
   final FakeServer server;
   final List<String?> codes = [];
 
+  /// Signed in with a passkey (#21): the account, if one was named.
+  final List<String?> passkeyLogins = [];
+
+  @override
+  Future<bool> addKuebikoPasskeyClient(Uri hostAddress, String deviceName, String? email, String localName,
+      {String? userAgent}) async {
+    passkeyLogins.add(email);
+    return addClient(server, localName);
+  }
+
   @override
   Future<bool> addKuebikoClient(Uri hostAddress, String deviceName, String username, String password, String localName,
       {String? userAgent, String? twoFactorCode}) async {
@@ -773,5 +792,51 @@ class TwoFactorLogin extends ClientService {
     if (twoFactorCode == null) throw const TwoFactorException('required');
     if (twoFactorCode != '123456') throw const TwoFactorException('wrong');
     return addClient(server, localName);
+  }
+}
+
+class FakePasskeys extends Passkeys {
+  FakePasskeys(this.server) : super(server.client);
+
+  final FakeServer server;
+
+  @override
+  Future<List<Passkey>> list() async => List.of(server.passkeyList);
+
+  @override
+  Future<PasskeyOptions> registerOptions(String password) async {
+    if (password != 'password') throw InvalidKeyException();
+    return const PasskeyOptions(challengeId: 'c1', publicKey: {'challenge': 'abc'});
+  }
+
+  @override
+  Future<List<String>> register(PasskeyOptions options, String name, Map credential) async {
+    server.registeredCredentials.add(credential);
+    final first = server.passkeyList.isEmpty && !server.totp;
+    server.passkeyList.add(Passkey(id: server.passkeyList.length + 1, name: name.isEmpty ? 'Passkey' : name));
+    return first ? const ['aaaa-bbbb'] : const [];
+  }
+
+  @override
+  Future<void> delete(int id) async => server.passkeyList.removeWhere((p) => p.id == id);
+}
+
+/// A browser with a security key (#21).
+class FakePasskeyBrowser extends PasskeyBrowser {
+  final List<Map> asked = [];
+
+  @override
+  bool get supported => true;
+
+  @override
+  Future<Map> create(Map publicKey) async {
+    asked.add(publicKey);
+    return {'id': 'a2V5', 'type': 'public-key', 'response': {'clientDataJSON': 'e30', 'attestationObject': 'oA'}};
+  }
+
+  @override
+  Future<Map> get(Map publicKey) async {
+    asked.add(publicKey);
+    return {'id': 'a2V5', 'type': 'public-key', 'response': {'clientDataJSON': 'e30'}};
   }
 }

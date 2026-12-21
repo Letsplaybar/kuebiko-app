@@ -132,6 +132,12 @@ class AppState extends ChangeNotifier {
     await added(name);
   }
 
+  /// Signs in with a passkey (#21), without password.
+  Future<void> loginWithPasskey({required Uri server, String? email, required String name, required String device}) async {
+    await _clients.addKuebikoPasskeyClient(server, device, email, name, userAgent: web ? browserUserAgent() : null);
+    await added(name);
+  }
+
   /// Forgets a client. A Kuebiko server also forgets this device.
   Future<void> remove(String name) async {
     final removed = _clients.clients[name];

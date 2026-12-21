@@ -5,11 +5,23 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../data/app_state.dart';
 import '../l10n.dart';
+import '../services/passkey/passkey.dart';
 import '../widget/feedback.dart';
 import 'admin_pages.dart';
 
-/// Asks for one line of text, for example the password or a code; null when cancelled.
-Future<String?> askText(BuildContext context, {required String title, required String label, bool secret = false, String? text}) {
+/// What [askText] returns when its [alternative] button was chosen.
+const askTextAlternative = '\u0000alternative';
+
+/// Asks for one line of text, for example the password or a code; null when cancelled, [askTextAlternative] when
+/// the [alternative] button was chosen.
+Future<String?> askText(
+  BuildContext context, {
+  required String title,
+  required String label,
+  bool secret = false,
+  String? text,
+  String? alternative,
+}) {
   final controller = TextEditingController();
   return showDialog<String>(
     context: context,
@@ -30,6 +42,8 @@ Future<String?> askText(BuildContext context, {required String title, required S
         ],
       ),
       actions: [
+        if (alternative != null)
+          TextButton(onPressed: () => Navigator.pop(dialog, askTextAlternative), child: Text(alternative)),
         TextButton(onPressed: () => Navigator.pop(dialog), child: Text(dialog.l10n.cancel)),
         FilledButton(onPressed: () => Navigator.pop(dialog, controller.text), child: Text(dialog.l10n.next)),
       ],
@@ -128,6 +142,53 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
     if (done) _reload();
   }
 
+  late Future<List<api.Passkey>> _passkeys = _loadPasskeys();
+
+  Future<List<api.Passkey>> _loadPasskeys() => AppScope.read(context).server!.passkeys.list();
+
+  void _reloadPasskeys() {
+    final passkeys = _loadPasskeys();
+    final status = _load();
+    setState(() {
+      _passkeys = passkeys;
+      _status = status;
+    });
+  }
+
+  /// Creates a passkey on this device (#21): password, the browser, a name; the first second factor brings codes.
+  Future<void> _addPasskey() async {
+    final l = context.l10n;
+    final password = await _password();
+    if (password == null || !mounted) return;
+    final server = AppScope.read(context).server!;
+    api.PasskeyOptions? options;
+    Map? credential;
+    final created = await attempt(context, () async {
+      options = await server.passkeys.registerOptions(password);
+      credential = await PasskeyBrowser.instance.create(options!.publicKey);
+    }, describe: (error) => error is api.InvalidKeyException ? l.wrongPassword : describeError(l, error));
+    if (!created || !mounted) return;
+    final name = await askText(context, title: l.passkeyName, label: l.passkeyName, text: l.passkeyNameHint);
+    if (!mounted) return;
+    List<String> codes = const [];
+    final done = await attempt(
+      context,
+      () async => codes = await server.passkeys.register(options!, (name ?? '').trim(), credential!),
+      done: l.passkeyAdded,
+    );
+    if (!done || !mounted) return;
+    _reloadPasskeys();
+    if (codes.isNotEmpty) await showRecoveryCodes(context, codes);
+  }
+
+  Future<void> _removePasskey(api.Passkey passkey) async {
+    final l = context.l10n;
+    final sure = await confirm(context, title: l.passkeyRemove, text: l.passkeyRemoveText(passkey.name), action: l.passkeyRemove);
+    if (!sure || !mounted) return;
+    final done = await attempt(context, () => AppScope.read(context).server!.passkeys.delete(passkey.id));
+    if (done) _reloadPasskeys();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -136,6 +197,39 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
       title: l.twoFactor,
       backTo: ('/settings', l.settings),
       children: [
+        // passkeys and security keys (#21)
+        Text(l.passkeys, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 6),
+        Text(l.passkeysHint),
+        FutureBuilder<List<api.Passkey>>(
+          future: _passkeys,
+          builder: (context, snapshot) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final passkey in snapshot.data ?? const <api.Passkey>[])
+                ListTile(
+                  key: ValueKey('passkey-${passkey.id}'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.key),
+                  title: Text(passkey.name),
+                  subtitle: passkey.lastUsedAt == null ? null : Text(l.passkeyUsed(passkey.lastUsedAt!.toLocal())),
+                  trailing: IconButton(
+                    tooltip: l.passkeyRemove,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => _removePasskey(passkey),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (PasskeyBrowser.instance.supported)
+          OutlinedButton.icon(onPressed: _addPasskey, icon: const Icon(Icons.add), label: Text(l.passkeyAdd))
+        else
+          Text(l.passkeysUnsupported, style: Theme.of(context).textTheme.bodySmall),
+        const Divider(height: 40),
+        Text(l.authenticatorApp, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 6),
         FutureBuilder<api.TwoFactorStatus>(
           future: _status,
           builder: (context, snapshot) {

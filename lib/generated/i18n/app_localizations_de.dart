@@ -1660,4 +1660,56 @@ class AppLocalizationsDe extends AppLocalizations {
   String twoFactorResetDone(String name) {
     return 'Zwei-Faktor von $name zurückgesetzt';
   }
+
+  @override
+  String get passkeys => 'Passkeys und Sicherheitsschlüssel';
+
+  @override
+  String get passkeysHint =>
+      'Ein YubiKey, Windows Hello, Face ID oder ein Passkey im Passwortmanager meldet dich ohne Passwort an und ersetzt beim Passwort-Login den Code.';
+
+  @override
+  String get passkeyAdd => 'Passkey hinzufügen';
+
+  @override
+  String get passkeyName => 'Name des Schlüssels';
+
+  @override
+  String get passkeyNameHint => 'Zum Beispiel „YubiKey“ oder „Handy“.';
+
+  @override
+  String get passkeyAdded => 'Passkey hinzugefügt';
+
+  @override
+  String get passkeyRemove => 'Passkey entfernen';
+
+  @override
+  String passkeyRemoveText(String name) {
+    return '„$name“ kann dich danach nicht mehr anmelden.';
+  }
+
+  @override
+  String passkeyUsed(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Zuletzt benutzt $dateString';
+  }
+
+  @override
+  String get passkeysUnsupported =>
+      'Passkeys gehen im Moment nur in der Web-App, in einem aktuellen Browser.';
+
+  @override
+  String get authenticatorApp => 'Authenticator-App';
+
+  @override
+  String get loginWithPasskey => 'Mit Passkey anmelden';
+
+  @override
+  String get usePasskey => 'Sicherheitsschlüssel verwenden';
+
+  @override
+  String get passkeyUnknown =>
+      'Dieser Passkey gehört zu keinem Konto auf diesem Server.';
 }

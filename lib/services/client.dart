@@ -9,6 +9,7 @@ import '../../vendors/j-novel-club/model/client.dart';
 import '../../vendors/tiger-translations/model/client.dart';
 import '../../cache/storage.dart';
 import '../../data/browser.dart';
+import 'passkey/passkey.dart';
 import 'storage/storage.dart';
 import '../../vendors/local/model/client.dart';
 
@@ -123,6 +124,21 @@ class ClientService {
     );
 
     await addClient(newClient, localName);
+    return true;
+  }
+
+  /// Signs in with a passkey of this device (#21); with [email] only the keys of that account are offered.
+  Future<bool> addKuebikoPasskeyClient(Uri hostAddress, String deviceName, String? email, String localName, {String? userAgent}) async {
+    final config = KuebikoConfig(
+      appName: 'Official Kuebiko App',
+      appVersion: Version(1, 0, 0),
+      baseUrl: hostAddress,
+      deviceName: deviceName,
+      userAgent: userAgent,
+    );
+    final options = await Passkeys.loginOptions(config, email: email);
+    final credential = await PasskeyBrowser.instance.get(options.publicKey);
+    await addClient(await Passkeys.login(config, options, credential), localName);
     return true;
   }
 

@@ -19,6 +19,7 @@ import 'package:kuebiko_web_client/widget/shelf.dart';
 import 'package:kuebiko_web_client/widget/series_sections.dart';
 
 import 'package:kuebiko_web_client/services/client.dart';
+import 'package:kuebiko_web_client/services/passkey/passkey.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'fakes.dart';
@@ -344,6 +345,42 @@ void main() {
     await tap(tester, find.widgetWithText(FilledButton, 'Gespeichert'));
     expect(server.totp, true);
     expect(find.text('Noch 10 Wiederherstellungscodes'), findsOneWidget);
+  });
+
+  testWidgets('passkeys are added and removed in the settings; the first brings recovery codes (#21)', (tester) async {
+    server = FakeServer();
+    final browser = FakePasskeyBrowser();
+    PasskeyBrowser.instance = browser;
+    addTearDown(() => PasskeyBrowser.instance = PasskeyBrowser());
+    await openApp(tester, '/settings/two-factor', server: server, size: const Size(1440, 1400));
+    await tap(tester, find.widgetWithText(OutlinedButton, 'Passkey hinzufügen'));
+    await tester.enterText(find.byType(TextField).last, 'password');
+    await tap(tester, find.widgetWithText(FilledButton, 'Weiter'));
+    expect(browser.asked, [{'challenge': 'abc'}], reason: 'the options of the server go to the browser');
+    await tester.enterText(find.byType(TextField).last, 'YubiKey');
+    await tap(tester, find.widgetWithText(FilledButton, 'Weiter'));
+    expect(server.registeredCredentials.single['id'], 'a2V5');
+    expect(find.byWidgetPredicate((w) => w is SelectableText && w.data == 'aaaa-bbbb'), findsOneWidget);
+    await tap(tester, find.widgetWithText(FilledButton, 'Gespeichert'));
+    expect(find.text('YubiKey'), findsOneWidget);
+
+    await tap(tester, find.byTooltip('Passkey entfernen'));
+    await tap(tester, find.widgetWithText(FilledButton, 'Passkey entfernen'));
+    expect(server.passkeyList, isEmpty);
+    expect(find.text('YubiKey'), findsNothing);
+  });
+
+  testWidgets('the login page signs in with a passkey (#21)', (tester) async {
+    PasskeyBrowser.instance = FakePasskeyBrowser();
+    addTearDown(() => PasskeyBrowser.instance = PasskeyBrowser());
+    final state = await openApp(tester, '/login', web: true);
+    final login = TwoFactorLogin(FakeServer());
+    await login.ready;
+    ClientService.service = login;
+    await tester.enterText(find.widgetWithText(TextFormField, 'E-Mail'), 'holo@example.test');
+    await tap(tester, find.widgetWithText(OutlinedButton, 'Mit Passkey anmelden'));
+    expect(login.passkeyLogins, ['holo@example.test']);
+    expect(state.phase, isNot(AppPhase.signedOut));
   });
 
   testWidgets('an empty series can be deleted by an admin', (tester) async {

@@ -2872,6 +2872,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Two-factor of {name} reset'**
   String twoFactorResetDone(String name);
+
+  /// No description provided for @passkeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys and security keys'**
+  String get passkeys;
+
+  /// No description provided for @passkeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A YubiKey, Windows Hello, Face ID or a passkey in the password manager signs you in without a password and replaces the code at the password login.'**
+  String get passkeysHint;
+
+  /// No description provided for @passkeyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add passkey'**
+  String get passkeyAdd;
+
+  /// No description provided for @passkeyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the key'**
+  String get passkeyName;
+
+  /// No description provided for @passkeyNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example “YubiKey” or “phone”.'**
+  String get passkeyNameHint;
+
+  /// No description provided for @passkeyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkey added'**
+  String get passkeyAdded;
+
+  /// No description provided for @passkeyRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove passkey'**
+  String get passkeyRemove;
+
+  /// No description provided for @passkeyRemoveText.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” cannot sign you in afterwards.'**
+  String passkeyRemoveText(String name);
+
+  /// No description provided for @passkeyUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {date}'**
+  String passkeyUsed(DateTime date);
+
+  /// No description provided for @passkeysUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Passkeys work only in the web app for now, in a current browser.'**
+  String get passkeysUnsupported;
+
+  /// No description provided for @authenticatorApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticator app'**
+  String get authenticatorApp;
+
+  /// No description provided for @loginWithPasskey.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with a passkey'**
+  String get loginWithPasskey;
+
+  /// No description provided for @usePasskey.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a security key'**
+  String get usePasskey;
+
+  /// No description provided for @passkeyUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'This passkey belongs to no account on this server.'**
+  String get passkeyUnknown;
 }
 
 class _AppLocalizationsDelegate

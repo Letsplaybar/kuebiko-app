@@ -15,6 +15,7 @@ import '../vendors/local/model/client.dart';
 import '../vendors/tiger-translations/model/client.dart';
 import '../widget/cover.dart';
 import '../widget/feedback.dart';
+import '../services/passkey/passkey.dart';
 import 'two_factor_page.dart';
 import '../widget/form_parts.dart';
 
@@ -196,7 +197,13 @@ class _LoginPageState extends State<LoginPage> {
           title: l.twoFactor,
           label: l.twoFactorCode,
           text: error.wrong ? l.twoFactorWrong : l.twoFactorAsk,
+          // a passkey stands in for the code (#21)
+          alternative: PasskeyBrowser.instance.supported ? l.usePasskey : null,
         );
+        if (code == askTextAlternative) {
+          if (await _passkey(email: _email)) return;
+          return;
+        }
         if (code == null || code.trim().isEmpty) return;
         continue;
       } catch (error) {
@@ -208,6 +215,26 @@ class _LoginPageState extends State<LoginPage> {
     messenger.clearSnackBars();
     TextInput.finishAutofillContext();
     router.go('/');
+  }
+
+  /// Signs in with a passkey (#21); true when it worked.
+  Future<bool> _passkey({String? email}) async {
+    final state = AppScope.read(context);
+    final router = GoRouter.of(context);
+    final l = context.l10n;
+    final server = state.web ? Uri.parse(state.origin.origin) : Uri.parse(_server);
+    final done = await attempt(
+      context,
+      () => state.loginWithPasskey(
+        server: server,
+        email: email == null || email.isEmpty ? null : email,
+        name: state.web || _name.isEmpty ? server.host : _name,
+        device: _device,
+      ),
+      describe: (error) => error is InvalidKeyException ? l.passkeyUnknown : describeError(l, error),
+    );
+    if (done) router.go('/');
+    return done;
   }
 
   @override
@@ -258,6 +285,14 @@ class _LoginPageState extends State<LoginPage> {
                   AppField(label: l.optional(l.deviceName), help: l.deviceNameHint, onChanged: (v) => _device = v.trim()),
                 ],
                 BusyButton(onPressed: _login, label: l.login),
+                if (PasskeyBrowser.instance.supported) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => _passkey(email: _email),
+                    icon: const Icon(Icons.key),
+                    label: Text(l.loginWithPasskey),
+                  ),
+                ],
                 TextButton(onPressed: () => context.push('/password-forget'), child: Text(l.forgotPassword)),
                 if (!state.web)
                   TextButton(

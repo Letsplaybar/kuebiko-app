@@ -1649,4 +1649,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String twoFactorResetDone(String name) {
     return 'Two-factor of $name reset';
   }
+
+  @override
+  String get passkeys => 'Passkeys and security keys';
+
+  @override
+  String get passkeysHint =>
+      'A YubiKey, Windows Hello, Face ID or a passkey in the password manager signs you in without a password and replaces the code at the password login.';
+
+  @override
+  String get passkeyAdd => 'Add passkey';
+
+  @override
+  String get passkeyName => 'Name of the key';
+
+  @override
+  String get passkeyNameHint => 'For example “YubiKey” or “phone”.';
+
+  @override
+  String get passkeyAdded => 'Passkey added';
+
+  @override
+  String get passkeyRemove => 'Remove passkey';
+
+  @override
+  String passkeyRemoveText(String name) {
+    return '“$name” cannot sign you in afterwards.';
+  }
+
+  @override
+  String passkeyUsed(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Last used $dateString';
+  }
+
+  @override
+  String get passkeysUnsupported =>
+      'Passkeys work only in the web app for now, in a current browser.';
+
+  @override
+  String get authenticatorApp => 'Authenticator app';
+
+  @override
+  String get loginWithPasskey => 'Sign in with a passkey';
+
+  @override
+  String get usePasskey => 'Use a security key';
+
+  @override
+  String get passkeyUnknown =>
+      'This passkey belongs to no account on this server.';
 }
