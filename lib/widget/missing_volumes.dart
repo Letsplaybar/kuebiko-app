@@ -64,13 +64,18 @@ class MissingVolumes extends StatelessWidget {
                 ?missing.volume.publisher,
                 if (missing.volume.isbn case final isbn?) 'ISBN $isbn',
               ].join(' · ')),
-              trailing: missing.koboUrl == null
-                  ? null
-                  : TextButton.icon(
-                      onPressed: () => openSource(missing.koboUrl),
-                      icon: const Icon(Icons.open_in_new, size: 16),
-                      label: const Text('Kobo'),
-                    ),
+              trailing: Wrap(
+                spacing: 4,
+                children: [
+                  for (final (shop, url) in [('Kobo', missing.koboUrl), ('BookWalker', missing.bookwalkerUrl)])
+                    if (url != null)
+                      TextButton.icon(
+                        onPressed: () => openSource(url),
+                        icon: const Icon(Icons.open_in_new, size: 16),
+                        label: Text(shop),
+                      ),
+                ],
+              ),
             ),
         ],
       ),
