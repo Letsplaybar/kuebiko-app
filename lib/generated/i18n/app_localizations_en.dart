@@ -1737,10 +1737,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get anilistUnlink => 'Unlink';
 
   @override
-  String get anilistClientId => 'AniList client ID';
+  String oauthClientId(String provider) {
+    return '$provider client ID';
+  }
 
   @override
-  String get anilistClientSecret => 'AniList client secret';
+  String oauthClientSecret(String provider) {
+    return '$provider client secret';
+  }
 
   @override
   String get anilistRedirectUri => 'Redirect address';

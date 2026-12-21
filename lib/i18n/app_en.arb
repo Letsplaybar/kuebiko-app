@@ -1067,8 +1067,22 @@
   "anilistLink": "Link",
   "anilistLinkAgain": "Link again",
   "anilistUnlink": "Unlink",
-  "anilistClientId": "AniList client ID",
-  "anilistClientSecret": "AniList client secret",
+  "oauthClientId": "{provider} client ID",
+  "@oauthClientId": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "oauthClientSecret": "{provider} client secret",
+  "@oauthClientSecret": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "anilistRedirectUri": "Redirect address",
   "anilistApplicationHint": "The application at AniList lets users link their account. Create it under Settings, Developer, and enter this redirect address there.",
   "anilistSync": "Send reading progress to AniList",

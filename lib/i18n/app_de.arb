@@ -534,8 +534,22 @@
   "anilistLink": "Verknüpfen",
   "anilistLinkAgain": "Neu verknüpfen",
   "anilistUnlink": "Trennen",
-  "anilistClientId": "AniList-Client-ID",
-  "anilistClientSecret": "AniList-Client-Secret",
+  "oauthClientId": "{provider}-Client-ID",
+  "@oauthClientId": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "oauthClientSecret": "{provider}-Client-Secret",
+  "@oauthClientSecret": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "anilistRedirectUri": "Rücksprungadresse",
   "anilistApplicationHint": "Die Anwendung bei AniList lässt Nutzer ihr Konto verknüpfen. Lege sie unter Settings, Developer an und trage dort diese Rücksprungadresse ein.",
   "anilistSync": "Lesefortschritt an AniList senden",

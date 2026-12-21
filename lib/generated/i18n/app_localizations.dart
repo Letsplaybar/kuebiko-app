@@ -3011,17 +3011,17 @@ abstract class AppLocalizations {
   /// **'Unlink'**
   String get anilistUnlink;
 
-  /// No description provided for @anilistClientId.
+  /// No description provided for @oauthClientId.
   ///
   /// In en, this message translates to:
-  /// **'AniList client ID'**
-  String get anilistClientId;
+  /// **'{provider} client ID'**
+  String oauthClientId(String provider);
 
-  /// No description provided for @anilistClientSecret.
+  /// No description provided for @oauthClientSecret.
   ///
   /// In en, this message translates to:
-  /// **'AniList client secret'**
-  String get anilistClientSecret;
+  /// **'{provider} client secret'**
+  String oauthClientSecret(String provider);
 
   /// No description provided for @anilistRedirectUri.
   ///

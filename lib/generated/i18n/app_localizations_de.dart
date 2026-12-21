@@ -1748,10 +1748,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get anilistUnlink => 'Trennen';
 
   @override
-  String get anilistClientId => 'AniList-Client-ID';
+  String oauthClientId(String provider) {
+    return '$provider-Client-ID';
+  }
 
   @override
-  String get anilistClientSecret => 'AniList-Client-Secret';
+  String oauthClientSecret(String provider) {
+    return '$provider-Client-Secret';
+  }
 
   @override
   String get anilistRedirectUri => 'Rücksprungadresse';

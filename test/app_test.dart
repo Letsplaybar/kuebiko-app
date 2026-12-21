@@ -1123,6 +1123,14 @@ void main() {
     expect(server.calls.last, 'settings {"sources":[]}');
   });
 
+  testWidgets('each provider has its own labels for the application fields', (tester) async {
+    await open(tester, '/settings/metadata');
+    for (final name in ['AniList', 'aniSearch', 'MangaBaka']) {
+      expect(find.widgetWithText(TextFormField, '$name-Client-ID (optional)', skipOffstage: false), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, '$name-Client-Secret (optional)', skipOffstage: false), findsOneWidget);
+    }
+  });
+
   testWidgets('a refused aniSearch token is shown and can be replaced', (tester) async {
     await open(tester, '/settings/metadata');
     expect(find.text('aniSearch hat den Token abgelehnt. Bis ein neuer eingetragen ist, fragt Kuebiko ohne Token.'), findsOneWidget);

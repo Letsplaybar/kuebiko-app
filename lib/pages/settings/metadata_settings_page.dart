@@ -180,12 +180,12 @@ class _MetadataFormState extends State<_MetadataForm> {
           redirectUrl: widget.settings.anilistRedirectUriEffective ?? '',
         ),
         AppField(
-          label: l.optional(l.anilistClientId),
+          label: l.optional(l.oauthClientId('AniList')),
           initial: _anilistClientId,
           onChanged: (v) => _anilistClientId = v.trim(),
         ),
         AppField(
-          label: l.optional(l.anilistClientSecret),
+          label: l.optional(l.oauthClientSecret('AniList')),
           initial: _anilistClientSecret,
           secret: true,
           onChanged: (v) => _anilistClientSecret = v.trim(),
@@ -204,12 +204,12 @@ class _MetadataFormState extends State<_MetadataForm> {
           redirectUrl: widget.settings.anisearchRedirectUriEffective ?? '',
         ),
         AppField(
-          label: l.optional(l.anilistClientId),
+          label: l.optional(l.oauthClientId('aniSearch')),
           initial: _anisearchClientId,
           onChanged: (v) => _anisearchClientId = v.trim(),
         ),
         AppField(
-          label: l.optional(l.anilistClientSecret),
+          label: l.optional(l.oauthClientSecret('aniSearch')),
           initial: _anisearchClientSecret,
           secret: true,
           onChanged: (v) => _anisearchClientSecret = v.trim(),
@@ -228,12 +228,12 @@ class _MetadataFormState extends State<_MetadataForm> {
           redirectUrl: widget.settings.mangabakaRedirectUriEffective ?? '',
         ),
         AppField(
-          label: l.optional(l.anilistClientId),
+          label: l.optional(l.oauthClientId('MangaBaka')),
           initial: _mangabakaClientId,
           onChanged: (v) => _mangabakaClientId = v.trim(),
         ),
         AppField(
-          label: l.optional(l.anilistClientSecret),
+          label: l.optional(l.oauthClientSecret('MangaBaka')),
           initial: _mangabakaClientSecret,
           secret: true,
           onChanged: (v) => _mangabakaClientSecret = v.trim(),
