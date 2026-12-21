@@ -17,6 +17,7 @@ import 'package:kuebiko_web_client/pages/terms_page.dart';
 import 'package:kuebiko_web_client/widget/series_card.dart';
 import 'package:kuebiko_web_client/widget/shelf.dart';
 import 'package:kuebiko_web_client/widget/series_sections.dart';
+import 'package:kuebiko_web_client/widget/missing_volumes.dart';
 
 import 'package:kuebiko_web_client/services/client.dart';
 import 'package:kuebiko_web_client/services/passkey/passkey.dart';
@@ -226,13 +227,19 @@ void main() {
     ];
     await openApp(tester, '/series/1', server: server, size: const Size(1440, 2400));
     expect(find.text('Nicht auf dem Server'), findsOneWidget);
-    expect(find.text('Band 5'), findsOneWidget);
-    expect(find.textContaining('Das Ende · erscheint 04.2999 · '), findsOneWidget);
-    expect(find.textContaining('7,99'), findsOneWidget, reason: 'the price of BookWalker');
+    // cards like the volumes: the title, below it number and date, the price and a button per shop
+    expect(find.descendant(of: find.byKey(const ValueKey('missing-5')), matching: find.text('Band 5')), findsOneWidget);
+    final six = find.byKey(const ValueKey('missing-6'));
+    expect(find.descendant(of: six, matching: find.text('Das Ende')), findsOneWidget);
+    expect(find.descendant(of: six, matching: find.text('Band 6 · erscheint 04.2999')), findsOneWidget);
+    expect(find.descendant(of: six, matching: find.text('angekündigt')), findsOneWidget, reason: 'on the cover');
+    expect(find.descendant(of: six, matching: find.textContaining('7,99')), findsOneWidget, reason: 'the price of BookWalker');
     expect(find.text('Daten von BookWalker: M12 Media LLC, CC BY-NC-SA 4.0'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Kobo'), findsNWidgets(2));
-    expect(find.widgetWithText(TextButton, 'BookWalker'), findsOneWidget, reason: 'only where the server sends one');
-    expect(find.widgetWithText(TextButton, 'J-Novel Club'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Kobo'), findsNWidgets(2));
+    expect(find.widgetWithText(FilledButton, 'BookWalker'), findsOneWidget, reason: 'only where the server sends one');
+    expect(find.widgetWithText(FilledButton, 'J-Novel Club'), findsOneWidget);
+    final bookwalker = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'BookWalker'));
+    expect(bookwalker.style?.backgroundColor?.resolve({}), ShopColors.bookwalker, reason: 'in the colour of the shop');
     // after volume 3 (being read) comes 4 on the server, so nothing missing is next
     expect(find.text('Als Nächstes'), findsNothing);
 

@@ -382,7 +382,8 @@ class _Sections extends StatelessWidget {
         // the volumes that are not on the server, new and announced ones among them (#69, #32)
         FutureBuilder<List<api.MissingVolume>>(
           future: missing,
-          builder: (context, snapshot) => MissingVolumes(volumes: snapshot.data ?? const [], next: _next()),
+          builder: (context, snapshot) =>
+              MissingVolumes(volumes: snapshot.data ?? const [], next: _next(), seriesId: series.id),
         ),
         SeriesReviewList(key: ValueKey('reviews-${series.id}'), series: series.source),
         FutureBuilder<api.SeriesSuggestions?>(
