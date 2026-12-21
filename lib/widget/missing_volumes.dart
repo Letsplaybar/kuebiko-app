@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
 import '../l10n.dart';
@@ -62,6 +63,11 @@ class MissingVolumes extends StatelessWidget {
                   missing.volume.available ? l.releaseOutOn(date) : l.releaseComesOut(date),
                 if (!missing.volume.available && missing.volume.dateText == null) l.releaseAnnouncedShort,
                 ?missing.volume.publisher,
+                if (missing.priceAmount case final amount?)
+                  NumberFormat.simpleCurrency(
+                    locale: Localizations.localeOf(context).toString(),
+                    name: missing.priceCurrency ?? 'USD',
+                  ).format(amount / 100),
                 if (missing.volume.isbn case final isbn?) 'ISBN $isbn',
               ].join(' · ')),
               trailing: Wrap(
@@ -80,6 +86,12 @@ class MissingVolumes extends StatelessWidget {
                       ),
                 ],
               ),
+            ),
+          // the license of the data of BookWalker asks for it (#53)
+          if (volumes.any((missing) => missing.fromBookwalker))
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(l.bookwalkerAttribution, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.muted)),
             ),
         ],
       ),

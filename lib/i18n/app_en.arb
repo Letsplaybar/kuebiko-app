@@ -967,5 +967,6 @@
       }
     }
   },
-  "missingVolumes": "Not on the server"
+  "missingVolumes": "Not on the server",
+  "bookwalkerAttribution": "Data from BookWalker: M12 Media LLC, CC BY-NC-SA 4.0"
 }

@@ -1568,4 +1568,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get missingVolumes => 'Nicht auf dem Server';
+
+  @override
+  String get bookwalkerAttribution =>
+      'Daten von BookWalker: M12 Media LLC, CC BY-NC-SA 4.0';
 }

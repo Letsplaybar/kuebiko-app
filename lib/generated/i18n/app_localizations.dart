@@ -2716,6 +2716,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not on the server'**
   String get missingVolumes;
+
+  /// No description provided for @bookwalkerAttribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Data from BookWalker: M12 Media LLC, CC BY-NC-SA 4.0'**
+  String get bookwalkerAttribution;
 }
 
 class _AppLocalizationsDelegate

@@ -470,5 +470,6 @@
   "announcementsHint": "Auch Bände melden, die angekündigt, aber noch nicht erschienen sind",
   "reloadSeriesMetadata": "Metadaten neu laden",
   "seriesMetadataQueued": "{series}: Daten von AniList, MangaBaka und aniSearch werden neu geladen",
-  "missingVolumes": "Nicht auf dem Server"
+  "missingVolumes": "Nicht auf dem Server",
+  "bookwalkerAttribution": "Daten von BookWalker: M12 Media LLC, CC BY-NC-SA 4.0"
 }
