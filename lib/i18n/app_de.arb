@@ -457,5 +457,15 @@
   "deleteNotification": "Löschen",
   "emailNotifications": "Benachrichtigungen per E-Mail",
   "emailNotificationsHint": "Neue Bände zusammengefasst in einer Mail, mit Link zum Abbestellen",
-  "emailNotificationsNoMail": "Der Server kann keine Mails senden. Ein Admin richtet den Mailversand ein."
+  "emailNotificationsNoMail": "Der Server kann keine Mails senden. Ein Admin richtet den Mailversand ein.",
+  "releaseOut": "{series}: Band {number} ist im Handel erschienen",
+  "releaseAnnounced": "{series}: Band {number} erscheint {date}",
+  "releasesInShops": "Neu im Handel",
+  "volumeNumber": "Band {number}",
+  "releaseOutOn": "erschienen {date}",
+  "releaseComesOut": "erscheint {date}",
+  "releaseAnnouncedShort": "angekündigt",
+  "releaseOnServer": "schon auf dem Server",
+  "announcements": "Vorankündigungen",
+  "announcementsHint": "Auch Bände melden, die angekündigt, aber noch nicht erschienen sind"
 }

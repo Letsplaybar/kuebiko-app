@@ -903,5 +903,59 @@
   "deleteNotification": "Delete",
   "emailNotifications": "Notifications by e-mail",
   "emailNotificationsHint": "New volumes summed up in one mail, with a link to unsubscribe",
-  "emailNotificationsNoMail": "The server cannot send mail. An admin sets up the mail server."
+  "emailNotificationsNoMail": "The server cannot send mail. An admin sets up the mail server.",
+  "releaseOut": "{series}: volume {number} is out in shops",
+  "@releaseOut": {
+    "placeholders": {
+      "series": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "releaseAnnounced": "{series}: volume {number} comes out {date}",
+  "@releaseAnnounced": {
+    "placeholders": {
+      "series": {
+        "type": "String"
+      },
+      "number": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "releasesInShops": "New in shops",
+  "volumeNumber": "Volume {number}",
+  "@volumeNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "releaseOutOn": "out {date}",
+  "@releaseOutOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseComesOut": "comes out {date}",
+  "@releaseComesOut": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseAnnouncedShort": "announced",
+  "releaseOnServer": "already on the server",
+  "announcements": "Announcements",
+  "announcementsHint": "Also tell volumes that are announced but not out yet"
 }

@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, KuebikoNotification, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
+import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, KuebikoNotification, Release, ReleaseVolume, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_web_client/pages/reader_page.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
@@ -182,6 +182,43 @@ void main() {
     await tap(tester, find.text('Alle löschen'));
     expect(server.notificationList, isEmpty);
     expect(find.text('Keine Benachrichtigungen'), findsOneWidget);
+  });
+
+  testWidgets('volumes in shops are told in the bell and listed with the series (#32)', (tester) async {
+    server = FakeServer();
+    const out = ReleaseVolume(number: 5, releaseDate: '2026-11-02', url: 'https://books.example/5', isbn: '9783770000000', publisher: 'Egmont', available: true);
+    const coming = ReleaseVolume(number: 6, releaseDate: '2999-04-00');
+    server.notificationList.addAll(const [
+      KuebikoNotification(id: 2, kind: 'announcement', seriesId: 1, seriesName: 'Laternen', release: coming),
+      KuebikoNotification(id: 1, kind: 'release', seriesId: 1, seriesName: 'Laternen', release: out),
+    ]);
+    server.releaseList.addAll(const [
+      Release(id: 2, seriesId: 1, seriesName: 'Laternen', volume: coming),
+      Release(id: 1, seriesId: 1, seriesName: 'Laternen', title: 'Das Ende', volume: out),
+    ]);
+    await openApp(tester, '/', server: server, size: const Size(1440, 900));
+    await tap(tester, find.byTooltip('Benachrichtigungen'));
+    expect(find.text('Laternen: Band 6 erscheint 04.2999'), findsOneWidget);
+    expect(find.text('Laternen: Band 5 ist im Handel erschienen'), findsOneWidget);
+    // an entry leads to the series, where the volumes are listed
+    await tap(tester, find.text('Laternen: Band 5 ist im Handel erschienen'));
+    expect(find.text('Neu im Handel'), findsOneWidget);
+    expect(find.text('Band 5'), findsOneWidget);
+    expect(find.text('Das Ende · erschienen 02.11.2026 · Egmont · ISBN 9783770000000'), findsOneWidget);
+    expect(find.text('erscheint 04.2999'), findsOneWidget);
+
+    // and above the followed series
+    await tap(tester, find.text('Gefolgte Serien'));
+    expect(find.text('Laternen · Band 6'), findsOneWidget);
+  });
+
+  testWidgets('announcements are off and can be switched on (#32)', (tester) async {
+    server = FakeServer();
+    await openApp(tester, '/settings', server: server, size: const Size(1440, 900));
+    final toggle = find.widgetWithText(SwitchListTile, 'Vorankündigungen');
+    expect(tester.widget<SwitchListTile>(toggle).value, false);
+    await tap(tester, toggle);
+    expect(server.announcements, true);
   });
 
   testWidgets('notifications by e-mail are off, can be switched on, and are greyed out without mail (#19)', (tester) async {

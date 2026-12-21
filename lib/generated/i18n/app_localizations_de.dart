@@ -1516,4 +1516,45 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get emailNotificationsNoMail =>
       'Der Server kann keine Mails senden. Ein Admin richtet den Mailversand ein.';
+
+  @override
+  String releaseOut(String series, int number) {
+    return '$series: Band $number ist im Handel erschienen';
+  }
+
+  @override
+  String releaseAnnounced(String series, int number, String date) {
+    return '$series: Band $number erscheint $date';
+  }
+
+  @override
+  String get releasesInShops => 'Neu im Handel';
+
+  @override
+  String volumeNumber(int number) {
+    return 'Band $number';
+  }
+
+  @override
+  String releaseOutOn(String date) {
+    return 'erschienen $date';
+  }
+
+  @override
+  String releaseComesOut(String date) {
+    return 'erscheint $date';
+  }
+
+  @override
+  String get releaseAnnouncedShort => 'angekündigt';
+
+  @override
+  String get releaseOnServer => 'schon auf dem Server';
+
+  @override
+  String get announcements => 'Vorankündigungen';
+
+  @override
+  String get announcementsHint =>
+      'Auch Bände melden, die angekündigt, aber noch nicht erschienen sind';
 }

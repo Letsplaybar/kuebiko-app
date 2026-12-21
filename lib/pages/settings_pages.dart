@@ -72,6 +72,7 @@ class SettingsPage extends StatelessWidget {
           link(Icons.devices_outlined, l.devices, l.devicesHint, () => context.push('/settings/devices')),
           const _FollowOnRead(),
           const _EmailNotifications(),
+          const _Announcements(),
         ],
         if (state.isAdmin) ...[
           heading(l.serverSettings),
@@ -752,6 +753,51 @@ class _EmailNotificationsState extends State<_EmailNotifications> {
       subtitle: Text(available || _preferences == null ? l.emailNotificationsHint : l.emailNotificationsNoMail),
       value: _on ?? false,
       onChanged: _preferences == null || !available ? null : _set,
+    );
+  }
+}
+
+/// Whether volumes that are announced but not out yet are told (#32); off unless switched on.
+class _Announcements extends StatefulWidget {
+  const _Announcements();
+
+  @override
+  State<_Announcements> createState() => _AnnouncementsState();
+}
+
+class _AnnouncementsState extends State<_Announcements> {
+  bool? _on;
+
+  @override
+  void initState() {
+    super.initState();
+    AppScope.read(context).server?.notifications.preferences().then((preferences) {
+      if (mounted) setState(() => _on = preferences.announcements);
+    }).catchError((_) {});
+  }
+
+  Future<void> _set(bool on) async {
+    final before = _on;
+    setState(() => _on = on);
+    try {
+      await AppScope.read(context).server!.notifications.setAnnouncements(on);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _on = before);
+      say(context, describeError(context.l10n, error));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      secondary: const Icon(Icons.event_outlined),
+      title: Text(l.announcements),
+      subtitle: Text(l.announcementsHint),
+      value: _on ?? false,
+      onChanged: _on == null ? null : _set,
     );
   }
 }

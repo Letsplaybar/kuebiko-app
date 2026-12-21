@@ -11,6 +11,7 @@ import '../theme/kuebiko_theme.dart';
 import '../widget/cover.dart';
 import '../widget/feedback.dart';
 import '../widget/follow_button.dart';
+import '../widget/release_list.dart';
 import '../widget/poster_grid.dart';
 import '../widget/series_menu.dart';
 import '../widget/series_sections.dart';
@@ -356,6 +357,12 @@ class _Sections extends StatelessWidget {
             children: [for (final person in characters) PersonTile(person: person)],
           ),
         ],
+        // new and announced volumes in shops (#32)
+        if (AppScope.of(context).server case final server?)
+          FutureBuilder<List<api.Release>>(
+            future: server.releases.ofSeries(series.id).catchError((_) => <api.Release>[]),
+            builder: (context, snapshot) => ReleaseList(releases: snapshot.data ?? const []),
+          ),
         SeriesReviewList(key: ValueKey('reviews-${series.id}'), series: series.source),
         FutureBuilder<api.SeriesSuggestions?>(
           future: suggestions,

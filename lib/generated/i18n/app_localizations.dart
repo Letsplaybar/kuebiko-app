@@ -2638,6 +2638,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server cannot send mail. An admin sets up the mail server.'**
   String get emailNotificationsNoMail;
+
+  /// No description provided for @releaseOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{series}: volume {number} is out in shops'**
+  String releaseOut(String series, int number);
+
+  /// No description provided for @releaseAnnounced.
+  ///
+  /// In en, this message translates to:
+  /// **'{series}: volume {number} comes out {date}'**
+  String releaseAnnounced(String series, int number, String date);
+
+  /// No description provided for @releasesInShops.
+  ///
+  /// In en, this message translates to:
+  /// **'New in shops'**
+  String get releasesInShops;
+
+  /// No description provided for @volumeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume {number}'**
+  String volumeNumber(int number);
+
+  /// No description provided for @releaseOutOn.
+  ///
+  /// In en, this message translates to:
+  /// **'out {date}'**
+  String releaseOutOn(String date);
+
+  /// No description provided for @releaseComesOut.
+  ///
+  /// In en, this message translates to:
+  /// **'comes out {date}'**
+  String releaseComesOut(String date);
+
+  /// No description provided for @releaseAnnouncedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'announced'**
+  String get releaseAnnouncedShort;
+
+  /// No description provided for @releaseOnServer.
+  ///
+  /// In en, this message translates to:
+  /// **'already on the server'**
+  String get releaseOnServer;
+
+  /// No description provided for @announcements.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get announcements;
+
+  /// No description provided for @announcementsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Also tell volumes that are announced but not out yet'**
+  String get announcementsHint;
 }
 
 class _AppLocalizationsDelegate

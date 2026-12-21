@@ -26,6 +26,13 @@ class FakeServer extends KuebikoClient {
   bool emailNotifications = false;
   bool mailAvailable = true;
 
+  /// Releases in shops (#32), and whether announcements are wanted.
+  final List<Release> releaseList = [];
+  bool announcements = false;
+
+  @override
+  Releases get releases => FakeReleases(this);
+
   @override
   Follows get follows => FakeFollows(this);
 
@@ -675,8 +682,27 @@ class FakeNotifications extends Notifications {
 
   @override
   Future<NotificationPreferences> preferences() async =>
-      NotificationPreferences(email: server.emailNotifications, mailAvailable: server.mailAvailable);
+      NotificationPreferences(
+        email: server.emailNotifications,
+        mailAvailable: server.mailAvailable,
+        announcements: server.announcements,
+      );
+
+  @override
+  Future<void> setAnnouncements(bool on) async => server.announcements = on;
 
   @override
   Future<void> setEmail(bool on) async => server.emailNotifications = on;
+}
+
+class FakeReleases extends Releases {
+  FakeReleases(this.server) : super(server.client);
+
+  final FakeServer server;
+
+  @override
+  Future<List<Release>> list() async => List.of(server.releaseList);
+
+  @override
+  Future<List<Release>> ofSeries(int seriesId) async => server.releaseList.where((r) => r.seriesId == seriesId).toList();
 }

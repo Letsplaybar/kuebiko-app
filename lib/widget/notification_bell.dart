@@ -7,6 +7,7 @@ import 'package:kuebiko_client/kuebiko_client.dart' as api;
 import '../data/app_state.dart';
 import '../l10n.dart';
 import '../theme/kuebiko_theme.dart';
+import 'release_list.dart';
 
 /// The bell in the top bar (#19): the number of unread notifications, and the list. On a wide screen the list opens
 /// under the bell, on a phone as a sheet. Only on a Kuebiko server.
@@ -153,9 +154,11 @@ class NotificationPanel extends StatelessWidget {
                     dense: true,
                     leading: Icon(n.read ? Icons.circle_outlined : Icons.circle, size: 10),
                     title: Text(
-                      n.count > 1
-                          ? l.newVolumesOf(n.seriesName ?? '', n.count, n.title ?? '')
-                          : l.newVolumeOf(n.seriesName ?? '', n.title ?? ''),
+                      // in shops (#32) or on the server (#19)
+                      releaseText(context, n) ??
+                          (n.count > 1
+                              ? l.newVolumesOf(n.seriesName ?? '', n.count, n.title ?? '')
+                              : l.newVolumeOf(n.seriesName ?? '', n.title ?? '')),
                       style: TextStyle(fontWeight: n.read ? FontWeight.w400 : FontWeight.w700),
                     ),
                     trailing: IconButton(

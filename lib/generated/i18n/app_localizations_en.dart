@@ -1506,4 +1506,45 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emailNotificationsNoMail =>
       'The server cannot send mail. An admin sets up the mail server.';
+
+  @override
+  String releaseOut(String series, int number) {
+    return '$series: volume $number is out in shops';
+  }
+
+  @override
+  String releaseAnnounced(String series, int number, String date) {
+    return '$series: volume $number comes out $date';
+  }
+
+  @override
+  String get releasesInShops => 'New in shops';
+
+  @override
+  String volumeNumber(int number) {
+    return 'Volume $number';
+  }
+
+  @override
+  String releaseOutOn(String date) {
+    return 'out $date';
+  }
+
+  @override
+  String releaseComesOut(String date) {
+    return 'comes out $date';
+  }
+
+  @override
+  String get releaseAnnouncedShort => 'announced';
+
+  @override
+  String get releaseOnServer => 'already on the server';
+
+  @override
+  String get announcements => 'Announcements';
+
+  @override
+  String get announcementsHint =>
+      'Also tell volumes that are announced but not out yet';
 }

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:kuebiko_client/kuebiko_client.dart' as api show FollowedSeries;
+import 'package:kuebiko_client/kuebiko_client.dart' as api show FollowedSeries, Release;
 
 import '../data/app_state.dart';
 import '../l10n.dart';
 import '../theme/kuebiko_theme.dart';
 import '../widget/feedback.dart';
 import '../widget/poster_grid.dart';
+import '../widget/release_list.dart';
 import '../widget/series_card.dart';
 import 'message_page.dart';
 
@@ -19,6 +20,7 @@ class FollowingPage extends StatefulWidget {
 
 class _FollowingPageState extends State<FollowingPage> {
   late Future<List<api.FollowedSeries>> _follows;
+  late Future<List<api.Release>> _releases;
   int? _seen;
 
   Future<List<api.FollowedSeries>> _load() async => AppScope.read(context).server?.follows.list() ?? [];
@@ -32,6 +34,7 @@ class _FollowingPageState extends State<FollowingPage> {
     if (_seen != state.followChanges) {
       _seen = state.followChanges;
       _follows = _load();
+      _releases = state.server?.releases.list().catchError((_) => <api.Release>[]) ?? Future.value(const []);
     }
     return FutureBuilder<List<api.FollowedSeries>>(
       future: _follows,
@@ -54,6 +57,13 @@ class _FollowingPageState extends State<FollowingPage> {
                     Text(series.isEmpty ? l.noFollowedSeries : l.followedSeriesHint, style: Theme.of(context).textTheme.bodyMedium),
                   ],
                 ),
+              ),
+            ),
+            // new and announced volumes of these series in shops (#32)
+            SliverToBoxAdapter(
+              child: FutureBuilder<List<api.Release>>(
+                future: _releases,
+                builder: (context, snapshot) => ReleaseList(releases: snapshot.data ?? const [], withSeries: true),
               ),
             ),
             SliverPosterGrid(itemCount: series.length, itemBuilder: (_, i) => SeriesCard(series: series[i])),
