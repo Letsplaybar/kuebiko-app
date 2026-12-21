@@ -14,13 +14,26 @@ import 'series_sections.dart';
 import 'shop_colors.dart';
 
 /// One volume that is not on the server: the cover as on a [BookCard], below it title, number and date, the price
-/// and the shops.
+/// and the shops. The same card shows a volume new in shops (#77), with the name of its series.
 class MissingVolumeCard extends StatelessWidget {
-  const MissingVolumeCard({super.key, required this.missing, this.isNext = false, this.seriesId = 0});
+  const MissingVolumeCard({
+    super.key,
+    required this.missing,
+    this.isNext = false,
+    this.seriesId = 0,
+    this.seriesName,
+    this.onServer = false,
+  });
 
   final api.MissingVolume missing;
   final bool isNext;
   final int seriesId;
+
+  /// Shown as the title, for a list of several series.
+  final String? seriesName;
+
+  /// A volume in shops that is on the server already.
+  final bool onServer;
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +78,12 @@ class MissingVolumeCard extends StatelessWidget {
                       left: 6,
                       top: 6,
                       child: _Badge(text: l.upNext, color: Brand.highlight),
+                    )
+                  else if (onServer)
+                    Positioned(
+                      left: 6,
+                      top: 6,
+                      child: _Badge(text: l.releaseOnServer, color: Brand.finished),
                     ),
                   if (!volume.available)
                     Positioned(
@@ -79,13 +98,17 @@ class MissingVolumeCard extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          missing.title ?? number,
+          seriesName ?? missing.title ?? number,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.titleSmall?.copyWith(height: 1.15),
         ),
         Text(
-          [if (missing.title != null) number, ?date].join(' · '),
+          [
+            if (seriesName != null || missing.title != null) number,
+            if (seriesName != null) ?missing.title,
+            ?date,
+          ].join(' · '),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodySmall?.copyWith(height: 1.25),

@@ -212,7 +212,15 @@ void main() {
     ]);
     server.releaseList.addAll(const [
       Release(id: 2, seriesId: 1, seriesName: 'Laternen', volume: coming),
-      Release(id: 1, seriesId: 1, seriesName: 'Laternen', title: 'Das Ende', volume: out),
+      Release(
+        id: 1,
+        seriesId: 1,
+        seriesName: 'Laternen',
+        title: 'Das Ende',
+        volume: out,
+        onServer: true,
+        shop: MissingVolume(volume: out, title: 'Das Ende', koboUrl: 'https://www.kobo.com/de/de/search?query=9783770000000', priceAmount: 799, priceCurrency: 'USD'),
+      ),
     ]);
     await openApp(tester, '/', server: server, size: const Size(1440, 900));
     await tap(tester, find.byTooltip('Benachrichtigungen'));
@@ -222,12 +230,20 @@ void main() {
     await tap(tester, find.text('Laternen: Band 5 ist im Handel erschienen'));
     expect(find.text('Laternen'), findsWidgets);
 
-    // above the followed series the volumes with date, publisher and ISBN
+    // above the followed series the volumes as cards like those not on the server (#77): series, number and date,
+    // publisher and ISBN, the price and the shops
     await tap(tester, find.text('Gefolgte Serien'));
     expect(find.text('Neu im Handel'), findsOneWidget);
-    expect(find.text('Laternen · Band 6'), findsOneWidget);
-    expect(find.text('Das Ende · erschienen 02.11.2026 · Egmont · ISBN 9783770000000'), findsOneWidget);
-    expect(find.text('erscheint 04.2999'), findsOneWidget);
+    final six = find.byKey(const ValueKey('release-2'));
+    expect(find.descendant(of: six, matching: find.text('Laternen')), findsOneWidget);
+    expect(find.descendant(of: six, matching: find.text('Band 6 · erscheint 04.2999')), findsOneWidget);
+    expect(find.descendant(of: six, matching: find.text('angekündigt')), findsOneWidget, reason: 'on the cover');
+    final five = find.byKey(const ValueKey('release-1'));
+    expect(find.descendant(of: five, matching: find.text('Band 5 · Das Ende · erschienen 02.11.2026')), findsOneWidget);
+    expect(find.descendant(of: five, matching: find.text('Egmont · ISBN 9783770000000')), findsOneWidget);
+    expect(find.descendant(of: five, matching: find.text('schon auf dem Server')), findsOneWidget);
+    expect(find.descendant(of: five, matching: find.textContaining('7,99')), findsOneWidget);
+    expect(find.descendant(of: five, matching: find.widgetWithText(FilledButton, 'Kobo')), findsOneWidget);
   });
 
   testWidgets('the page of a series lists the volumes that are not on the server, the next one marked (#69)', (tester) async {
