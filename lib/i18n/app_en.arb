@@ -1043,5 +1043,171 @@
   "authenticatorApp": "Authenticator app",
   "loginWithPasskey": "Sign in with a passkey",
   "usePasskey": "Use a security key",
-  "passkeyUnknown": "This passkey belongs to no account on this server."
+  "passkeyUnknown": "This passkey belongs to no account on this server.",
+  "anilistAccount": "AniList account",
+  "anilistLinkHint": "Link your account to show your reading progress at AniList.",
+  "anilistNotSetUp": "Not set up yet: an administrator enters the application at AniList in the metadata settings.",
+  "anilistWaiting": "Waiting for you to allow Kuebiko at AniList in the browser.",
+  "anilistLinked": "Linked as {name}.",
+  "@anilistLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anilistExpired": "The link to {name} ran out. Link again.",
+  "@anilistExpired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anilistLink": "Link",
+  "anilistLinkAgain": "Link again",
+  "anilistUnlink": "Unlink",
+  "anilistClientId": "AniList client ID",
+  "anilistClientSecret": "AniList client secret",
+  "anilistRedirectUri": "Redirect address",
+  "anilistApplicationHint": "The application at AniList lets users link their account. Create it at anilist.co under Settings, Developer, and enter this redirect address there: {address}",
+  "@anilistApplicationHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "anilistSync": "Send reading progress to AniList",
+  "anilistSyncHint": "Finished volumes are set at AniList in the background. What AniList has more is never taken back.",
+  "anilistSyncOff": "Nothing is sent to AniList.",
+  "anilistSyncPending": "{count, plural, =1{1 series waits to be sent.} other{{count} series wait to be sent.}}",
+  "@anilistSyncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anilistSyncFailed": "{count, plural, =1{1 series could not be sent. Linking again tries it once more.} other{{count} series could not be sent. Linking again tries them once more.}}",
+  "@anilistSyncFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anisearchAccount": "aniSearch account",
+  "anisearchLinkHint": "Link your account so your reading progress can be matched with aniSearch.",
+  "anisearchNotSetUp": "Not set up yet: an administrator enters the application at aniSearch in the metadata settings.",
+  "anisearchWaiting": "Waiting for you to allow Kuebiko at aniSearch in the browser.",
+  "anisearchLinked": "Linked as {name}.",
+  "@anisearchLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anisearchExpired": "The link to {name} ran out. Link again.",
+  "@anisearchExpired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anisearchTooManyLinks": "aniSearch allows three links in five minutes. Try again in a few minutes.",
+  "anisearchApplicationHint": "The application at aniSearch lets users link their account. Create it in the Apps tab of your aniSearch account and enter this redirect address there (aniSearch knows only one): {address}",
+  "@anisearchApplicationHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "anisearchSend": "Send reading progress to aniSearch",
+  "anisearchSendHint": "Finished volumes are set at aniSearch in the background. Rating, notes and visibility are never touched; new entries are private.",
+  "anisearchSendOff": "Nothing is sent to aniSearch.",
+  "anisearchTake": "Take over what aniSearch has read",
+  "anisearchTakeHint": "Volumes you read at aniSearch are marked as read here, once an hour.",
+  "anisearchTakeOff": "What you read at aniSearch is not taken over.",
+  "anisearchTakeResult": "Last time: {result}",
+  "@anisearchTakeResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "anisearchSyncPending": "{count, plural, =1{1 series waits to be sent.} other{{count} series wait to be sent.}}",
+  "@anisearchSyncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anisearchSyncFailed": "{count, plural, =1{1 series could not be sent. Linking again tries it once more.} other{{count} series could not be sent. Linking again tries them once more.}}",
+  "@anisearchSyncFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mangabakaAccount": "MangaBaka account",
+  "mangabakaLinkHint": "Link your account so your reading progress can be matched with MangaBaka.",
+  "mangabakaNotSetUp": "Not set up yet: an administrator enters the application at MangaBaka in the metadata settings.",
+  "mangabakaWaiting": "Waiting for you to allow Kuebiko at MangaBaka in the browser.",
+  "mangabakaLinked": "Linked as {name}.",
+  "@mangabakaLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mangabakaLinkedToken": "Linked with a personal token. Link again so Kuebiko renews the sign-in itself.",
+  "mangabakaExpiresSoon": "The personal token runs out within a month. Link again, then Kuebiko renews the sign-in itself.",
+  "mangabakaExpired": "The link ran out or MangaBaka refused it. Link again.",
+  "mangabakaTooManyLinks": "Too many links in a short time. Try again in a few minutes.",
+  "mangabakaApplicationHint": "The application at MangaBaka lets users link their account. Create it at mangabaka.org/my/apps as a “Web” application and enter exactly this redirect URL there: {address}",
+  "@mangabakaApplicationHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "mangabakaSend": "Send reading progress to MangaBaka",
+  "mangabakaSendHint": "Finished volumes are set at MangaBaka in the background. Rating, note and privacy are never touched; new entries are private. Needs the MangaBaka id of the series.",
+  "mangabakaSendOff": "Nothing is sent to MangaBaka.",
+  "mangabakaTake": "Take over what MangaBaka has read",
+  "mangabakaTakeHint": "Volumes you read at MangaBaka are marked as read here, once an hour.",
+  "mangabakaTakeOff": "What you read at MangaBaka is not taken over.",
+  "mangabakaTakeResult": "Last time: {result}",
+  "@mangabakaTakeResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "mangabakaSyncPending": "{count, plural, =1{1 series waits to be sent.} other{{count} series wait to be sent.}}",
+  "@mangabakaSyncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mangabakaSyncFailed": "{count, plural, =1{1 series could not be sent. Linking again tries it once more.} other{{count} series could not be sent. Linking again tries them once more.}}",
+  "@mangabakaSyncFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

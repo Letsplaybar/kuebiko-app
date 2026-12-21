@@ -1701,4 +1701,258 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get passkeyUnknown =>
       'This passkey belongs to no account on this server.';
+
+  @override
+  String get anilistAccount => 'AniList account';
+
+  @override
+  String get anilistLinkHint =>
+      'Link your account to show your reading progress at AniList.';
+
+  @override
+  String get anilistNotSetUp =>
+      'Not set up yet: an administrator enters the application at AniList in the metadata settings.';
+
+  @override
+  String get anilistWaiting =>
+      'Waiting for you to allow Kuebiko at AniList in the browser.';
+
+  @override
+  String anilistLinked(String name) {
+    return 'Linked as $name.';
+  }
+
+  @override
+  String anilistExpired(String name) {
+    return 'The link to $name ran out. Link again.';
+  }
+
+  @override
+  String get anilistLink => 'Link';
+
+  @override
+  String get anilistLinkAgain => 'Link again';
+
+  @override
+  String get anilistUnlink => 'Unlink';
+
+  @override
+  String get anilistClientId => 'AniList client ID';
+
+  @override
+  String get anilistClientSecret => 'AniList client secret';
+
+  @override
+  String get anilistRedirectUri => 'Redirect address';
+
+  @override
+  String anilistApplicationHint(String address) {
+    return 'The application at AniList lets users link their account. Create it at anilist.co under Settings, Developer, and enter this redirect address there: $address';
+  }
+
+  @override
+  String get anilistSync => 'Send reading progress to AniList';
+
+  @override
+  String get anilistSyncHint =>
+      'Finished volumes are set at AniList in the background. What AniList has more is never taken back.';
+
+  @override
+  String get anilistSyncOff => 'Nothing is sent to AniList.';
+
+  @override
+  String anilistSyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count series wait to be sent.',
+      one: '1 series waits to be sent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anilistSyncFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count series could not be sent. Linking again tries them once more.',
+      one: '1 series could not be sent. Linking again tries it once more.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anisearchAccount => 'aniSearch account';
+
+  @override
+  String get anisearchLinkHint =>
+      'Link your account so your reading progress can be matched with aniSearch.';
+
+  @override
+  String get anisearchNotSetUp =>
+      'Not set up yet: an administrator enters the application at aniSearch in the metadata settings.';
+
+  @override
+  String get anisearchWaiting =>
+      'Waiting for you to allow Kuebiko at aniSearch in the browser.';
+
+  @override
+  String anisearchLinked(String name) {
+    return 'Linked as $name.';
+  }
+
+  @override
+  String anisearchExpired(String name) {
+    return 'The link to $name ran out. Link again.';
+  }
+
+  @override
+  String get anisearchTooManyLinks =>
+      'aniSearch allows three links in five minutes. Try again in a few minutes.';
+
+  @override
+  String anisearchApplicationHint(String address) {
+    return 'The application at aniSearch lets users link their account. Create it in the Apps tab of your aniSearch account and enter this redirect address there (aniSearch knows only one): $address';
+  }
+
+  @override
+  String get anisearchSend => 'Send reading progress to aniSearch';
+
+  @override
+  String get anisearchSendHint =>
+      'Finished volumes are set at aniSearch in the background. Rating, notes and visibility are never touched; new entries are private.';
+
+  @override
+  String get anisearchSendOff => 'Nothing is sent to aniSearch.';
+
+  @override
+  String get anisearchTake => 'Take over what aniSearch has read';
+
+  @override
+  String get anisearchTakeHint =>
+      'Volumes you read at aniSearch are marked as read here, once an hour.';
+
+  @override
+  String get anisearchTakeOff =>
+      'What you read at aniSearch is not taken over.';
+
+  @override
+  String anisearchTakeResult(String result) {
+    return 'Last time: $result';
+  }
+
+  @override
+  String anisearchSyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count series wait to be sent.',
+      one: '1 series waits to be sent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anisearchSyncFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count series could not be sent. Linking again tries them once more.',
+      one: '1 series could not be sent. Linking again tries it once more.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mangabakaAccount => 'MangaBaka account';
+
+  @override
+  String get mangabakaLinkHint =>
+      'Link your account so your reading progress can be matched with MangaBaka.';
+
+  @override
+  String get mangabakaNotSetUp =>
+      'Not set up yet: an administrator enters the application at MangaBaka in the metadata settings.';
+
+  @override
+  String get mangabakaWaiting =>
+      'Waiting for you to allow Kuebiko at MangaBaka in the browser.';
+
+  @override
+  String mangabakaLinked(String name) {
+    return 'Linked as $name.';
+  }
+
+  @override
+  String get mangabakaLinkedToken =>
+      'Linked with a personal token. Link again so Kuebiko renews the sign-in itself.';
+
+  @override
+  String get mangabakaExpiresSoon =>
+      'The personal token runs out within a month. Link again, then Kuebiko renews the sign-in itself.';
+
+  @override
+  String get mangabakaExpired =>
+      'The link ran out or MangaBaka refused it. Link again.';
+
+  @override
+  String get mangabakaTooManyLinks =>
+      'Too many links in a short time. Try again in a few minutes.';
+
+  @override
+  String mangabakaApplicationHint(String address) {
+    return 'The application at MangaBaka lets users link their account. Create it at mangabaka.org/my/apps as a “Web” application and enter exactly this redirect URL there: $address';
+  }
+
+  @override
+  String get mangabakaSend => 'Send reading progress to MangaBaka';
+
+  @override
+  String get mangabakaSendHint =>
+      'Finished volumes are set at MangaBaka in the background. Rating, note and privacy are never touched; new entries are private. Needs the MangaBaka id of the series.';
+
+  @override
+  String get mangabakaSendOff => 'Nothing is sent to MangaBaka.';
+
+  @override
+  String get mangabakaTake => 'Take over what MangaBaka has read';
+
+  @override
+  String get mangabakaTakeHint =>
+      'Volumes you read at MangaBaka are marked as read here, once an hour.';
+
+  @override
+  String get mangabakaTakeOff =>
+      'What you read at MangaBaka is not taken over.';
+
+  @override
+  String mangabakaTakeResult(String result) {
+    return 'Last time: $result';
+  }
+
+  @override
+  String mangabakaSyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count series wait to be sent.',
+      one: '1 series waits to be sent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mangabakaSyncFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count series could not be sent. Linking again tries them once more.',
+      one: '1 series could not be sent. Linking again tries it once more.',
+    );
+    return '$_temp0';
+  }
 }

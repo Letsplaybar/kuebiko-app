@@ -58,6 +58,27 @@ class FakeServer extends KuebikoClient {
   @override
   Notifications get notifications => FakeNotifications(this);
 
+  /// The AniList account of the user (#17); null while not linked.
+  String? anilistAccount;
+
+  /// The MangaBaka account of the user (#76); null while not linked.
+  String? mangabakaAccount;
+
+  /// Linked with a personal token before OAuth (#51).
+  bool mangabakaPersonalToken = false;
+  bool anilistSync = true;
+
+  /// The aniSearch account of the user (#35); null while not linked.
+  String? anisearchAccount;
+  bool anisearchTo = true;
+  bool anisearchFrom = true;
+  bool mangabakaTo = true;
+  bool mangabakaFrom = true;
+  final List<String> accountCalls = [];
+
+  @override
+  AccountLinks get accountLinks => FakeAccountLinks(this);
+
   FakeServer({this.admin = true, Set<int> readOnly = const {}})
     : super(
         KuebikoConfig(
@@ -574,6 +595,15 @@ class FakeSettings extends Settings {
     int? scanInterval,
     String? anilistToken,
     String? googleBooksKey,
+    String? anilistClientId,
+    String? anilistClientSecret,
+    String? anilistRedirectUri,
+    String? anisearchClientId,
+    String? anisearchClientSecret,
+    String? anisearchRedirectUri,
+    String? mangabakaClientId,
+    String? mangabakaClientSecret,
+    String? mangabakaRedirectUri,
     String? anisearchToken,
     List<MetadataProvider>? providerOrder,
     List<SeriesSource>? seriesSources,
@@ -666,6 +696,102 @@ class FakeFollows extends Follows {
 
   @override
   Future<void> setFollowOnRead(bool on) async => server.followOnRead = on;
+}
+
+class FakeAccountLinks extends AccountLinks {
+  FakeAccountLinks(this.server) : super(server.client);
+
+  final FakeServer server;
+
+  AnilistLink get _link =>
+      AnilistLink(
+        configured: true,
+        connected: server.anilistAccount != null,
+        name: server.anilistAccount,
+        sync: server.anilistSync,
+        pending: 1,
+      );
+
+  @override
+  Future<AnilistLink> anilist() async => _link;
+
+  @override
+  Future<Uri> connectAnilist() async {
+    server.accountCalls.add('connect');
+    return Uri.parse('https://anilist.co/api/v2/oauth/authorize?client_id=1&state=x');
+  }
+
+  AnisearchLink get _anisearchLink =>
+      AnisearchLink(
+        configured: true,
+        connected: server.anisearchAccount != null,
+        name: server.anisearchAccount,
+        syncTo: server.anisearchTo,
+        syncFrom: server.anisearchFrom,
+        lastSyncResult: '2 volumes of 1 series marked as read',
+        pending: 1,
+      );
+
+  @override
+  Future<AnisearchLink> anisearch() async => _anisearchLink;
+
+  @override
+  Future<AnisearchLink> setAnisearchSync({bool? to, bool? from}) async {
+    server.accountCalls.add('anisearch to=$to from=$from');
+    server.anisearchTo = to ?? server.anisearchTo;
+    server.anisearchFrom = from ?? server.anisearchFrom;
+    return _anisearchLink;
+  }
+
+  @override
+  Future<AnisearchLink> disconnectAnisearch() async {
+    server.accountCalls.add('disconnect anisearch');
+    server.anisearchAccount = null;
+    return _anisearchLink;
+  }
+
+  @override
+  Future<AnilistLink> setAnilistSync(bool on) async {
+    server.accountCalls.add('sync $on');
+    server.anilistSync = on;
+    return _link;
+  }
+
+  MangabakaLink get _mangabakaLink => MangabakaLink(
+        configured: true,
+        connected: server.mangabakaAccount != null,
+        name: server.mangabakaAccount,
+        personalToken: server.mangabakaPersonalToken,
+        syncTo: server.mangabakaTo,
+        syncFrom: server.mangabakaFrom,
+        lastSyncResult: '2 volumes of 1 series marked as read',
+        pending: 1,
+      );
+
+  @override
+  Future<MangabakaLink> mangabaka() async => _mangabakaLink;
+
+  @override
+  Future<MangabakaLink> setMangabakaSync({bool? to, bool? from}) async {
+    server.accountCalls.add('mangabaka to=$to from=$from');
+    server.mangabakaTo = to ?? server.mangabakaTo;
+    server.mangabakaFrom = from ?? server.mangabakaFrom;
+    return _mangabakaLink;
+  }
+
+  @override
+  Future<MangabakaLink> disconnectMangabaka() async {
+    server.accountCalls.add('disconnect mangabaka');
+    server.mangabakaAccount = null;
+    return _mangabakaLink;
+  }
+
+  @override
+  Future<AnilistLink> disconnectAnilist() async {
+    server.accountCalls.add('disconnect');
+    server.anilistAccount = null;
+    return _link;
+  }
 }
 
 class FakeNotifications extends Notifications {

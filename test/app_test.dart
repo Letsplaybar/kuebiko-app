@@ -290,6 +290,69 @@ void main() {
     expect(find.text('Der Server kann keine Mails senden. Ein Admin richtet den Mailversand ein.'), findsOneWidget);
   });
 
+  testWidgets('the settings show the linked AniList account and unlink it (#17)', (tester) async {
+    server = FakeServer()..anilistAccount = 'holo-al';
+    await openApp(tester, '/settings', server: server, size: const Size(1440, 900));
+    expect(find.text('AniList-Konto'), findsOneWidget);
+    expect(find.text('Verknüpft als holo-al.'), findsOneWidget);
+    expect(find.text('1 Serie wartet darauf, gesendet zu werden.'), findsOneWidget);
+    await tap(tester, find.widgetWithText(SwitchListTile, 'Lesefortschritt an AniList senden'));
+    expect(server.accountCalls, ['sync false']);
+    expect(server.anilistSync, false);
+    expect(find.text('Es wird nichts an AniList gesendet.'), findsOneWidget);
+    final tile = find.widgetWithText(ListTile, 'AniList-Konto');
+    await tap(tester, find.descendant(of: tile, matching: find.byType(OutlinedButton)));
+    expect(server.accountCalls, ['sync false', 'disconnect']);
+    expect(server.anilistAccount, isNull);
+    expect(find.descendant(of: tile, matching: find.widgetWithText(FilledButton, 'Verknüpfen')), findsOneWidget);
+  });
+
+  testWidgets('the settings show the linked aniSearch account and unlink it (#35)', (tester) async {
+    server = FakeServer()..anisearchAccount = 'holo-as';
+    final tile = find.widgetWithText(ListTile, 'aniSearch-Konto');
+    await openApp(tester, '/settings', server: server, size: const Size(1440, 900));
+    expect(tile, findsOneWidget);
+    expect(find.text('Verknüpft als holo-as.'), findsOneWidget);
+    expect(find.text('1 Serie wartet darauf, gesendet zu werden.'), findsOneWidget);
+    expect(find.text('Zuletzt: 2 volumes of 1 series marked as read'), findsOneWidget);
+    await tap(tester, find.widgetWithText(SwitchListTile, 'Lesefortschritt an aniSearch senden'));
+    await tap(tester, find.widgetWithText(SwitchListTile, 'Übernehmen, was bei aniSearch gelesen ist'));
+    expect(server.accountCalls, ['anisearch to=false from=null', 'anisearch to=null from=false']);
+    expect(find.text('Es wird nichts an aniSearch gesendet.'), findsOneWidget);
+    expect(find.text('Was du bei aniSearch gelesen hast, wird nicht übernommen.'), findsOneWidget);
+    await tap(tester, find.descendant(of: tile, matching: find.byType(OutlinedButton)));
+    expect(server.accountCalls.last, 'disconnect anisearch');
+    expect(server.anisearchAccount, isNull);
+    expect(find.descendant(of: tile, matching: find.byType(FilledButton)), findsOneWidget);
+  });
+
+  testWidgets('the settings show the linked MangaBaka account and unlink it (#76)', (tester) async {
+    server = FakeServer()..mangabakaAccount = 'holo-mb';
+    final tile = find.widgetWithText(ListTile, 'MangaBaka-Konto');
+    await openApp(tester, '/settings', server: server, size: const Size(1440, 900));
+    expect(tile, findsOneWidget);
+    expect(find.text('Verknüpft als holo-mb.'), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.text('Neu verknüpfen')), findsNothing);
+    expect(find.text('1 Serie wartet darauf, gesendet zu werden.'), findsOneWidget);
+    expect(find.text('Zuletzt: 2 volumes of 1 series marked as read'), findsOneWidget);
+    await tap(tester, find.widgetWithText(SwitchListTile, 'Lesefortschritt an MangaBaka senden'));
+    expect(server.accountCalls, ['mangabaka to=false from=null']);
+    expect(find.text('Es wird nichts an MangaBaka gesendet.'), findsOneWidget);
+    await tap(tester, find.descendant(of: tile, matching: find.byType(OutlinedButton)));
+    expect(server.accountCalls.last, 'disconnect mangabaka');
+    expect(find.descendant(of: tile, matching: find.widgetWithText(FilledButton, 'Verknüpfen')), findsOneWidget);
+  });
+
+  testWidgets('a MangaBaka link with a personal token is offered to be linked again with OAuth (#76)', (tester) async {
+    server = FakeServer()
+      ..mangabakaAccount = 'holo-mb'
+      ..mangabakaPersonalToken = true;
+    final tile = find.widgetWithText(ListTile, 'MangaBaka-Konto');
+    await openApp(tester, '/settings', server: server, size: const Size(1440, 900));
+    expect(find.textContaining('Mit einem persönlichen Token verknüpft.'), findsOneWidget);
+    expect(find.descendant(of: tile, matching: find.widgetWithText(FilledButton, 'Neu verknüpfen')), findsOneWidget);
+  });
+
   testWidgets('suggestions show a series once instead of its volumes, single books as themselves (#71)', (tester) async {
     server = FakeServer();
     // a single volume, and Nordlicht in a second library

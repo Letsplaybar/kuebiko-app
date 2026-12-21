@@ -510,5 +510,171 @@
   "authenticatorApp": "Authenticator-App",
   "loginWithPasskey": "Mit Passkey anmelden",
   "usePasskey": "Sicherheitsschlüssel verwenden",
-  "passkeyUnknown": "Dieser Passkey gehört zu keinem Konto auf diesem Server."
+  "passkeyUnknown": "Dieser Passkey gehört zu keinem Konto auf diesem Server.",
+  "anilistAccount": "AniList-Konto",
+  "anilistLinkHint": "Verknüpfe dein Konto, damit dein Lesestand bei AniList erscheint.",
+  "anilistNotSetUp": "Noch nicht eingerichtet: Ein Administrator trägt die Anwendung bei AniList in den Metadaten-Einstellungen ein.",
+  "anilistWaiting": "Warte darauf, dass du Kuebiko im Browser bei AniList erlaubst.",
+  "anilistLinked": "Verknüpft als {name}.",
+  "@anilistLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anilistExpired": "Die Verknüpfung mit {name} ist abgelaufen. Bitte neu verknüpfen.",
+  "@anilistExpired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anilistLink": "Verknüpfen",
+  "anilistLinkAgain": "Neu verknüpfen",
+  "anilistUnlink": "Trennen",
+  "anilistClientId": "AniList-Client-ID",
+  "anilistClientSecret": "AniList-Client-Secret",
+  "anilistRedirectUri": "Rücksprungadresse",
+  "anilistApplicationHint": "Die Anwendung bei AniList lässt Nutzer ihr Konto verknüpfen. Lege sie auf anilist.co unter Settings, Developer an und trage dort diese Rücksprungadresse ein: {address}",
+  "@anilistApplicationHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "anilistSync": "Lesefortschritt an AniList senden",
+  "anilistSyncHint": "Gelesene Bände werden im Hintergrund bei AniList eingetragen. Was AniList mehr hat, wird nie zurückgesetzt.",
+  "anilistSyncOff": "Es wird nichts an AniList gesendet.",
+  "anilistSyncPending": "{count, plural, =1{1 Serie wartet darauf, gesendet zu werden.} other{{count} Serien warten darauf, gesendet zu werden.}}",
+  "@anilistSyncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anilistSyncFailed": "{count, plural, =1{1 Serie konnte nicht gesendet werden. Neu verknüpfen versucht es noch einmal.} other{{count} Serien konnten nicht gesendet werden. Neu verknüpfen versucht es noch einmal.}}",
+  "@anilistSyncFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anisearchAccount": "aniSearch-Konto",
+  "anisearchLinkHint": "Verknüpfe dein Konto, damit sich dein Lesestand mit aniSearch abgleichen lässt.",
+  "anisearchNotSetUp": "Noch nicht eingerichtet: Ein Administrator trägt die Anwendung bei aniSearch in den Metadaten-Einstellungen ein.",
+  "anisearchWaiting": "Warte darauf, dass du Kuebiko im Browser bei aniSearch erlaubst.",
+  "anisearchLinked": "Verknüpft als {name}.",
+  "@anisearchLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anisearchExpired": "Die Verknüpfung mit {name} ist abgelaufen. Bitte neu verknüpfen.",
+  "@anisearchExpired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anisearchTooManyLinks": "aniSearch erlaubt drei Verknüpfungen in fünf Minuten. Versuche es in ein paar Minuten noch einmal.",
+  "anisearchApplicationHint": "Die Anwendung bei aniSearch lässt Nutzer ihr Konto verknüpfen. Lege sie im Reiter Apps deines aniSearch-Kontos an und trage dort diese Rücksprungadresse ein (aniSearch kennt nur eine): {address}",
+  "@anisearchApplicationHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "anisearchSend": "Lesefortschritt an aniSearch senden",
+  "anisearchSendHint": "Gelesene Bände werden im Hintergrund bei aniSearch eingetragen. Wertung, Notizen und Sichtbarkeit bleiben unberührt; neue Einträge sind privat.",
+  "anisearchSendOff": "Es wird nichts an aniSearch gesendet.",
+  "anisearchTake": "Übernehmen, was bei aniSearch gelesen ist",
+  "anisearchTakeHint": "Bände, die du bei aniSearch gelesen hast, werden hier einmal pro Stunde als gelesen markiert.",
+  "anisearchTakeOff": "Was du bei aniSearch gelesen hast, wird nicht übernommen.",
+  "anisearchTakeResult": "Zuletzt: {result}",
+  "@anisearchTakeResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "anisearchSyncPending": "{count, plural, =1{1 Serie wartet darauf, gesendet zu werden.} other{{count} Serien warten darauf, gesendet zu werden.}}",
+  "@anisearchSyncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "anisearchSyncFailed": "{count, plural, =1{1 Serie konnte nicht gesendet werden. Neu verknüpfen versucht es noch einmal.} other{{count} Serien konnten nicht gesendet werden. Neu verknüpfen versucht es noch einmal.}}",
+  "@anisearchSyncFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mangabakaAccount": "MangaBaka-Konto",
+  "mangabakaLinkHint": "Verknüpfe dein Konto, damit sich dein Lesestand mit MangaBaka abgleichen lässt.",
+  "mangabakaNotSetUp": "Noch nicht eingerichtet: Ein Administrator trägt die Anwendung bei MangaBaka in den Metadaten-Einstellungen ein.",
+  "mangabakaWaiting": "Warte darauf, dass du Kuebiko im Browser bei MangaBaka erlaubst.",
+  "mangabakaLinked": "Verknüpft als {name}.",
+  "@mangabakaLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mangabakaLinkedToken": "Mit einem persönlichen Token verknüpft. Verknüpfe neu, damit Kuebiko die Anmeldung selbst verlängert.",
+  "mangabakaExpiresSoon": "Der persönliche Token läuft in weniger als einem Monat ab. Verknüpfe neu, dann verlängert Kuebiko die Anmeldung selbst.",
+  "mangabakaExpired": "Die Verknüpfung ist abgelaufen oder MangaBaka lehnt sie ab. Bitte neu verknüpfen.",
+  "mangabakaTooManyLinks": "Zu viele Verknüpfungen in kurzer Zeit. Versuche es in ein paar Minuten noch einmal.",
+  "mangabakaApplicationHint": "Die Anwendung bei MangaBaka lässt Nutzer ihr Konto verknüpfen. Lege sie unter mangabaka.org/my/apps als „Web“-Anwendung an und trage dort genau diese Redirect-URL ein: {address}",
+  "@mangabakaApplicationHint": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "mangabakaSend": "Lesefortschritt an MangaBaka senden",
+  "mangabakaSendHint": "Gelesene Bände werden im Hintergrund bei MangaBaka eingetragen. Wertung, Notiz und Privatsphäre bleiben unberührt; neue Einträge sind privat. Die Serie braucht ihre MangaBaka-ID.",
+  "mangabakaSendOff": "Es wird nichts an MangaBaka gesendet.",
+  "mangabakaTake": "Übernehmen, was bei MangaBaka gelesen ist",
+  "mangabakaTakeHint": "Bände, die du bei MangaBaka gelesen hast, werden hier einmal pro Stunde als gelesen markiert.",
+  "mangabakaTakeOff": "Was du bei MangaBaka gelesen hast, wird nicht übernommen.",
+  "mangabakaTakeResult": "Zuletzt: {result}",
+  "@mangabakaTakeResult": {
+    "placeholders": {
+      "result": {
+        "type": "String"
+      }
+    }
+  },
+  "mangabakaSyncPending": "{count, plural, =1{1 Serie wartet darauf, gesendet zu werden.} other{{count} Serien warten darauf, gesendet zu werden.}}",
+  "@mangabakaSyncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mangabakaSyncFailed": "{count, plural, =1{1 Serie konnte nicht gesendet werden. Neu verknüpfen versucht es noch einmal.} other{{count} Serien konnten nicht gesendet werden. Neu verknüpfen versucht es noch einmal.}}",
+  "@mangabakaSyncFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

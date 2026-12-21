@@ -38,6 +38,15 @@ class _MetadataFormState extends State<_MetadataForm> {
   late String _anilist = widget.settings.anilistToken ?? '';
   late String _google = widget.settings.googleBooksKey ?? '';
   late String _anisearch = widget.settings.anisearchToken ?? '';
+  late String _anilistClientId = widget.settings.anilistClientId ?? '';
+  late String _anilistClientSecret = widget.settings.anilistClientSecret ?? '';
+  late String _anilistRedirect = widget.settings.anilistRedirectUri ?? '';
+  late String _anisearchClientId = widget.settings.anisearchClientId ?? '';
+  late String _anisearchClientSecret = widget.settings.anisearchClientSecret ?? '';
+  late String _anisearchRedirect = widget.settings.anisearchRedirectUri ?? '';
+  late String _mangabakaClientId = widget.settings.mangabakaClientId ?? '';
+  late String _mangabakaClientSecret = widget.settings.mangabakaClientSecret ?? '';
+  late String _mangabakaRedirect = widget.settings.mangabakaRedirectUri ?? '';
 
   static const _names = {
     MetadataProvider.anilist: 'AniList',
@@ -66,6 +75,15 @@ class _MetadataFormState extends State<_MetadataForm> {
         anilistToken: _anilist,
         googleBooksKey: _google,
         anisearchToken: _anisearch,
+        anilistClientId: _anilistClientId,
+        anilistClientSecret: _anilistClientSecret,
+        anilistRedirectUri: _anilistRedirect,
+        anisearchClientId: _anisearchClientId,
+        anisearchClientSecret: _anisearchClientSecret,
+        anisearchRedirectUri: _anisearchRedirect,
+        mangabakaClientId: _mangabakaClientId,
+        mangabakaClientSecret: _mangabakaClientSecret,
+        mangabakaRedirectUri: _mangabakaRedirect,
       ),
       children: [
         Text(l.providerOrder, style: text.titleLarge),
@@ -153,6 +171,67 @@ class _MetadataFormState extends State<_MetadataForm> {
           secret: true,
           onChanged: (v) => _anilist = v.trim(),
         ),
+        const Divider(),
+        Text(l.anilistAccount, style: text.titleLarge),
+        Text(l.anilistApplicationHint(widget.settings.anilistRedirectUriEffective ?? ''), style: text.bodySmall),
+        AppField(
+          label: l.optional(l.anilistClientId),
+          initial: _anilistClientId,
+          onChanged: (v) => _anilistClientId = v.trim(),
+        ),
+        AppField(
+          label: l.optional(l.anilistClientSecret),
+          initial: _anilistClientSecret,
+          secret: true,
+          onChanged: (v) => _anilistClientSecret = v.trim(),
+        ),
+        AppField(
+          label: l.optional(l.anilistRedirectUri),
+          initial: _anilistRedirect,
+          keyboard: TextInputType.url,
+          onChanged: (v) => _anilistRedirect = v.trim(),
+        ),
+        const Divider(),
+        Text(l.anisearchAccount, style: text.titleLarge),
+        Text(l.anisearchApplicationHint(widget.settings.anisearchRedirectUriEffective ?? ''), style: text.bodySmall),
+        AppField(
+          label: l.optional(l.anilistClientId),
+          initial: _anisearchClientId,
+          onChanged: (v) => _anisearchClientId = v.trim(),
+        ),
+        AppField(
+          label: l.optional(l.anilistClientSecret),
+          initial: _anisearchClientSecret,
+          secret: true,
+          onChanged: (v) => _anisearchClientSecret = v.trim(),
+        ),
+        AppField(
+          label: l.optional(l.anilistRedirectUri),
+          initial: _anisearchRedirect,
+          keyboard: TextInputType.url,
+          onChanged: (v) => _anisearchRedirect = v.trim(),
+        ),
+        const Divider(),
+        Text(l.mangabakaAccount, style: text.titleLarge),
+        Text(l.mangabakaApplicationHint(widget.settings.mangabakaRedirectUriEffective ?? ''), style: text.bodySmall),
+        AppField(
+          label: l.optional(l.anilistClientId),
+          initial: _mangabakaClientId,
+          onChanged: (v) => _mangabakaClientId = v.trim(),
+        ),
+        AppField(
+          label: l.optional(l.anilistClientSecret),
+          initial: _mangabakaClientSecret,
+          secret: true,
+          onChanged: (v) => _mangabakaClientSecret = v.trim(),
+        ),
+        AppField(
+          label: l.optional(l.anilistRedirectUri),
+          initial: _mangabakaRedirect,
+          keyboard: TextInputType.url,
+          onChanged: (v) => _mangabakaRedirect = v.trim(),
+        ),
+        const Divider(),
         AppField(
           label: l.optional(l.googleBooksKey),
           initial: _google,

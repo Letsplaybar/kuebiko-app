@@ -2956,6 +2956,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This passkey belongs to no account on this server.'**
   String get passkeyUnknown;
+
+  /// No description provided for @anilistAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'AniList account'**
+  String get anilistAccount;
+
+  /// No description provided for @anilistLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Link your account to show your reading progress at AniList.'**
+  String get anilistLinkHint;
+
+  /// No description provided for @anilistNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up yet: an administrator enters the application at AniList in the metadata settings.'**
+  String get anilistNotSetUp;
+
+  /// No description provided for @anilistWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to allow Kuebiko at AniList in the browser.'**
+  String get anilistWaiting;
+
+  /// No description provided for @anilistLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked as {name}.'**
+  String anilistLinked(String name);
+
+  /// No description provided for @anilistExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The link to {name} ran out. Link again.'**
+  String anilistExpired(String name);
+
+  /// No description provided for @anilistLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get anilistLink;
+
+  /// No description provided for @anilistLinkAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Link again'**
+  String get anilistLinkAgain;
+
+  /// No description provided for @anilistUnlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get anilistUnlink;
+
+  /// No description provided for @anilistClientId.
+  ///
+  /// In en, this message translates to:
+  /// **'AniList client ID'**
+  String get anilistClientId;
+
+  /// No description provided for @anilistClientSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'AniList client secret'**
+  String get anilistClientSecret;
+
+  /// No description provided for @anilistRedirectUri.
+  ///
+  /// In en, this message translates to:
+  /// **'Redirect address'**
+  String get anilistRedirectUri;
+
+  /// No description provided for @anilistApplicationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The application at AniList lets users link their account. Create it at anilist.co under Settings, Developer, and enter this redirect address there: {address}'**
+  String anilistApplicationHint(String address);
+
+  /// No description provided for @anilistSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reading progress to AniList'**
+  String get anilistSync;
+
+  /// No description provided for @anilistSyncHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished volumes are set at AniList in the background. What AniList has more is never taken back.'**
+  String get anilistSyncHint;
+
+  /// No description provided for @anilistSyncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent to AniList.'**
+  String get anilistSyncOff;
+
+  /// No description provided for @anilistSyncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 series waits to be sent.} other{{count} series wait to be sent.}}'**
+  String anilistSyncPending(int count);
+
+  /// No description provided for @anilistSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 series could not be sent. Linking again tries it once more.} other{{count} series could not be sent. Linking again tries them once more.}}'**
+  String anilistSyncFailed(int count);
+
+  /// No description provided for @anisearchAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'aniSearch account'**
+  String get anisearchAccount;
+
+  /// No description provided for @anisearchLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Link your account so your reading progress can be matched with aniSearch.'**
+  String get anisearchLinkHint;
+
+  /// No description provided for @anisearchNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up yet: an administrator enters the application at aniSearch in the metadata settings.'**
+  String get anisearchNotSetUp;
+
+  /// No description provided for @anisearchWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to allow Kuebiko at aniSearch in the browser.'**
+  String get anisearchWaiting;
+
+  /// No description provided for @anisearchLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked as {name}.'**
+  String anisearchLinked(String name);
+
+  /// No description provided for @anisearchExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The link to {name} ran out. Link again.'**
+  String anisearchExpired(String name);
+
+  /// No description provided for @anisearchTooManyLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'aniSearch allows three links in five minutes. Try again in a few minutes.'**
+  String get anisearchTooManyLinks;
+
+  /// No description provided for @anisearchApplicationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The application at aniSearch lets users link their account. Create it in the Apps tab of your aniSearch account and enter this redirect address there (aniSearch knows only one): {address}'**
+  String anisearchApplicationHint(String address);
+
+  /// No description provided for @anisearchSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reading progress to aniSearch'**
+  String get anisearchSend;
+
+  /// No description provided for @anisearchSendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished volumes are set at aniSearch in the background. Rating, notes and visibility are never touched; new entries are private.'**
+  String get anisearchSendHint;
+
+  /// No description provided for @anisearchSendOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent to aniSearch.'**
+  String get anisearchSendOff;
+
+  /// No description provided for @anisearchTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over what aniSearch has read'**
+  String get anisearchTake;
+
+  /// No description provided for @anisearchTakeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Volumes you read at aniSearch are marked as read here, once an hour.'**
+  String get anisearchTakeHint;
+
+  /// No description provided for @anisearchTakeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'What you read at aniSearch is not taken over.'**
+  String get anisearchTakeOff;
+
+  /// No description provided for @anisearchTakeResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time: {result}'**
+  String anisearchTakeResult(String result);
+
+  /// No description provided for @anisearchSyncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 series waits to be sent.} other{{count} series wait to be sent.}}'**
+  String anisearchSyncPending(int count);
+
+  /// No description provided for @anisearchSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 series could not be sent. Linking again tries it once more.} other{{count} series could not be sent. Linking again tries them once more.}}'**
+  String anisearchSyncFailed(int count);
+
+  /// No description provided for @mangabakaAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'MangaBaka account'**
+  String get mangabakaAccount;
+
+  /// No description provided for @mangabakaLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Link your account so your reading progress can be matched with MangaBaka.'**
+  String get mangabakaLinkHint;
+
+  /// No description provided for @mangabakaNotSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set up yet: an administrator enters the application at MangaBaka in the metadata settings.'**
+  String get mangabakaNotSetUp;
+
+  /// No description provided for @mangabakaWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you to allow Kuebiko at MangaBaka in the browser.'**
+  String get mangabakaWaiting;
+
+  /// No description provided for @mangabakaLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked as {name}.'**
+  String mangabakaLinked(String name);
+
+  /// No description provided for @mangabakaLinkedToken.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked with a personal token. Link again so Kuebiko renews the sign-in itself.'**
+  String get mangabakaLinkedToken;
+
+  /// No description provided for @mangabakaExpiresSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The personal token runs out within a month. Link again, then Kuebiko renews the sign-in itself.'**
+  String get mangabakaExpiresSoon;
+
+  /// No description provided for @mangabakaExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The link ran out or MangaBaka refused it. Link again.'**
+  String get mangabakaExpired;
+
+  /// No description provided for @mangabakaTooManyLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many links in a short time. Try again in a few minutes.'**
+  String get mangabakaTooManyLinks;
+
+  /// No description provided for @mangabakaApplicationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The application at MangaBaka lets users link their account. Create it at mangabaka.org/my/apps as a “Web” application and enter exactly this redirect URL there: {address}'**
+  String mangabakaApplicationHint(String address);
+
+  /// No description provided for @mangabakaSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reading progress to MangaBaka'**
+  String get mangabakaSend;
+
+  /// No description provided for @mangabakaSendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished volumes are set at MangaBaka in the background. Rating, note and privacy are never touched; new entries are private. Needs the MangaBaka id of the series.'**
+  String get mangabakaSendHint;
+
+  /// No description provided for @mangabakaSendOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is sent to MangaBaka.'**
+  String get mangabakaSendOff;
+
+  /// No description provided for @mangabakaTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Take over what MangaBaka has read'**
+  String get mangabakaTake;
+
+  /// No description provided for @mangabakaTakeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Volumes you read at MangaBaka are marked as read here, once an hour.'**
+  String get mangabakaTakeHint;
+
+  /// No description provided for @mangabakaTakeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'What you read at MangaBaka is not taken over.'**
+  String get mangabakaTakeOff;
+
+  /// No description provided for @mangabakaTakeResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time: {result}'**
+  String mangabakaTakeResult(String result);
+
+  /// No description provided for @mangabakaSyncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 series waits to be sent.} other{{count} series wait to be sent.}}'**
+  String mangabakaSyncPending(int count);
+
+  /// No description provided for @mangabakaSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 series could not be sent. Linking again tries it once more.} other{{count} series could not be sent. Linking again tries them once more.}}'**
+  String mangabakaSyncFailed(int count);
 }
 
 class _AppLocalizationsDelegate

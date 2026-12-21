@@ -1712,4 +1712,261 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get passkeyUnknown =>
       'Dieser Passkey gehört zu keinem Konto auf diesem Server.';
+
+  @override
+  String get anilistAccount => 'AniList-Konto';
+
+  @override
+  String get anilistLinkHint =>
+      'Verknüpfe dein Konto, damit dein Lesestand bei AniList erscheint.';
+
+  @override
+  String get anilistNotSetUp =>
+      'Noch nicht eingerichtet: Ein Administrator trägt die Anwendung bei AniList in den Metadaten-Einstellungen ein.';
+
+  @override
+  String get anilistWaiting =>
+      'Warte darauf, dass du Kuebiko im Browser bei AniList erlaubst.';
+
+  @override
+  String anilistLinked(String name) {
+    return 'Verknüpft als $name.';
+  }
+
+  @override
+  String anilistExpired(String name) {
+    return 'Die Verknüpfung mit $name ist abgelaufen. Bitte neu verknüpfen.';
+  }
+
+  @override
+  String get anilistLink => 'Verknüpfen';
+
+  @override
+  String get anilistLinkAgain => 'Neu verknüpfen';
+
+  @override
+  String get anilistUnlink => 'Trennen';
+
+  @override
+  String get anilistClientId => 'AniList-Client-ID';
+
+  @override
+  String get anilistClientSecret => 'AniList-Client-Secret';
+
+  @override
+  String get anilistRedirectUri => 'Rücksprungadresse';
+
+  @override
+  String anilistApplicationHint(String address) {
+    return 'Die Anwendung bei AniList lässt Nutzer ihr Konto verknüpfen. Lege sie auf anilist.co unter Settings, Developer an und trage dort diese Rücksprungadresse ein: $address';
+  }
+
+  @override
+  String get anilistSync => 'Lesefortschritt an AniList senden';
+
+  @override
+  String get anilistSyncHint =>
+      'Gelesene Bände werden im Hintergrund bei AniList eingetragen. Was AniList mehr hat, wird nie zurückgesetzt.';
+
+  @override
+  String get anilistSyncOff => 'Es wird nichts an AniList gesendet.';
+
+  @override
+  String anilistSyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Serien warten darauf, gesendet zu werden.',
+      one: '1 Serie wartet darauf, gesendet zu werden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anilistSyncFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Serien konnten nicht gesendet werden. Neu verknüpfen versucht es noch einmal.',
+      one:
+          '1 Serie konnte nicht gesendet werden. Neu verknüpfen versucht es noch einmal.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anisearchAccount => 'aniSearch-Konto';
+
+  @override
+  String get anisearchLinkHint =>
+      'Verknüpfe dein Konto, damit sich dein Lesestand mit aniSearch abgleichen lässt.';
+
+  @override
+  String get anisearchNotSetUp =>
+      'Noch nicht eingerichtet: Ein Administrator trägt die Anwendung bei aniSearch in den Metadaten-Einstellungen ein.';
+
+  @override
+  String get anisearchWaiting =>
+      'Warte darauf, dass du Kuebiko im Browser bei aniSearch erlaubst.';
+
+  @override
+  String anisearchLinked(String name) {
+    return 'Verknüpft als $name.';
+  }
+
+  @override
+  String anisearchExpired(String name) {
+    return 'Die Verknüpfung mit $name ist abgelaufen. Bitte neu verknüpfen.';
+  }
+
+  @override
+  String get anisearchTooManyLinks =>
+      'aniSearch erlaubt drei Verknüpfungen in fünf Minuten. Versuche es in ein paar Minuten noch einmal.';
+
+  @override
+  String anisearchApplicationHint(String address) {
+    return 'Die Anwendung bei aniSearch lässt Nutzer ihr Konto verknüpfen. Lege sie im Reiter Apps deines aniSearch-Kontos an und trage dort diese Rücksprungadresse ein (aniSearch kennt nur eine): $address';
+  }
+
+  @override
+  String get anisearchSend => 'Lesefortschritt an aniSearch senden';
+
+  @override
+  String get anisearchSendHint =>
+      'Gelesene Bände werden im Hintergrund bei aniSearch eingetragen. Wertung, Notizen und Sichtbarkeit bleiben unberührt; neue Einträge sind privat.';
+
+  @override
+  String get anisearchSendOff => 'Es wird nichts an aniSearch gesendet.';
+
+  @override
+  String get anisearchTake => 'Übernehmen, was bei aniSearch gelesen ist';
+
+  @override
+  String get anisearchTakeHint =>
+      'Bände, die du bei aniSearch gelesen hast, werden hier einmal pro Stunde als gelesen markiert.';
+
+  @override
+  String get anisearchTakeOff =>
+      'Was du bei aniSearch gelesen hast, wird nicht übernommen.';
+
+  @override
+  String anisearchTakeResult(String result) {
+    return 'Zuletzt: $result';
+  }
+
+  @override
+  String anisearchSyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Serien warten darauf, gesendet zu werden.',
+      one: '1 Serie wartet darauf, gesendet zu werden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String anisearchSyncFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Serien konnten nicht gesendet werden. Neu verknüpfen versucht es noch einmal.',
+      one:
+          '1 Serie konnte nicht gesendet werden. Neu verknüpfen versucht es noch einmal.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mangabakaAccount => 'MangaBaka-Konto';
+
+  @override
+  String get mangabakaLinkHint =>
+      'Verknüpfe dein Konto, damit sich dein Lesestand mit MangaBaka abgleichen lässt.';
+
+  @override
+  String get mangabakaNotSetUp =>
+      'Noch nicht eingerichtet: Ein Administrator trägt die Anwendung bei MangaBaka in den Metadaten-Einstellungen ein.';
+
+  @override
+  String get mangabakaWaiting =>
+      'Warte darauf, dass du Kuebiko im Browser bei MangaBaka erlaubst.';
+
+  @override
+  String mangabakaLinked(String name) {
+    return 'Verknüpft als $name.';
+  }
+
+  @override
+  String get mangabakaLinkedToken =>
+      'Mit einem persönlichen Token verknüpft. Verknüpfe neu, damit Kuebiko die Anmeldung selbst verlängert.';
+
+  @override
+  String get mangabakaExpiresSoon =>
+      'Der persönliche Token läuft in weniger als einem Monat ab. Verknüpfe neu, dann verlängert Kuebiko die Anmeldung selbst.';
+
+  @override
+  String get mangabakaExpired =>
+      'Die Verknüpfung ist abgelaufen oder MangaBaka lehnt sie ab. Bitte neu verknüpfen.';
+
+  @override
+  String get mangabakaTooManyLinks =>
+      'Zu viele Verknüpfungen in kurzer Zeit. Versuche es in ein paar Minuten noch einmal.';
+
+  @override
+  String mangabakaApplicationHint(String address) {
+    return 'Die Anwendung bei MangaBaka lässt Nutzer ihr Konto verknüpfen. Lege sie unter mangabaka.org/my/apps als „Web“-Anwendung an und trage dort genau diese Redirect-URL ein: $address';
+  }
+
+  @override
+  String get mangabakaSend => 'Lesefortschritt an MangaBaka senden';
+
+  @override
+  String get mangabakaSendHint =>
+      'Gelesene Bände werden im Hintergrund bei MangaBaka eingetragen. Wertung, Notiz und Privatsphäre bleiben unberührt; neue Einträge sind privat. Die Serie braucht ihre MangaBaka-ID.';
+
+  @override
+  String get mangabakaSendOff => 'Es wird nichts an MangaBaka gesendet.';
+
+  @override
+  String get mangabakaTake => 'Übernehmen, was bei MangaBaka gelesen ist';
+
+  @override
+  String get mangabakaTakeHint =>
+      'Bände, die du bei MangaBaka gelesen hast, werden hier einmal pro Stunde als gelesen markiert.';
+
+  @override
+  String get mangabakaTakeOff =>
+      'Was du bei MangaBaka gelesen hast, wird nicht übernommen.';
+
+  @override
+  String mangabakaTakeResult(String result) {
+    return 'Zuletzt: $result';
+  }
+
+  @override
+  String mangabakaSyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Serien warten darauf, gesendet zu werden.',
+      one: '1 Serie wartet darauf, gesendet zu werden.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mangabakaSyncFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Serien konnten nicht gesendet werden. Neu verknüpfen versucht es noch einmal.',
+      one:
+          '1 Serie konnte nicht gesendet werden. Neu verknüpfen versucht es noch einmal.',
+    );
+    return '$_temp0';
+  }
 }
