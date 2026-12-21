@@ -370,7 +370,7 @@
   "sourceIdLocked": "Von Hand gesetzt",
   "sourceIdAutomatic": "Automatisch gefunden",
   "idInvalid": "Nur eine Zahl",
-  "openAt": "Bei {source} öffnen",
+  "openAt": "Bei {host} öffnen",
   "libraryAccess": "Sieht diese Bibliotheken",
   "libraryAccessHint": "Admins sehen alle und dürfen überall hochladen. Eine neue Bibliothek sieht nur, wem sie hier freigegeben wird. „Hochladen“ erlaubt auch, vorhandene Bücher zu ersetzen.",
   "pinForHome": "Hefte Bibliotheken an, damit ihre neuen Bücher hier erscheinen.",
@@ -537,14 +537,7 @@
   "anilistClientId": "AniList-Client-ID",
   "anilistClientSecret": "AniList-Client-Secret",
   "anilistRedirectUri": "Rücksprungadresse",
-  "anilistApplicationHint": "Die Anwendung bei AniList lässt Nutzer ihr Konto verknüpfen. Lege sie auf anilist.co unter Settings, Developer an und trage dort diese Rücksprungadresse ein: {address}",
-  "@anilistApplicationHint": {
-    "placeholders": {
-      "address": {
-        "type": "String"
-      }
-    }
-  },
+  "anilistApplicationHint": "Die Anwendung bei AniList lässt Nutzer ihr Konto verknüpfen. Lege sie unter Settings, Developer an und trage dort diese Rücksprungadresse ein.",
   "anilistSync": "Lesefortschritt an AniList senden",
   "anilistSyncHint": "Gelesene Bände werden im Hintergrund bei AniList eingetragen. Was AniList mehr hat, wird nie zurückgesetzt.",
   "anilistSyncOff": "Es wird nichts an AniList gesendet.",
@@ -585,14 +578,7 @@
     }
   },
   "anisearchTooManyLinks": "aniSearch erlaubt drei Verknüpfungen in fünf Minuten. Versuche es in ein paar Minuten noch einmal.",
-  "anisearchApplicationHint": "Die Anwendung bei aniSearch lässt Nutzer ihr Konto verknüpfen. Lege sie im Reiter Apps deines aniSearch-Kontos an und trage dort diese Rücksprungadresse ein (aniSearch kennt nur eine): {address}",
-  "@anisearchApplicationHint": {
-    "placeholders": {
-      "address": {
-        "type": "String"
-      }
-    }
-  },
+  "anisearchApplicationHint": "Die Anwendung bei aniSearch lässt Nutzer ihr Konto verknüpfen. Lege sie im Reiter Apps deines aniSearch-Kontos an und trage dort diese Rücksprungadresse ein (aniSearch kennt nur eine).",
   "anisearchSend": "Lesefortschritt an aniSearch senden",
   "anisearchSendHint": "Gelesene Bände werden im Hintergrund bei aniSearch eingetragen. Wertung, Notizen und Sichtbarkeit bleiben unberührt; neue Einträge sind privat.",
   "anisearchSendOff": "Es wird nichts an aniSearch gesendet.",
@@ -639,14 +625,7 @@
   "mangabakaExpiresSoon": "Der persönliche Token läuft in weniger als einem Monat ab. Verknüpfe neu, dann verlängert Kuebiko die Anmeldung selbst.",
   "mangabakaExpired": "Die Verknüpfung ist abgelaufen oder MangaBaka lehnt sie ab. Bitte neu verknüpfen.",
   "mangabakaTooManyLinks": "Zu viele Verknüpfungen in kurzer Zeit. Versuche es in ein paar Minuten noch einmal.",
-  "mangabakaApplicationHint": "Die Anwendung bei MangaBaka lässt Nutzer ihr Konto verknüpfen. Lege sie unter mangabaka.org/my/apps als „Web“-Anwendung an und trage dort genau diese Redirect-URL ein: {address}",
-  "@mangabakaApplicationHint": {
-    "placeholders": {
-      "address": {
-        "type": "String"
-      }
-    }
-  },
+  "mangabakaApplicationHint": "Die Anwendung bei MangaBaka lässt Nutzer ihr Konto verknüpfen. Lege sie als „Web“-Anwendung an und trage dort genau diese Redirect-URL ein.",
   "mangabakaSend": "Lesefortschritt an MangaBaka senden",
   "mangabakaSendHint": "Gelesene Bände werden im Hintergrund bei MangaBaka eingetragen. Wertung, Notiz und Privatsphäre bleiben unberührt; neue Einträge sind privat. Die Serie braucht ihre MangaBaka-ID.",
   "mangabakaSendOff": "Es wird nichts an MangaBaka gesendet.",
@@ -674,6 +653,15 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "redirectUrl": "Redirect-URL",
+  "redirectUrlCopied": "Redirect-URL kopiert",
+  "@openAt": {
+    "placeholders": {
+      "host": {
+        "type": "String"
       }
     }
   }

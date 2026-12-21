@@ -1133,6 +1133,25 @@ void main() {
     expect(server.calls.last, contains('"anisearch":"neu"'));
   });
 
+  testWidgets('the OAuth application hint links to the provider and copies the redirect URL', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await open(tester, '/settings/metadata');
+    final link = find.text('Bei anilist.co öffnen');
+    await tester.ensureVisible(link);
+    expect(link, findsOneWidget);
+    expect(find.text('Bei mangabaka.org öffnen', skipOffstage: false), findsOneWidget);
+    final copy = find.byTooltip('Kopieren');
+    await tester.ensureVisible(copy);
+    await tap(tester, copy);
+    expect(copied, 'https://books.example.org/auth/anilist/callback');
+    expect(find.text('Redirect-URL kopiert'), findsOneWidget);
+  });
+
   testWidgets('only connections the server was not started with are sent', (tester) async {
     await open(tester, '/settings/connections');
     expect(find.textContaining('Verbunden mit mysql:3306'), findsOneWidget);

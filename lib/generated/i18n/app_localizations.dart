@@ -2324,8 +2324,8 @@ abstract class AppLocalizations {
   /// No description provided for @openAt.
   ///
   /// In en, this message translates to:
-  /// **'Open at {source}'**
-  String openAt(String source);
+  /// **'Open at {host}'**
+  String openAt(String host);
 
   /// No description provided for @libraryAccess.
   ///
@@ -3032,8 +3032,8 @@ abstract class AppLocalizations {
   /// No description provided for @anilistApplicationHint.
   ///
   /// In en, this message translates to:
-  /// **'The application at AniList lets users link their account. Create it at anilist.co under Settings, Developer, and enter this redirect address there: {address}'**
-  String anilistApplicationHint(String address);
+  /// **'The application at AniList lets users link their account. Create it under Settings, Developer, and enter this redirect address there.'**
+  String get anilistApplicationHint;
 
   /// No description provided for @anilistSync.
   ///
@@ -3110,8 +3110,8 @@ abstract class AppLocalizations {
   /// No description provided for @anisearchApplicationHint.
   ///
   /// In en, this message translates to:
-  /// **'The application at aniSearch lets users link their account. Create it in the Apps tab of your aniSearch account and enter this redirect address there (aniSearch knows only one): {address}'**
-  String anisearchApplicationHint(String address);
+  /// **'The application at aniSearch lets users link their account. Create it in the Apps tab of your aniSearch account and enter this redirect address there (aniSearch knows only one).'**
+  String get anisearchApplicationHint;
 
   /// No description provided for @anisearchSend.
   ///
@@ -3224,8 +3224,8 @@ abstract class AppLocalizations {
   /// No description provided for @mangabakaApplicationHint.
   ///
   /// In en, this message translates to:
-  /// **'The application at MangaBaka lets users link their account. Create it at mangabaka.org/my/apps as a “Web” application and enter exactly this redirect URL there: {address}'**
-  String mangabakaApplicationHint(String address);
+  /// **'The application at MangaBaka lets users link their account. Create it as a “Web” application and enter exactly this redirect URL there.'**
+  String get mangabakaApplicationHint;
 
   /// No description provided for @mangabakaSend.
   ///
@@ -3280,6 +3280,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 series could not be sent. Linking again tries it once more.} other{{count} series could not be sent. Linking again tries them once more.}}'**
   String mangabakaSyncFailed(int count);
+
+  /// No description provided for @redirectUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Redirect URL'**
+  String get redirectUrl;
+
+  /// No description provided for @redirectUrlCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Redirect URL copied'**
+  String get redirectUrlCopied;
 }
 
 class _AppLocalizationsDelegate

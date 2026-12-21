@@ -1309,8 +1309,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get idInvalid => 'A number only';
 
   @override
-  String openAt(String source) {
-    return 'Open at $source';
+  String openAt(String host) {
+    return 'Open at $host';
   }
 
   @override
@@ -1746,9 +1746,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get anilistRedirectUri => 'Redirect address';
 
   @override
-  String anilistApplicationHint(String address) {
-    return 'The application at AniList lets users link their account. Create it at anilist.co under Settings, Developer, and enter this redirect address there: $address';
-  }
+  String get anilistApplicationHint =>
+      'The application at AniList lets users link their account. Create it under Settings, Developer, and enter this redirect address there.';
 
   @override
   String get anilistSync => 'Send reading progress to AniList';
@@ -1813,9 +1812,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'aniSearch allows three links in five minutes. Try again in a few minutes.';
 
   @override
-  String anisearchApplicationHint(String address) {
-    return 'The application at aniSearch lets users link their account. Create it in the Apps tab of your aniSearch account and enter this redirect address there (aniSearch knows only one): $address';
-  }
+  String get anisearchApplicationHint =>
+      'The application at aniSearch lets users link their account. Create it in the Apps tab of your aniSearch account and enter this redirect address there (aniSearch knows only one).';
 
   @override
   String get anisearchSend => 'Send reading progress to aniSearch';
@@ -1903,9 +1901,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Too many links in a short time. Try again in a few minutes.';
 
   @override
-  String mangabakaApplicationHint(String address) {
-    return 'The application at MangaBaka lets users link their account. Create it at mangabaka.org/my/apps as a “Web” application and enter exactly this redirect URL there: $address';
-  }
+  String get mangabakaApplicationHint =>
+      'The application at MangaBaka lets users link their account. Create it as a “Web” application and enter exactly this redirect URL there.';
 
   @override
   String get mangabakaSend => 'Send reading progress to MangaBaka';
@@ -1955,4 +1952,10 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get redirectUrl => 'Redirect URL';
+
+  @override
+  String get redirectUrlCopied => 'Redirect URL copied';
 }

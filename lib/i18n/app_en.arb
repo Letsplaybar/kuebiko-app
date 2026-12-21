@@ -786,10 +786,10 @@
   "sourceIdLocked": "Set by hand",
   "sourceIdAutomatic": "Found automatically",
   "idInvalid": "A number only",
-  "openAt": "Open at {source}",
+  "openAt": "Open at {host}",
   "@openAt": {
     "placeholders": {
-      "source": {
+      "host": {
         "type": "String"
       }
     }
@@ -1070,14 +1070,7 @@
   "anilistClientId": "AniList client ID",
   "anilistClientSecret": "AniList client secret",
   "anilistRedirectUri": "Redirect address",
-  "anilistApplicationHint": "The application at AniList lets users link their account. Create it at anilist.co under Settings, Developer, and enter this redirect address there: {address}",
-  "@anilistApplicationHint": {
-    "placeholders": {
-      "address": {
-        "type": "String"
-      }
-    }
-  },
+  "anilistApplicationHint": "The application at AniList lets users link their account. Create it under Settings, Developer, and enter this redirect address there.",
   "anilistSync": "Send reading progress to AniList",
   "anilistSyncHint": "Finished volumes are set at AniList in the background. What AniList has more is never taken back.",
   "anilistSyncOff": "Nothing is sent to AniList.",
@@ -1118,14 +1111,7 @@
     }
   },
   "anisearchTooManyLinks": "aniSearch allows three links in five minutes. Try again in a few minutes.",
-  "anisearchApplicationHint": "The application at aniSearch lets users link their account. Create it in the Apps tab of your aniSearch account and enter this redirect address there (aniSearch knows only one): {address}",
-  "@anisearchApplicationHint": {
-    "placeholders": {
-      "address": {
-        "type": "String"
-      }
-    }
-  },
+  "anisearchApplicationHint": "The application at aniSearch lets users link their account. Create it in the Apps tab of your aniSearch account and enter this redirect address there (aniSearch knows only one).",
   "anisearchSend": "Send reading progress to aniSearch",
   "anisearchSendHint": "Finished volumes are set at aniSearch in the background. Rating, notes and visibility are never touched; new entries are private.",
   "anisearchSendOff": "Nothing is sent to aniSearch.",
@@ -1172,14 +1158,7 @@
   "mangabakaExpiresSoon": "The personal token runs out within a month. Link again, then Kuebiko renews the sign-in itself.",
   "mangabakaExpired": "The link ran out or MangaBaka refused it. Link again.",
   "mangabakaTooManyLinks": "Too many links in a short time. Try again in a few minutes.",
-  "mangabakaApplicationHint": "The application at MangaBaka lets users link their account. Create it at mangabaka.org/my/apps as a “Web” application and enter exactly this redirect URL there: {address}",
-  "@mangabakaApplicationHint": {
-    "placeholders": {
-      "address": {
-        "type": "String"
-      }
-    }
-  },
+  "mangabakaApplicationHint": "The application at MangaBaka lets users link their account. Create it as a “Web” application and enter exactly this redirect URL there.",
   "mangabakaSend": "Send reading progress to MangaBaka",
   "mangabakaSendHint": "Finished volumes are set at MangaBaka in the background. Rating, note and privacy are never touched; new entries are private. Needs the MangaBaka id of the series.",
   "mangabakaSendOff": "Nothing is sent to MangaBaka.",
@@ -1209,5 +1188,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "redirectUrl": "Redirect URL",
+  "redirectUrlCopied": "Redirect URL copied"
 }

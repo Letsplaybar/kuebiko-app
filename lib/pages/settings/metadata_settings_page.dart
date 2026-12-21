@@ -3,6 +3,7 @@ import 'package:kuebiko_client/kuebiko_client.dart' show MetadataProvider, Serie
 
 import '../../data/app_scope.dart';
 import '../../l10n.dart';
+import '../../widget/account/oauth_application_hint.dart';
 import '../../widget/form/app_field.dart';
 import 'settings_form.dart';
 import 'server_form.dart';
@@ -173,7 +174,11 @@ class _MetadataFormState extends State<_MetadataForm> {
         ),
         const Divider(),
         Text(l.anilistAccount, style: text.titleLarge),
-        Text(l.anilistApplicationHint(widget.settings.anilistRedirectUriEffective ?? ''), style: text.bodySmall),
+        OAuthApplicationHint(
+          hint: l.anilistApplicationHint,
+          registerUrl: 'https://anilist.co/settings/developer',
+          redirectUrl: widget.settings.anilistRedirectUriEffective ?? '',
+        ),
         AppField(
           label: l.optional(l.anilistClientId),
           initial: _anilistClientId,
@@ -193,7 +198,11 @@ class _MetadataFormState extends State<_MetadataForm> {
         ),
         const Divider(),
         Text(l.anisearchAccount, style: text.titleLarge),
-        Text(l.anisearchApplicationHint(widget.settings.anisearchRedirectUriEffective ?? ''), style: text.bodySmall),
+        OAuthApplicationHint(
+          hint: l.anisearchApplicationHint,
+          registerUrl: 'https://www.anisearch.com/',
+          redirectUrl: widget.settings.anisearchRedirectUriEffective ?? '',
+        ),
         AppField(
           label: l.optional(l.anilistClientId),
           initial: _anisearchClientId,
@@ -213,7 +222,11 @@ class _MetadataFormState extends State<_MetadataForm> {
         ),
         const Divider(),
         Text(l.mangabakaAccount, style: text.titleLarge),
-        Text(l.mangabakaApplicationHint(widget.settings.mangabakaRedirectUriEffective ?? ''), style: text.bodySmall),
+        OAuthApplicationHint(
+          hint: l.mangabakaApplicationHint,
+          registerUrl: 'https://mangabaka.org/my/apps',
+          redirectUrl: widget.settings.mangabakaRedirectUriEffective ?? '',
+        ),
         AppField(
           label: l.optional(l.anilistClientId),
           initial: _mangabakaClientId,

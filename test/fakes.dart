@@ -576,6 +576,7 @@ class FakeSettings extends Settings {
     providerOrder: MetadataProvider.values,
     anisearchToken: '********',
     anisearchTokenInvalid: true,
+    anilistRedirectUriEffective: 'https://books.example.org/auth/anilist/callback',
     matchThreshold: .85,
     metadataReview: true,
     keepOriginal: true,
