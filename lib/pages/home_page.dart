@@ -71,7 +71,7 @@ class HomePage extends StatelessWidget {
               link: LibraryPage.allBooks(library.id, BookSort.published),
             ),
           ],
-          Shelf(title: l.suggestions, books: state.suggestions()),
+          Shelf.mixed(title: l.suggestions, entries: state.suggestions()),
           Shelf(title: l.readAgain, books: state.finished()),
         ],
       ),

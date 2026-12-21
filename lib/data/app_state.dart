@@ -289,7 +289,22 @@ class AppState extends ChangeNotifier {
 
   List<Book> continueReading([int? library]) => _list(_reading, library);
   List<Book> finished([int? library]) => _list(_finished, library);
-  List<Book> suggestions([int? library]) => _list(_unread, library).take(20).toList();
+  /// Unread titles to start (#71): a series once, as its card, however many of its volumes are unread; a book
+  /// without a series as itself. On the start page a series that is in several libraries comes once; in a library
+  /// only its own. At most 20 entries, [Series] or [Book].
+  List<Object> suggestions([int? library]) {
+    final entries = <Object>[];
+    final seen = <Object>{};
+    for (final book in _list(_unread, library)) {
+      final series = _series[book.seriesId];
+      final Object entry = series ?? book;
+      // the same series in two libraries has the same name
+      final Object key = series == null ? book.id : (library == null ? series.name.trim().toLowerCase() : series.id);
+      if (seen.add(key)) entries.add(entry);
+      if (entries.length == 20) break;
+    }
+    return entries;
+  }
   List<Book> recentlyAdded([int? library]) => _ranked(BookSort.upload, library);
   List<Book> recentlyReleased([int? library]) => _ranked(BookSort.published, library);
 
@@ -347,9 +362,11 @@ class AppState extends ChangeNotifier {
   Book _register(api.Book source, Library library) {
     // local libraries count their books themselves
     final id = client is LocalClient ? library.id * 1000000 + source.id : source.id;
+    // the lists of the server name the series (#71)
+    final listed = source is api.KuebikoBook ? source.listedSeriesId : null;
     final known = _books[id];
-    if (known != null) return known;
-    final book = Book(id: id, libraryId: library.id, source: source);
+    if (known != null) return known..seriesId ??= listed;
+    final book = Book(id: id, libraryId: library.id, source: source)..seriesId = listed;
     final extension = source.path?.split('.').last.toLowerCase();
     final format = bookFormats.where((f) => f.name == extension).firstOrNull;
     if (format != null) book.formats.add(format);

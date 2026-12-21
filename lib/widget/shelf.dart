@@ -5,14 +5,20 @@ import '../data/models.dart';
 import '../l10n.dart';
 import '../theme/kuebiko_theme.dart';
 import 'book_card.dart';
+import 'series_card.dart';
 import 'cover.dart';
 
 /// A titled row of books that scrolls sideways. Without books it takes no space.
 class Shelf extends StatefulWidget {
-  const Shelf({super.key, required this.title, required this.books, this.link});
+  const Shelf({super.key, required this.title, required List<Book> books, this.link}) : entries = books;
+
+  /// Books and series mixed (#71): a [Series] shows as its card.
+  const Shelf.mixed({super.key, required this.title, required this.entries, this.link});
 
   final String title;
-  final List<Book> books;
+
+  /// [Book]s or [Series].
+  final List<Object> entries;
 
   /// Where the title leads to.
   final String? link;
@@ -43,7 +49,7 @@ class _ShelfState extends State<Shelf> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.books.isEmpty) return const SizedBox.shrink();
+    if (widget.entries.isEmpty) return const SizedBox.shrink();
     final compact = Dimens.isCompact(context);
     final gutter = Dimens.gutter(context);
     final width = compact ? 124.0 : 160.0;
@@ -69,11 +75,15 @@ class _ShelfState extends State<Shelf> {
       clipBehavior: Clip.none,
       scrollDirection: Axis.horizontal,
       padding: EdgeInsets.fromLTRB(gutter, 6, gutter, 0),
-      itemCount: widget.books.length,
+      itemCount: widget.entries.length,
       separatorBuilder: (_, _) => const SizedBox(width: 18),
       itemBuilder: (_, i) => SizedBox(
         width: width,
-        child: BookCard(key: ValueKey(widget.books[i].id), book: widget.books[i]),
+        child: switch (widget.entries[i]) {
+          final Series series => SeriesCard(key: ValueKey('series-${series.id}'), series: series),
+          final Book book => BookCard(key: ValueKey(book.id), book: book),
+          _ => const SizedBox.shrink(),
+        },
       ),
     );
 

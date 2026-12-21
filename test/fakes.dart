@@ -368,6 +368,10 @@ class FakeBook extends KuebikoBook {
   final Map<String, dynamic> details = {};
   int page = 0;
 
+  /// As the lists of the server name it (#71).
+  @override
+  int? get listedSeriesId => details['series'] is FakeSeries ? int.parse((details['series'] as FakeSeries).id) : null;
+
   @override
   Future<Map> metadata() async => {'name': name, ...details};
 

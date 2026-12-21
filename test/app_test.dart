@@ -15,6 +15,7 @@ import 'package:kuebiko_web_client/pages/library_page.dart';
 import 'package:kuebiko_web_client/pages/author_page.dart';
 import 'package:kuebiko_web_client/pages/terms_page.dart';
 import 'package:kuebiko_web_client/widget/series_card.dart';
+import 'package:kuebiko_web_client/widget/shelf.dart';
 import 'package:kuebiko_web_client/widget/series_sections.dart';
 
 import 'fakes.dart';
@@ -233,6 +234,47 @@ void main() {
     await openApp(tester, '/settings', server: server, size: const Size(1440, 900));
     expect(tester.widget<SwitchListTile>(toggle).onChanged, isNull);
     expect(find.text('Der Server kann keine Mails senden. Ein Admin richtet den Mailversand ein.'), findsOneWidget);
+  });
+
+  testWidgets('suggestions show a series once instead of its volumes, single books as themselves (#71)', (tester) async {
+    server = FakeServer();
+    // a single volume, and Nordlicht in a second library
+    server.books.last.details.remove('series');
+    final copy = FakeSeries(server, '4', 'Nordlicht', 'Jonna Falk', server.libraries[1]);
+    server.allSeries.add(copy);
+    server.books.add(
+      FakeBook(server, server.books.length + 1, 'Nordlicht 1', server.libraries[1])
+        ..details.addAll({'series': copy, 'number_of_volume': 1, 'type': 'Manga', 'language': 'de', 'locked': <String>[]}),
+    );
+    await openApp(tester, '/', server: server, size: const Size(1440, 900));
+    final state = AppScope.of(tester.element(find.byType(Scaffold).first));
+    String name(Object entry) => switch (entry) {
+      final Series s => 'Serie ${s.name} ${s.libraryId}',
+      final Book b => 'Band ${b.name}',
+      _ => '?',
+    };
+
+    final home = state.suggestions().map(name).toList();
+    expect(home.toSet().length, home.length, reason: 'each once');
+    expect(home.toSet(), {'Serie Laternen 1', 'Serie Nordlicht 1', 'Serie Kupferkatze 2', 'Band Kupferkatze 3'},
+        reason: 'Nordlicht of both libraries once on the start page');
+    expect(state.suggestions(2).map(name).toSet(), {'Serie Kupferkatze 2', 'Band Kupferkatze 3', 'Serie Nordlicht 2'},
+        reason: 'in a library only its own');
+
+    // the row lies further down the start page
+    for (var i = 0; i < 6 && find.text('Vorschläge').evaluate().isEmpty; i++) {
+      // the longest list going down: the page, not a row or the menu
+      final page = tester
+          .stateList<ScrollableState>(find.byType(Scrollable))
+          .where((scrollable) => scrollable.axisDirection == AxisDirection.down)
+          .map((scrollable) => scrollable.position)
+          .reduce((a, b) => a.maxScrollExtent >= b.maxScrollExtent ? a : b);
+      page.jumpTo((page.pixels + 500).clamp(0, page.maxScrollExtent));
+      await settle(tester);
+    }
+    final row = find.ancestor(of: find.text('Vorschläge'), matching: find.byType(Shelf));
+    expect(find.descendant(of: row, matching: find.byType(SeriesCard)), findsNWidgets(3));
+    expect(find.descendant(of: row, matching: find.byType(BookCard)), findsOneWidget);
   });
 
   testWidgets('an empty series can be deleted by an admin', (tester) async {

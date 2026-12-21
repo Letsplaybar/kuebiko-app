@@ -85,7 +85,7 @@ class LibraryPage extends StatelessWidget {
               books: state.recentlyReleased(library.id),
               link: allBooks(library.id, BookSort.published),
             ),
-            Shelf(title: l.suggestions, books: state.suggestions(library.id)),
+            Shelf.mixed(title: l.suggestions, entries: state.suggestions(library.id)),
             Shelf(title: l.finished, books: state.finished(library.id)),
             if (state.inLibrary(library.id).isEmpty && !state.isLoading)
               Padding(
