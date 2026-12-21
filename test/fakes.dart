@@ -28,6 +28,9 @@ class FakeServer extends KuebikoClient {
 
   /// Releases in shops (#32), and whether announcements are wanted.
   final List<Release> releaseList = [];
+
+  /// Volumes that are not on the server, per series id (#69).
+  final Map<int, List<MissingVolume>> missingVolumes = {};
   bool announcements = false;
 
   @override
@@ -713,4 +716,7 @@ class FakeReleases extends Releases {
 
   @override
   Future<List<Release>> ofSeries(int seriesId) async => server.releaseList.where((r) => r.seriesId == seriesId).toList();
+
+  @override
+  Future<List<MissingVolume>> missing(int seriesId) async => server.missingVolumes[seriesId] ?? const [];
 }

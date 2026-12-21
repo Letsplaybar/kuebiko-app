@@ -2710,6 +2710,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{series}: data from AniList, MangaBaka and aniSearch is loaded again'**
   String seriesMetadataQueued(String series);
+
+  /// No description provided for @missingVolumes.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the server'**
+  String get missingVolumes;
 }
 
 class _AppLocalizationsDelegate

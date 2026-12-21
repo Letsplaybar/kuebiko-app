@@ -1565,4 +1565,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String seriesMetadataQueued(String series) {
     return '$series: Daten von AniList, MangaBaka und aniSearch werden neu geladen';
   }
+
+  @override
+  String get missingVolumes => 'Nicht auf dem Server';
 }

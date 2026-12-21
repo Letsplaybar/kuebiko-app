@@ -1555,4 +1555,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String seriesMetadataQueued(String series) {
     return '$series: data from AniList, MangaBaka and aniSearch is loaded again';
   }
+
+  @override
+  String get missingVolumes => 'Not on the server';
 }

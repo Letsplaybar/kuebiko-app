@@ -11,7 +11,7 @@ import '../theme/kuebiko_theme.dart';
 import '../widget/cover.dart';
 import '../widget/feedback.dart';
 import '../widget/follow_button.dart';
-import '../widget/release_list.dart';
+import '../widget/missing_volumes.dart';
 import '../widget/poster_grid.dart';
 import '../widget/series_menu.dart';
 import '../widget/series_sections.dart';
@@ -33,6 +33,11 @@ class SeriesPage extends StatefulWidget {
 class _SeriesPageState extends State<SeriesPage> {
   late Future<api.SeriesDetails?> _details = _load(widget.series.source.details);
   late final Future<api.SeriesSuggestions?> _suggestions = _load(widget.series.source.suggestions);
+
+  /// The volumes that are not on the server (#69); none without a Kuebiko server.
+  late final Future<List<api.MissingVolume>> _missing =
+      AppScope.read(context).server?.releases.missing(widget.series.id).catchError((_) => <api.MissingVolume>[]) ??
+      Future.value(const []);
 
   static Future<T?> _load<T>(Future<T?> Function() load) async {
     try {
@@ -79,7 +84,7 @@ class _SeriesPageState extends State<SeriesPage> {
               ),
               footer: [
                 SliverToBoxAdapter(
-                  child: _Sections(series: series, details: details, suggestions: _suggestions),
+                  child: _Sections(series: series, details: details, suggestions: _suggestions, missing: _missing),
                 ),
               ],
             );
@@ -328,7 +333,18 @@ class _SourceChips extends StatelessWidget {
 
 /// Below the volumes: writers, characters, reviews, similar series and where the data comes from.
 class _Sections extends StatelessWidget {
-  const _Sections({required this.series, required this.details, required this.suggestions});
+  const _Sections({required this.series, required this.details, required this.suggestions, required this.missing});
+
+  final Future<List<api.MissingVolume>> missing;
+
+  /// The number after the highest volume read or being read.
+  int? _next() {
+    final read = [
+      for (final book in series.books ?? const <Book>[])
+        if ((book.isFinished || book.isReading) && book.number != null) book.number!.floor(),
+    ];
+    return read.isEmpty ? null : read.reduce((a, b) => a > b ? a : b) + 1;
+  }
 
   final Series series;
   final api.SeriesDetails? details;
@@ -363,12 +379,11 @@ class _Sections extends StatelessWidget {
             children: [for (final person in characters) PersonTile(person: person)],
           ),
         ],
-        // new and announced volumes in shops (#32)
-        if (AppScope.of(context).server case final server?)
-          FutureBuilder<List<api.Release>>(
-            future: server.releases.ofSeries(series.id).catchError((_) => <api.Release>[]),
-            builder: (context, snapshot) => ReleaseList(releases: snapshot.data ?? const []),
-          ),
+        // the volumes that are not on the server, new and announced ones among them (#69, #32)
+        FutureBuilder<List<api.MissingVolume>>(
+          future: missing,
+          builder: (context, snapshot) => MissingVolumes(volumes: snapshot.data ?? const [], next: _next()),
+        ),
         SeriesReviewList(key: ValueKey('reviews-${series.id}'), series: series.source),
         FutureBuilder<api.SeriesSuggestions?>(
           future: suggestions,

@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, KuebikoNotification, Release, ReleaseVolume, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
+import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, KuebikoNotification, MissingVolume, Release, ReleaseVolume, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_web_client/pages/reader_page.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
@@ -201,16 +201,43 @@ void main() {
     await tap(tester, find.byTooltip('Benachrichtigungen'));
     expect(find.text('Laternen: Band 6 erscheint 04.2999'), findsOneWidget);
     expect(find.text('Laternen: Band 5 ist im Handel erschienen'), findsOneWidget);
-    // an entry leads to the series, where the volumes are listed
+    // an entry leads to the series
     await tap(tester, find.text('Laternen: Band 5 ist im Handel erschienen'));
+    expect(find.text('Laternen'), findsWidgets);
+
+    // above the followed series the volumes with date, publisher and ISBN
+    await tap(tester, find.text('Gefolgte Serien'));
     expect(find.text('Neu im Handel'), findsOneWidget);
-    expect(find.text('Band 5'), findsOneWidget);
+    expect(find.text('Laternen · Band 6'), findsOneWidget);
     expect(find.text('Das Ende · erschienen 02.11.2026 · Egmont · ISBN 9783770000000'), findsOneWidget);
     expect(find.text('erscheint 04.2999'), findsOneWidget);
+  });
 
-    // and above the followed series
-    await tap(tester, find.text('Gefolgte Serien'));
-    expect(find.text('Laternen · Band 6'), findsOneWidget);
+  testWidgets('the page of a series lists the volumes that are not on the server, the next one marked (#69)', (tester) async {
+    server = FakeServer();
+    // Laternen: volume 1 finished, 2 being read; 5 and 6 missing
+    server.missingVolumes[1] = const [
+      MissingVolume(volume: ReleaseVolume(number: 5, available: true), source: 'series', koboUrl: 'https://www.kobo.com/de/de/search?query=Laternen+5'),
+      MissingVolume(volume: ReleaseVolume(number: 6, releaseDate: '2999-04-00'), title: 'Das Ende', source: 'anisearch', koboUrl: 'https://www.kobo.com/de/de/search?query=Laternen+6'),
+    ];
+    await openApp(tester, '/series/1', server: server, size: const Size(1440, 2400));
+    expect(find.text('Nicht auf dem Server'), findsOneWidget);
+    expect(find.text('Band 5'), findsOneWidget);
+    expect(find.text('Das Ende · erscheint 04.2999'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Kobo'), findsNWidgets(2));
+    // after volume 3 (being read) comes 4 on the server, so nothing missing is next
+    expect(find.text('Als Nächstes'), findsNothing);
+
+    server = FakeServer();
+    server.missingVolumes[1] = const [MissingVolume(volume: ReleaseVolume(number: 4, available: true), koboUrl: 'k')];
+    server.books.firstWhere((b) => b.name == 'Laternen 4').details.remove('series');
+    await openApp(tester, '/series/1', server: server, size: const Size(1440, 2400));
+    expect(find.descendant(of: find.byKey(const ValueKey('missing-4')), matching: find.text('Als Nächstes')), findsOneWidget);
+
+    // all there: no section
+    server = FakeServer();
+    await openApp(tester, '/series/2', server: server, size: const Size(1440, 2400));
+    expect(find.text('Nicht auf dem Server'), findsNothing);
   });
 
   testWidgets('announcements are off and can be switched on (#32)', (tester) async {
