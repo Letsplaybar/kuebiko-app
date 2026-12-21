@@ -45,6 +45,14 @@ extension AppStateBooks on AppState {
     _changed();
   }
 
+  /// Marks a book as read or as unread without opening it. Without a page count on the server a book never
+  /// counts as finished there; the position is kept all the same.
+  Future<void> markRead(Book book, {required bool read}) async {
+    await loadDetails(book);
+    final total = book.maxPage > 0 ? book.maxPage : 1;
+    await savePosition(book, read ? total : 0, total);
+  }
+
   /// Saves the file of a book where the user wants it; a browser puts it into its downloads.
   /// The file goes to the disk piece by piece where the platform can do that (#68); only a browser needs it whole.
   Future<bool> download(Book book, api.Formats format) async {

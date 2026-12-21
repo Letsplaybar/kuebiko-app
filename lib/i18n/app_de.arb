@@ -664,5 +664,26 @@
         "type": "String"
       }
     }
+  },
+  "markRead": "Als gelesen markieren",
+  "markUnread": "Als ungelesen markieren",
+  "volumeRange": "Bände {from}–{to}",
+  "@volumeRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "newVolumes": "{count} neue Bände",
+  "@newVolumes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

@@ -3292,6 +3292,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Redirect URL copied'**
   String get redirectUrlCopied;
+
+  /// No description provided for @markRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as read'**
+  String get markRead;
+
+  /// No description provided for @markUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as unread'**
+  String get markUnread;
+
+  /// No description provided for @volumeRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Volumes {from}–{to}'**
+  String volumeRange(String from, String to);
+
+  /// No description provided for @newVolumes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new volumes'**
+  String newVolumes(int count);
 }
 
 class _AppLocalizationsDelegate

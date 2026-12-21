@@ -66,20 +66,21 @@ void main() {
 
   testWidgets('rows can be dragged with finger and mouse', (tester) async {
     for (final kind in [PointerDeviceKind.touch, PointerDeviceKind.mouse]) {
-      await open(tester, '/library/1');
+      // volumes uploaded together are one card: only on a narrow screen two cards do not fit
+      await openApp(tester, '/library/1', server: server = FakeServer(), size: const Size(240, 1400));
       final row = find.byWidgetPredicate((w) => w is ListView && w.scrollDirection == Axis.horizontal).at(1);
       await tester.drag(row, const Offset(-250, 0), kind: kind);
       await settle(tester);
       final position = tester
           .state<ScrollableState>(find.descendant(of: row, matching: find.byType(Scrollable)))
           .position;
-      expect(position.pixels, greaterThan(100), reason: '$kind');
+      expect(position.pixels, greaterThan(20), reason: '$kind');
     }
   });
 
   testWidgets('targets are large enough for fingers', (tester) async {
     await open(tester, '/library/2/all');
-    final dots = find.descendant(of: find.byType(BookCard).first, matching: find.byType(IconButton));
+    final dots = find.descendant(of: find.byType(BookCard).first, matching: find.widgetWithIcon(IconButton, Icons.more_vert));
     expect(tester.getSize(dots).width, greaterThanOrEqualTo(40));
     expect(tester.getSize(dots).height, greaterThanOrEqualTo(44));
   }, variant: phones);

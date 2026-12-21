@@ -1972,4 +1972,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get redirectUrlCopied => 'Redirect-URL kopiert';
+
+  @override
+  String get markRead => 'Als gelesen markieren';
+
+  @override
+  String get markUnread => 'Als ungelesen markieren';
+
+  @override
+  String volumeRange(String from, String to) {
+    return 'Bände $from–$to';
+  }
+
+  @override
+  String newVolumes(int count) {
+    return '$count neue Bände';
+  }
 }

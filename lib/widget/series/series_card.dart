@@ -18,9 +18,12 @@ import '../../data/app_state.dart';
 
 /// The first volume in front of the next ones, so that a series does not look like a book.
 class SeriesCard extends StatefulWidget {
-  const SeriesCard({super.key, required this.series});
+  const SeriesCard({super.key, required this.series, this.footer});
 
   final Series series;
+
+  /// Under the name instead of the number of volumes.
+  final String? footer;
 
   @override
   State<SeriesCard> createState() => _SeriesCardState();
@@ -175,7 +178,7 @@ class _SeriesCardState extends State<SeriesCard> {
             ],
           ),
           Text(
-            widget.series.books == null ? '' : context.l10n.volumeCount(books.length),
+            widget.footer ?? (widget.series.books == null ? '' : context.l10n.volumeCount(books.length)),
             style: text.bodySmall?.copyWith(height: 1.25),
           ),
         ],

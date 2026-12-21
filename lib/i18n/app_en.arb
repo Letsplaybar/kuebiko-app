@@ -1190,5 +1190,26 @@
     }
   },
   "redirectUrl": "Redirect URL",
-  "redirectUrlCopied": "Redirect URL copied"
+  "redirectUrlCopied": "Redirect URL copied",
+  "markRead": "Mark as read",
+  "markUnread": "Mark as unread",
+  "volumeRange": "Volumes {from}–{to}",
+  "@volumeRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "newVolumes": "{count} new volumes",
+  "@newVolumes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

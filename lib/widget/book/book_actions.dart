@@ -36,6 +36,14 @@ abstract final class BookActions {
     return attempt(context, () => state.convert(book, format), done: l.convertDone(book.name, format.label));
   }
 
+  /// Finished books become unread, all others read.
+  static Future<void> toggleRead(BuildContext context, Book book) {
+    final state = AppScope.read(context);
+    return attempt(context, () => state.markRead(book, read: !book.isFinished));
+  }
+
+  static String markLabel(AppLocalizations l, Book book) => book.isFinished ? l.markUnread : l.markRead;
+
   static Future<void> removeFromDevice(BuildContext context, Book book) {
     final state = AppScope.read(context);
     return attempt(context, () => state.removeFromDevice(book), done: context.l10n.removedFromDevice(book.name));
@@ -93,6 +101,11 @@ abstract final class BookActions {
         leadingIcon: const Icon(Icons.menu_book_outlined),
         onPressed: () => read(context, book),
         child: Text(readLabel(l, book)),
+      ),
+      MenuItemButton(
+        leadingIcon: Icon(book.isFinished ? Icons.remove_done_outlined : Icons.done_all),
+        onPressed: () => toggleRead(context, book),
+        child: Text(markLabel(l, book)),
       ),
       if (canDownload(state) && book.formats.isNotEmpty)
         SubmenuButton(
@@ -162,6 +175,11 @@ abstract final class BookActions {
                   subtitle: book.author.isEmpty ? null : Text(book.author),
                 ),
                 entry(Icons.menu_book_outlined, readLabel(l, book), () => read(context, book)),
+                entry(
+                  book.isFinished ? Icons.remove_done_outlined : Icons.done_all,
+                  markLabel(l, book),
+                  () => toggleRead(context, book),
+                ),
                 if (canDownload(state))
                   for (final f in book.formats)
                     entry(Icons.download_outlined, l.downloadAs(f.label), () => download(context, book, f)),

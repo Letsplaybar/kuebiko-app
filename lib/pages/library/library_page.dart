@@ -69,9 +69,9 @@ class LibraryPage extends StatelessWidget {
             const SizedBox(height: 12),
             Shelf(title: l.continueReading, books: state.continueReading(library.id)),
             Shelf(title: l.upNext, books: state.nextVolumes(library.id)),
-            Shelf(
+            Shelf.mixed(
               title: l.recentlyAdded,
-              books: state.recentlyAdded(library.id),
+              entries: state.recentUploads(library.id),
               link: allBooks(library.id, BookSort.upload),
             ),
             Shelf(

@@ -21,6 +21,7 @@ import 'models/book_sort.dart';
 import 'models/book_field.dart';
 import 'models/library.dart';
 import 'models/series.dart';
+import 'models/uploaded_volumes.dart';
 import 'models/book.dart';
 import 'models/job_info.dart';
 import 'models/connection.dart';
@@ -327,6 +328,38 @@ class AppState extends ChangeNotifier {
     return entries;
   }
   List<Book> recentlyAdded([int? library]) => _ranked(BookSort.upload, library);
+
+  /// What was uploaded lately: several volumes of one series come as one [UploadedVolumes] at the place of
+  /// the newest of them, the others as their [Book]. At most 20 entries.
+  List<Object> recentUploads([int? library]) {
+    final lately = sorted(
+      (library == null ? books : inLibrary(library)).where((b) => b.ranks.containsKey(BookSort.upload)),
+      BookSort.upload,
+      descending: true,
+    ).take(60).toList();
+    // the series of a book is only known once its details are loaded
+    for (final book in lately.where((b) => !b.hasDetails)) {
+      loadDetails(book).catchError((_) {});
+    }
+    final groups = <int, List<Book>>{};
+    for (final book in lately) {
+      final series = _series[book.seriesId];
+      if (series != null) (groups[series.id] ??= []).add(book);
+    }
+    final entries = <Object>[];
+    final shown = <int>{};
+    for (final book in lately) {
+      final series = _series[book.seriesId];
+      final volumes = series == null ? null : groups[series.id]!;
+      if (series == null || volumes!.length < 2) {
+        entries.add(book);
+      } else if (shown.add(series.id)) {
+        entries.add(UploadedVolumes(series, volumes));
+      }
+      if (entries.length == 20) break;
+    }
+    return entries;
+  }
   List<Book> recentlyReleased([int? library]) => _ranked(BookSort.published, library);
 
   /// The first unread volume after a finished one.

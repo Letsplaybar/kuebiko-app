@@ -1152,6 +1152,22 @@ void main() {
     expect(find.text('Redirect-URL kopiert'), findsOneWidget);
   });
 
+  testWidgets('volumes uploaded together show as their series with the numbers', (tester) async {
+    await open(tester, '/library/1');
+    expect(find.text('Bände 1–4'), findsOneWidget);
+    expect(find.text('Bände 1–2'), findsOneWidget);
+  });
+
+  testWidgets('a volume is marked as read and as unread from its card', (tester) async {
+    await open(tester, '/library/2/all');
+    await tester.tap(find.byTooltip('Als gelesen markieren').first, warnIfMissed: false);
+    await settle(tester);
+    expect(server.calls, contains('progress 7 100'));
+    await tester.tap(find.byTooltip('Als ungelesen markieren').first, warnIfMissed: false);
+    await settle(tester);
+    expect(server.calls, contains('progress 7 0'));
+  });
+
   testWidgets('only connections the server was not started with are sent', (tester) async {
     await open(tester, '/settings/connections');
     expect(find.textContaining('Verbunden mit mysql:3306'), findsOneWidget);

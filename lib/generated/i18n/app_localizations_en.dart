@@ -1958,4 +1958,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get redirectUrlCopied => 'Redirect URL copied';
+
+  @override
+  String get markRead => 'Mark as read';
+
+  @override
+  String get markUnread => 'Mark as unread';
+
+  @override
+  String volumeRange(String from, String to) {
+    return 'Volumes $from–$to';
+  }
+
+  @override
+  String newVolumes(int count) {
+    return '$count new volumes';
+  }
 }

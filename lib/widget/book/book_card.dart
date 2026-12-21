@@ -72,7 +72,27 @@ class _BookCardState extends State<BookCard> {
           ),
         ],
       ),
-      child: Cover(book: book),
+      child: Stack(
+        children: [
+          Cover(book: book),
+          // the same as the entry of the menu, one touch away
+          Positioned(
+            top: 6,
+            left: 6,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 100),
+              opacity: active || touch ? 1 : 0,
+              child: IconButton.filledTonal(
+                tooltip: BookActions.markLabel(context.l10n, book),
+                visualDensity: touch ? VisualDensity.standard : VisualDensity.compact,
+                iconSize: 20,
+                icon: Icon(book.isFinished ? Icons.remove_done_outlined : Icons.done_all),
+                onPressed: () => BookActions.toggleRead(context, book),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
 
     Widget dots(MenuController menu) => AnimatedOpacity(

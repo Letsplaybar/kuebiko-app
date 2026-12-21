@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/models/series.dart';
 import '../../data/models/book.dart';
+import '../../data/models/uploaded_volumes.dart';
 import '../../l10n.dart';
 import '../../theme/brand.dart';
 import '../../theme/dimens.dart';
@@ -20,7 +21,7 @@ class Shelf extends StatefulWidget {
 
   final String title;
 
-  /// [Book]s or [Series].
+  /// [Book]s, [Series] or [UploadedVolumes].
   final List<Object> entries;
 
   /// Where the title leads to.
@@ -31,6 +32,16 @@ class Shelf extends StatefulWidget {
 }
 
 class _ShelfState extends State<Shelf> {
+  /// "Volumes 3–5", or how many without numbers.
+  static String _volumes(BuildContext context, UploadedVolumes uploaded) {
+    final l = context.l10n;
+    String number(num n) => n == n.truncate() ? '${n.truncate()}' : '$n';
+    return switch (uploaded.range) {
+      (final from, final to) when from != to => l.volumeRange(number(from), number(to)),
+      _ => l.newVolumes(uploaded.books.length),
+    };
+  }
+
   final _scroll = ScrollController();
   bool _hovered = false;
 
@@ -84,6 +95,11 @@ class _ShelfState extends State<Shelf> {
         width: width,
         child: switch (widget.entries[i]) {
           final Series series => SeriesCard(key: ValueKey('series-${series.id}'), series: series),
+          final UploadedVolumes uploaded => SeriesCard(
+            key: ValueKey('uploaded-${uploaded.series.id}'),
+            series: uploaded.series,
+            footer: _volumes(context, uploaded),
+          ),
           final Book book => BookCard(key: ValueKey(book.id), book: book),
           _ => const SizedBox.shrink(),
         },
@@ -118,7 +134,8 @@ class _ShelfState extends State<Shelf> {
             onEnter: (_) => setState(() => _hovered = true),
             onExit: (_) => setState(() => _hovered = false),
             child: SizedBox(
-              height: coverHeight + BookCard.textHeight(context) + 12,
+              // a series card has the name and a line below it, and the covers behind the first one
+              height: coverHeight + BookCard.textHeight(context) + 12 + (widget.entries.any((e) => e is! Book) ? 16 : 0),
               child: Stack(
                 children: [
                   row,

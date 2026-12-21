@@ -60,9 +60,9 @@ class HomePage extends StatelessWidget {
               ),
             ),
           for (final library in state.pinned) ...[
-            Shelf(
+            Shelf.mixed(
               title: l.addedIn(library.name),
-              books: state.recentlyAdded(library.id),
+              entries: state.recentUploads(library.id),
               link: LibraryPage.allBooks(library.id, BookSort.upload),
             ),
             Shelf(
