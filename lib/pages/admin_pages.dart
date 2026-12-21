@@ -255,6 +255,21 @@ class UsersPage extends StatelessWidget {
                       icon: const Icon(Icons.edit_outlined),
                       onPressed: () => edit(user),
                     ),
+                    // for a user who lost the second factor (#20)
+                    IconButton(
+                      tooltip: l.twoFactorReset,
+                      icon: const Icon(Icons.lock_reset),
+                      onPressed: () async {
+                        final sure = await confirm(
+                          context,
+                          title: l.twoFactorReset,
+                          text: l.twoFactorResetText(user.name),
+                          action: l.twoFactorReset,
+                        );
+                        if (!sure || !context.mounted) return;
+                        await attempt(context, () => state.server!.twoFactor.reset(user.id), done: l.twoFactorResetDone(user.name));
+                      },
+                    ),
                   ],
                 ),
               ),

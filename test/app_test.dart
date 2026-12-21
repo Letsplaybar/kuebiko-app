@@ -18,6 +18,9 @@ import 'package:kuebiko_web_client/widget/series_card.dart';
 import 'package:kuebiko_web_client/widget/shelf.dart';
 import 'package:kuebiko_web_client/widget/series_sections.dart';
 
+import 'package:kuebiko_web_client/services/client.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
 import 'fakes.dart';
 
 void main() {
@@ -306,6 +309,41 @@ void main() {
     final row = find.ancestor(of: find.text('Vorschläge'), matching: find.byType(Shelf));
     expect(find.descendant(of: row, matching: find.byType(SeriesCard)), findsNWidgets(3));
     expect(find.descendant(of: row, matching: find.byType(BookCard)), findsOneWidget);
+  });
+
+  testWidgets('the login asks for the code of the second factor, again while it is wrong (#20)', (tester) async {
+    final state = await openApp(tester, '/login', web: true);
+    final login = TwoFactorLogin(FakeServer());
+    await login.ready;
+    ClientService.service = login;
+    await tester.enterText(find.widgetWithText(TextFormField, 'E-Mail'), 'holo@example.test');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Passwort'), 'password');
+    await tap(tester, find.widgetWithText(FilledButton, 'Anmelden'));
+    expect(find.text('Gib den Code aus deiner App ein oder einen Wiederherstellungscode.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '000000');
+    await tap(tester, find.widgetWithText(FilledButton, 'Weiter'));
+    expect(find.textContaining('Der Code stimmt nicht'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, '123456');
+    await tap(tester, find.widgetWithText(FilledButton, 'Weiter'));
+    expect(login.codes, [null, '000000', '123456']);
+    expect(state.phase, isNot(AppPhase.signedOut));
+  });
+
+  testWidgets('two-factor login is set up with the QR code and gives recovery codes (#20)', (tester) async {
+    server = FakeServer();
+    await openApp(tester, '/settings/two-factor', server: server, size: const Size(1440, 1400));
+    await tap(tester, find.widgetWithText(FilledButton, 'Einrichten'));
+    await tester.enterText(find.byType(TextField).last, 'password');
+    await tap(tester, find.widgetWithText(FilledButton, 'Weiter'));
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is SelectableText && w.data == 'GEZDGNBVGY3TQOJQ'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Code'), '123456');
+    await tap(tester, find.widgetWithText(FilledButton, 'Bestätigen und einschalten'));
+    expect(find.byWidgetPredicate((w) => w is SelectableText && w.data == 'aaaa-bbbb\ncccc-dddd'), findsOneWidget,
+        reason: 'the recovery codes, once');
+    await tap(tester, find.widgetWithText(FilledButton, 'Gespeichert'));
+    expect(server.totp, true);
+    expect(find.text('Noch 10 Wiederherstellungscodes'), findsOneWidget);
   });
 
   testWidgets('an empty series can be deleted by an admin', (tester) async {

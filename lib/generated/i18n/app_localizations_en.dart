@@ -1562,4 +1562,91 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bookwalkerAttribution =>
       'Data from BookWalker: M12 Media LLC, CC BY-NC-SA 4.0';
+
+  @override
+  String get twoFactor => 'Two-factor login';
+
+  @override
+  String get twoFactorHint => 'A code from an app in addition to the password';
+
+  @override
+  String get twoFactorOffHint =>
+      'With an app like Google Authenticator, Aegis or 1Password a code that changes every 30 seconds comes with the password.';
+
+  @override
+  String get twoFactorOnHint =>
+      'When you log in, Kuebiko asks for a code from your app after the password. Devices already logged in stay logged in.';
+
+  @override
+  String get twoFactorSetUp => 'Set up';
+
+  @override
+  String get twoFactorScan =>
+      'Scan the QR code with your app or type the key in. Then enter the code the app shows.';
+
+  @override
+  String get twoFactorSecret => 'Key';
+
+  @override
+  String get twoFactorCode => 'Code';
+
+  @override
+  String get twoFactorConfirm => 'Confirm and switch on';
+
+  @override
+  String get twoFactorDisable => 'Switch off';
+
+  @override
+  String get twoFactorOff => 'Two-factor login is off';
+
+  @override
+  String get recoveryCodes => 'Recovery codes';
+
+  @override
+  String get recoveryCodesHint =>
+      'Keep these codes safe. Each one replaces the code of the app once, should you lose it. They are shown only now.';
+
+  @override
+  String get recoveryCodesSaved => 'Saved';
+
+  @override
+  String recoveryCodesLeft(int count) {
+    return '$count recovery codes left';
+  }
+
+  @override
+  String get newRecoveryCodes => 'New recovery codes';
+
+  @override
+  String get confirmWithPassword => 'Confirm with your password';
+
+  @override
+  String get wrongPassword => 'Wrong password';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get twoFactorAsk => 'Enter the code from your app or a recovery code.';
+
+  @override
+  String get twoFactorWrong =>
+      'The code is wrong or was used already. Try the next code.';
+
+  @override
+  String get twoFactorLocked =>
+      'Too many wrong codes. Try again in a quarter of an hour.';
+
+  @override
+  String get twoFactorReset => 'Reset two-factor';
+
+  @override
+  String twoFactorResetText(String name) {
+    return '$name can then log in with the password only and set up the second factor again.';
+  }
+
+  @override
+  String twoFactorResetDone(String name) {
+    return 'Two-factor of $name reset';
+  }
 }

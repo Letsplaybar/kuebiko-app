@@ -70,6 +70,7 @@ class SettingsPage extends StatelessWidget {
             () => context.push('/settings/profile'),
           ),
           link(Icons.devices_outlined, l.devices, l.devicesHint, () => context.push('/settings/devices')),
+          link(Icons.security, l.twoFactor, l.twoFactorHint, () => context.push('/settings/two-factor')),
           const _FollowOnRead(),
           const _EmailNotifications(),
           const _Announcements(),

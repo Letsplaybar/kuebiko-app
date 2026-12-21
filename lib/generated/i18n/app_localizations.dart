@@ -2722,6 +2722,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Data from BookWalker: M12 Media LLC, CC BY-NC-SA 4.0'**
   String get bookwalkerAttribution;
+
+  /// No description provided for @twoFactor.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor login'**
+  String get twoFactor;
+
+  /// No description provided for @twoFactorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A code from an app in addition to the password'**
+  String get twoFactorHint;
+
+  /// No description provided for @twoFactorOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With an app like Google Authenticator, Aegis or 1Password a code that changes every 30 seconds comes with the password.'**
+  String get twoFactorOffHint;
+
+  /// No description provided for @twoFactorOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When you log in, Kuebiko asks for a code from your app after the password. Devices already logged in stay logged in.'**
+  String get twoFactorOnHint;
+
+  /// No description provided for @twoFactorSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get twoFactorSetUp;
+
+  /// No description provided for @twoFactorScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code with your app or type the key in. Then enter the code the app shows.'**
+  String get twoFactorScan;
+
+  /// No description provided for @twoFactorSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Key'**
+  String get twoFactorSecret;
+
+  /// No description provided for @twoFactorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get twoFactorCode;
+
+  /// No description provided for @twoFactorConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and switch on'**
+  String get twoFactorConfirm;
+
+  /// No description provided for @twoFactorDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch off'**
+  String get twoFactorDisable;
+
+  /// No description provided for @twoFactorOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor login is off'**
+  String get twoFactorOff;
+
+  /// No description provided for @recoveryCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery codes'**
+  String get recoveryCodes;
+
+  /// No description provided for @recoveryCodesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep these codes safe. Each one replaces the code of the app once, should you lose it. They are shown only now.'**
+  String get recoveryCodesHint;
+
+  /// No description provided for @recoveryCodesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get recoveryCodesSaved;
+
+  /// No description provided for @recoveryCodesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} recovery codes left'**
+  String recoveryCodesLeft(int count);
+
+  /// No description provided for @newRecoveryCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'New recovery codes'**
+  String get newRecoveryCodes;
+
+  /// No description provided for @confirmWithPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm with your password'**
+  String get confirmWithPassword;
+
+  /// No description provided for @wrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong password'**
+  String get wrongPassword;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @twoFactorAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code from your app or a recovery code.'**
+  String get twoFactorAsk;
+
+  /// No description provided for @twoFactorWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is wrong or was used already. Try the next code.'**
+  String get twoFactorWrong;
+
+  /// No description provided for @twoFactorLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong codes. Try again in a quarter of an hour.'**
+  String get twoFactorLocked;
+
+  /// No description provided for @twoFactorReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset two-factor'**
+  String get twoFactorReset;
+
+  /// No description provided for @twoFactorResetText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can then log in with the password only and set up the second factor again.'**
+  String twoFactorResetText(String name);
+
+  /// No description provided for @twoFactorResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-factor of {name} reset'**
+  String twoFactorResetDone(String name);
 }
 
 class _AppLocalizationsDelegate

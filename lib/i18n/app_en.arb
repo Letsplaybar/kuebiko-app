@@ -968,5 +968,51 @@
     }
   },
   "missingVolumes": "Not on the server",
-  "bookwalkerAttribution": "Data from BookWalker: M12 Media LLC, CC BY-NC-SA 4.0"
+  "bookwalkerAttribution": "Data from BookWalker: M12 Media LLC, CC BY-NC-SA 4.0",
+  "twoFactor": "Two-factor login",
+  "twoFactorHint": "A code from an app in addition to the password",
+  "twoFactorOffHint": "With an app like Google Authenticator, Aegis or 1Password a code that changes every 30 seconds comes with the password.",
+  "twoFactorOnHint": "When you log in, Kuebiko asks for a code from your app after the password. Devices already logged in stay logged in.",
+  "twoFactorSetUp": "Set up",
+  "twoFactorScan": "Scan the QR code with your app or type the key in. Then enter the code the app shows.",
+  "twoFactorSecret": "Key",
+  "twoFactorCode": "Code",
+  "twoFactorConfirm": "Confirm and switch on",
+  "twoFactorDisable": "Switch off",
+  "twoFactorOff": "Two-factor login is off",
+  "recoveryCodes": "Recovery codes",
+  "recoveryCodesHint": "Keep these codes safe. Each one replaces the code of the app once, should you lose it. They are shown only now.",
+  "recoveryCodesSaved": "Saved",
+  "recoveryCodesLeft": "{count} recovery codes left",
+  "@recoveryCodesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newRecoveryCodes": "New recovery codes",
+  "confirmWithPassword": "Confirm with your password",
+  "wrongPassword": "Wrong password",
+  "copy": "Copy",
+  "twoFactorAsk": "Enter the code from your app or a recovery code.",
+  "twoFactorWrong": "The code is wrong or was used already. Try the next code.",
+  "twoFactorLocked": "Too many wrong codes. Try again in a quarter of an hour.",
+  "twoFactorReset": "Reset two-factor",
+  "twoFactorResetText": "{name} can then log in with the password only and set up the second factor again.",
+  "@twoFactorResetText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "twoFactorResetDone": "Two-factor of {name} reset",
+  "@twoFactorResetDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

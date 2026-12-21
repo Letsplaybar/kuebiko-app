@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kuebiko_client/kuebiko_client.dart' show Client, InvalidKeyException, KuebikoClient;
+import 'package:kuebiko_client/kuebiko_client.dart' show Client, InvalidKeyException, KuebikoClient, TwoFactorException;
 
 import '../data/app_state.dart';
 import '../l10n.dart';
@@ -15,6 +15,7 @@ import '../vendors/local/model/client.dart';
 import '../vendors/tiger-translations/model/client.dart';
 import '../widget/cover.dart';
 import '../widget/feedback.dart';
+import 'two_factor_page.dart';
 import '../widget/form_parts.dart';
 
 /// The frame of the pages before the login: a wall of covers next to a form.
@@ -170,17 +171,39 @@ class _LoginPageState extends State<LoginPage> {
     final messenger = ScaffoldMessenger.of(context);
     final web = state.web;
     final server = web ? Uri.parse(state.origin.origin) : Uri.parse(_server);
-    final done = await attempt(
-      context,
-      () => state.login(
-        server: server,
-        email: _email,
-        password: _password,
-        name: web || _name.isEmpty ? server.host : _name,
-        device: _device,
-      ),
-      describe: (error) => error is InvalidKeyException ? l.invalidCredentials : describeError(l, error),
-    );
+    // with a second factor (#20) the server asks for a code; asked again while it is wrong
+    String? code;
+    var done = false;
+    while (true) {
+      try {
+        await state.login(
+          server: server,
+          email: _email,
+          password: _password,
+          name: web || _name.isEmpty ? server.host : _name,
+          device: _device,
+          twoFactorCode: code,
+        );
+        done = true;
+      } on TwoFactorException catch (error) {
+        if (!mounted) return;
+        if (error.locked) {
+          say(context, l.twoFactorLocked);
+          return;
+        }
+        code = await askText(
+          context,
+          title: l.twoFactor,
+          label: l.twoFactorCode,
+          text: error.wrong ? l.twoFactorWrong : l.twoFactorAsk,
+        );
+        if (code == null || code.trim().isEmpty) return;
+        continue;
+      } catch (error) {
+        if (mounted) say(context, error is InvalidKeyException ? l.invalidCredentials : describeError(l, error));
+      }
+      break;
+    }
     if (!done) return;
     messenger.clearSnackBars();
     TextInput.finishAutofillContext();

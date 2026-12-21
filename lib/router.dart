@@ -6,6 +6,7 @@ import 'data/models.dart';
 import 'l10n.dart';
 import 'pages/admin_pages.dart';
 import 'pages/following_page.dart';
+import 'pages/two_factor_page.dart';
 import 'pages/author_page.dart';
 import 'pages/auth_pages.dart';
 import 'pages/book_page.dart';
@@ -123,6 +124,7 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
           page('/settings/reader', (_, _) => const ReaderSettingsPage()),
           page('/settings/profile', (_, _) => const ProfilePage()),
           page('/settings/devices', (_, _) => const DevicesPage()),
+          page('/settings/two-factor', (_, _) => const TwoFactorPage()),
           admin('/settings/general', const GeneralSettingsPage()),
           admin('/settings/metadata', const MetadataSettingsPage()),
           admin('/settings/mail', const MailSettingsPage()),

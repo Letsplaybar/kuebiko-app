@@ -1572,4 +1572,92 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get bookwalkerAttribution =>
       'Daten von BookWalker: M12 Media LLC, CC BY-NC-SA 4.0';
+
+  @override
+  String get twoFactor => 'Zwei-Faktor-Anmeldung';
+
+  @override
+  String get twoFactorHint => 'Zusätzlich zum Passwort ein Code aus einer App';
+
+  @override
+  String get twoFactorOffHint =>
+      'Mit einer App wie Google Authenticator, Aegis oder 1Password kommt zum Passwort ein Code dazu, der sich alle 30 Sekunden ändert.';
+
+  @override
+  String get twoFactorOnHint =>
+      'Beim Anmelden fragt Kuebiko nach dem Passwort einen Code aus deiner App. Bereits angemeldete Geräte bleiben angemeldet.';
+
+  @override
+  String get twoFactorSetUp => 'Einrichten';
+
+  @override
+  String get twoFactorScan =>
+      'Scanne den QR-Code mit deiner App oder gib den Schlüssel von Hand ein. Gib dann den Code ein, den die App zeigt.';
+
+  @override
+  String get twoFactorSecret => 'Schlüssel';
+
+  @override
+  String get twoFactorCode => 'Code';
+
+  @override
+  String get twoFactorConfirm => 'Bestätigen und einschalten';
+
+  @override
+  String get twoFactorDisable => 'Abschalten';
+
+  @override
+  String get twoFactorOff => 'Zwei-Faktor-Anmeldung ist aus';
+
+  @override
+  String get recoveryCodes => 'Wiederherstellungscodes';
+
+  @override
+  String get recoveryCodesHint =>
+      'Bewahre diese Codes sicher auf. Jeder ersetzt einmal den Code der App, falls du sie verlierst. Sie werden nur jetzt angezeigt.';
+
+  @override
+  String get recoveryCodesSaved => 'Gespeichert';
+
+  @override
+  String recoveryCodesLeft(int count) {
+    return 'Noch $count Wiederherstellungscodes';
+  }
+
+  @override
+  String get newRecoveryCodes => 'Neue Wiederherstellungscodes';
+
+  @override
+  String get confirmWithPassword => 'Mit dem Passwort bestätigen';
+
+  @override
+  String get wrongPassword => 'Falsches Passwort';
+
+  @override
+  String get copy => 'Kopieren';
+
+  @override
+  String get twoFactorAsk =>
+      'Gib den Code aus deiner App ein oder einen Wiederherstellungscode.';
+
+  @override
+  String get twoFactorWrong =>
+      'Der Code stimmt nicht oder wurde schon benutzt. Versuche es mit dem nächsten Code.';
+
+  @override
+  String get twoFactorLocked =>
+      'Zu viele falsche Codes. Versuche es in einer Viertelstunde wieder.';
+
+  @override
+  String get twoFactorReset => 'Zwei-Faktor zurücksetzen';
+
+  @override
+  String twoFactorResetText(String name) {
+    return '$name kann sich danach wieder nur mit dem Passwort anmelden und den zweiten Faktor neu einrichten.';
+  }
+
+  @override
+  String twoFactorResetDone(String name) {
+    return 'Zwei-Faktor von $name zurückgesetzt';
+  }
 }

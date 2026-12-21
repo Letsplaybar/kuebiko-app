@@ -108,7 +108,7 @@ class ClientService {
     return await addClient(LocalClient(name), name);
   }
 
-  Future<bool> addKuebikoClient(Uri hostAddress, String deviceName, String username, String password, String localName, {String? userAgent}) async {
+  Future<bool> addKuebikoClient(Uri hostAddress, String deviceName, String username, String password, String localName, {String? userAgent, String? twoFactorCode}) async {
     KuebikoClient newClient = await KuebikoClient.login(
         KuebikoConfig(
             appName: 'Official Kuebiko App',
@@ -118,7 +118,8 @@ class ClientService {
             userAgent: userAgent
         ),
         username,
-        password
+        password,
+        twoFactorCode: twoFactorCode,
     );
 
     await addClient(newClient, localName);

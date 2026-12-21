@@ -36,6 +36,13 @@ class FakeServer extends KuebikoClient {
   @override
   Releases get releases => FakeReleases(this);
 
+  /// Two-factor login of the account (#20).
+  bool totp = false;
+  final List<String> twoFactorCalls = [];
+
+  @override
+  TwoFactor get twoFactor => FakeTwoFactor(this);
+
   @override
   Follows get follows => FakeFollows(this);
 
@@ -719,4 +726,52 @@ class FakeReleases extends Releases {
 
   @override
   Future<List<MissingVolume>> missing(int seriesId) async => server.missingVolumes[seriesId] ?? const [];
+}
+
+class FakeTwoFactor extends TwoFactor {
+  FakeTwoFactor(this.server) : super(server.client);
+
+  final FakeServer server;
+
+  @override
+  Future<TwoFactorStatus> status() async => TwoFactorStatus(totp: server.totp, recoveryCodesLeft: server.totp ? 10 : 0);
+
+  @override
+  Future<TotpSetup> setup(String password) async {
+    if (password != 'password') throw InvalidKeyException();
+    return const TotpSetup(secret: 'GEZDGNBVGY3TQOJQ', uri: 'otpauth://totp/Kuebiko:holo?secret=GEZDGNBVGY3TQOJQ');
+  }
+
+  @override
+  Future<List<String>> confirm(String code) async {
+    if (code != '123456') throw ValidationException('code: wrong code');
+    server.totp = true;
+    return const ['aaaa-bbbb', 'cccc-dddd'];
+  }
+
+  @override
+  Future<List<String>> regenerate(String password) async => const ['eeee-ffff'];
+
+  @override
+  Future<void> disable(String password) async => server.totp = false;
+
+  @override
+  Future<void> reset(int userId) async => server.twoFactorCalls.add('reset $userId');
+}
+
+/// Logs in like a server with a second factor (#20): code 123456.
+class TwoFactorLogin extends ClientService {
+  TwoFactorLogin(this.server);
+
+  final FakeServer server;
+  final List<String?> codes = [];
+
+  @override
+  Future<bool> addKuebikoClient(Uri hostAddress, String deviceName, String username, String password, String localName,
+      {String? userAgent, String? twoFactorCode}) async {
+    codes.add(twoFactorCode);
+    if (twoFactorCode == null) throw const TwoFactorException('required');
+    if (twoFactorCode != '123456') throw const TwoFactorException('wrong');
+    return addClient(server, localName);
+  }
 }

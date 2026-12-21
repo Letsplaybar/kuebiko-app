@@ -118,8 +118,17 @@ class AppState extends ChangeNotifier {
     required String password,
     required String name,
     required String device,
+    String? twoFactorCode,
   }) async {
-    await _clients.addKuebikoClient(server, device, email, password, name, userAgent: web ? browserUserAgent() : null);
+    await _clients.addKuebikoClient(
+      server,
+      device,
+      email,
+      password,
+      name,
+      userAgent: web ? browserUserAgent() : null,
+      twoFactorCode: twoFactorCode,
+    );
     await added(name);
   }
 
