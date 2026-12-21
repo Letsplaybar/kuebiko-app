@@ -36,6 +36,13 @@ abstract final class SeriesActions {
     if (worked) router.go('/library/${series.libraryId}/series');
   }
 
+  /// The details from AniList, MangaBaka and aniSearch again (#74), in the background.
+  static Future<void> refresh(BuildContext context, Series series) => attempt(
+    context,
+    () => AppScope.read(context).refreshSeriesMetadata(series),
+    done: context.l10n.seriesMetadataQueued(series.name),
+  );
+
   static List<Widget> menu(BuildContext context, Series series) {
     final l = context.l10n;
     return [
@@ -43,6 +50,11 @@ abstract final class SeriesActions {
         leadingIcon: const Icon(Icons.edit_outlined),
         onPressed: () => edit(context, series),
         child: Text(l.editMetadata),
+      ),
+      MenuItemButton(
+        leadingIcon: const Icon(Icons.refresh),
+        onPressed: () => refresh(context, series),
+        child: Text(l.reloadSeriesMetadata),
       ),
       MenuItemButton(
         leadingIcon: const Icon(Icons.delete_outline),
@@ -75,6 +87,7 @@ abstract final class SeriesActions {
             children: [
               ListTile(title: Text(series.name, style: Theme.of(context).textTheme.titleLarge)),
               entry(Icons.edit_outlined, l.editMetadata, () => edit(context, series)),
+              entry(Icons.refresh, l.reloadSeriesMetadata, () => refresh(context, series)),
               entry(Icons.delete_outline, l.deleteOnServer, () => delete(context, series)),
             ],
           ),

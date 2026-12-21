@@ -917,6 +917,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Has the server load the details of the series again (#74); they come in the background.
+  Future<void> refreshSeriesMetadata(Series series) async {
+    final source = series.source;
+    if (source is api.KuebikoSeries) await source.refreshMetadata();
+  }
+
   /// Deletes a series on the server with its books and their files (#43).
   Future<void> deleteSeries(Series series) async {
     final books = series.books ?? await loadBooksOf(series, again: true);

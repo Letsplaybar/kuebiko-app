@@ -128,7 +128,8 @@ class _Head extends StatelessWidget {
 
     // the own description first; without one the German one from aniSearch, which needs its link next to it
     final synopsis = details?.anisearch?.synopsis;
-    final ownDescription = source.description.isNotEmpty;
+    // "." or blanks from an import are no description (#74)
+    final ownDescription = RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(source.description);
 
     final cover = SizedBox(
       width: Dimens.isCompact(context) ? 130 : 190,
@@ -206,6 +207,11 @@ class _Head extends StatelessWidget {
                   onPressed: () => SeriesActions.edit(context, series),
                   icon: const Icon(Icons.edit_outlined, size: 18),
                   label: Text(l.editMetadata),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => SeriesActions.refresh(context, series),
+                  icon: const Icon(Icons.refresh, size: 18),
+                  label: Text(l.reloadSeriesMetadata),
                 ),
                 OutlinedButton.icon(
                   onPressed: onDelete,

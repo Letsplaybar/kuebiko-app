@@ -1557,4 +1557,12 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get announcementsHint =>
       'Auch Bände melden, die angekündigt, aber noch nicht erschienen sind';
+
+  @override
+  String get reloadSeriesMetadata => 'Metadaten neu laden';
+
+  @override
+  String seriesMetadataQueued(String series) {
+    return '$series: Daten von AniList, MangaBaka und aniSearch werden neu geladen';
+  }
 }

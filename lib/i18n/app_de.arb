@@ -467,5 +467,7 @@
   "releaseAnnouncedShort": "angekündigt",
   "releaseOnServer": "schon auf dem Server",
   "announcements": "Vorankündigungen",
-  "announcementsHint": "Auch Bände melden, die angekündigt, aber noch nicht erschienen sind"
+  "announcementsHint": "Auch Bände melden, die angekündigt, aber noch nicht erschienen sind",
+  "reloadSeriesMetadata": "Metadaten neu laden",
+  "seriesMetadataQueued": "{series}: Daten von AniList, MangaBaka und aniSearch werden neu geladen"
 }

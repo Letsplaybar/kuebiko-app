@@ -2698,6 +2698,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Also tell volumes that are announced but not out yet'**
   String get announcementsHint;
+
+  /// No description provided for @reloadSeriesMetadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload metadata'**
+  String get reloadSeriesMetadata;
+
+  /// No description provided for @seriesMetadataQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'{series}: data from AniList, MangaBaka and aniSearch is loaded again'**
+  String seriesMetadataQueued(String series);
 }
 
 class _AppLocalizationsDelegate

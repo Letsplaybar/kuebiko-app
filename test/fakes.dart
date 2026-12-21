@@ -327,6 +327,10 @@ class FakeSeries extends KuebikoSeries {
   @override
   Future<SeriesDetails?> details() async => detailsData;
 
+  /// What the server was asked to load again (#74).
+  @override
+  Future<void> refreshMetadata() async => server.calls.add('refresh series $id');
+
   /// Following (#31): the server's list of followed series is kept in [FakeServer.followed].
   @override
   Future<SeriesFollow> setFollow({bool? newVolumes, bool? releases}) async {

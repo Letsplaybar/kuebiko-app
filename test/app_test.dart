@@ -300,6 +300,26 @@ void main() {
     expect(state.book(1), isNull, reason: 'its volumes are gone, too');
   });
 
+  testWidgets('admins have the details of a series loaded again; "." is no description (#74)', (tester) async {
+    server = FakeServer();
+    final laternen = server.allSeries.first..description = '.';
+    laternen.detailsData = SeriesDetails(
+      volumes: 4,
+      libraryName: 'Light Novels',
+      anilist: null,
+      anilistLocked: false,
+      anisearch: AniSearchInfo(id: 724, url: 'https://www.anisearch.com/manga/724', synopsis: 'Eine Stadt voller Laternen.', synopsisSource: 'anisearch'),
+      staff: const [],
+      characters: const [],
+    );
+    await openApp(tester, '/series/1', server: server, size: const Size(1440, 1400));
+    expect(find.text('Eine Stadt voller Laternen.'), findsOneWidget, reason: 'the German one of aniSearch instead of "."');
+
+    await tap(tester, find.widgetWithText(OutlinedButton, 'Metadaten neu laden'));
+    expect(server.calls, contains('refresh series 1'));
+    expect(find.text('Laternen: Daten von AniList, MangaBaka und aniSearch werden neu geladen'), findsOneWidget);
+  });
+
   testWidgets('admins edit a series with locks, also from the menu of its card (#43)', (tester) async {
     await open(tester, '/series/1');
     await tap(tester, find.widgetWithText(OutlinedButton, 'Metadaten bearbeiten'));
