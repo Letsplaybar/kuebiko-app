@@ -870,5 +870,38 @@
   "followedSeriesHint": "You hear about these series. What exactly, you choose on the page of a series.",
   "noFollowedSeries": "You follow no series yet. Tap “Follow” on the page of a series or start reading a volume.",
   "followOnRead": "Follow on reading",
-  "followOnReadHint": "Starting to read a volume follows its series"
+  "followOnReadHint": "Starting to read a volume follows its series",
+  "notifications": "Notifications",
+  "noNotifications": "No notifications",
+  "newVolumeOf": "{series}: new volume {title}",
+  "@newVolumeOf": {
+    "placeholders": {
+      "series": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "newVolumesOf": "{series}: {count} new volumes, latest {title}",
+  "@newVolumesOf": {
+    "placeholders": {
+      "series": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "markAllRead": "Mark all as read",
+  "deleteAllNotifications": "Delete all",
+  "deleteNotification": "Delete",
+  "emailNotifications": "Notifications by e-mail",
+  "emailNotificationsHint": "New volumes summed up in one mail, with a link to unsubscribe",
+  "emailNotificationsNoMail": "The server cannot send mail. An admin sets up the mail server."
 }

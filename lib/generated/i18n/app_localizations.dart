@@ -2578,6 +2578,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Starting to read a volume follows its series'**
   String get followOnReadHint;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications'**
+  String get noNotifications;
+
+  /// No description provided for @newVolumeOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{series}: new volume {title}'**
+  String newVolumeOf(String series, String title);
+
+  /// No description provided for @newVolumesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{series}: {count} new volumes, latest {title}'**
+  String newVolumesOf(String series, int count, String title);
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get markAllRead;
+
+  /// No description provided for @deleteAllNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get deleteAllNotifications;
+
+  /// No description provided for @deleteNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteNotification;
+
+  /// No description provided for @emailNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications by e-mail'**
+  String get emailNotifications;
+
+  /// No description provided for @emailNotificationsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New volumes summed up in one mail, with a link to unsubscribe'**
+  String get emailNotificationsHint;
+
+  /// No description provided for @emailNotificationsNoMail.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot send mail. An admin sets up the mail server.'**
+  String get emailNotificationsNoMail;
 }
 
 class _AppLocalizationsDelegate

@@ -21,8 +21,16 @@ class FakeServer extends KuebikoClient {
   final Map<FakeSeries, SeriesFollow> followed = {};
   bool followOnRead = true;
 
+  /// The notifications (#19), the latest first; whether mails are wanted and possible.
+  final List<KuebikoNotification> notificationList = [];
+  bool emailNotifications = false;
+  bool mailAvailable = true;
+
   @override
   Follows get follows => FakeFollows(this);
+
+  @override
+  Notifications get notifications => FakeNotifications(this);
 
   FakeServer({this.admin = true, Set<int> readOnly = const {}})
     : super(
@@ -624,4 +632,51 @@ class FakeFollows extends Follows {
 
   @override
   Future<void> setFollowOnRead(bool on) async => server.followOnRead = on;
+}
+
+class FakeNotifications extends Notifications {
+  FakeNotifications(this.server) : super(server.client);
+
+  final FakeServer server;
+
+  int get _unread => server.notificationList.where((n) => !n.read).length;
+
+  @override
+  Future<NotificationList> list() async =>
+      NotificationList(notifications: List.of(server.notificationList), unread: _unread);
+
+  @override
+  Future<int> unread() async => _unread;
+
+  @override
+  Future<int> markRead(int id) async {
+    final list = server.notificationList;
+    final index = list.indexWhere((n) => n.id == id);
+    if (index >= 0) list[index] = list[index].asRead();
+    return _unread;
+  }
+
+  @override
+  Future<void> markAllRead() async {
+    final list = server.notificationList;
+    for (var i = 0; i < list.length; i++) {
+      list[i] = list[i].asRead();
+    }
+  }
+
+  @override
+  Future<int> delete(int id) async {
+    server.notificationList.removeWhere((n) => n.id == id);
+    return _unread;
+  }
+
+  @override
+  Future<void> deleteAll() async => server.notificationList.clear();
+
+  @override
+  Future<NotificationPreferences> preferences() async =>
+      NotificationPreferences(email: server.emailNotifications, mailAvailable: server.mailAvailable);
+
+  @override
+  Future<void> setEmail(bool on) async => server.emailNotifications = on;
 }

@@ -1480,4 +1480,40 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get followOnReadHint =>
       'Wer einen Band zu lesen beginnt, folgt seiner Serie';
+
+  @override
+  String get notifications => 'Benachrichtigungen';
+
+  @override
+  String get noNotifications => 'Keine Benachrichtigungen';
+
+  @override
+  String newVolumeOf(String series, String title) {
+    return '$series: neuer Band $title';
+  }
+
+  @override
+  String newVolumesOf(String series, int count, String title) {
+    return '$series: $count neue Bände, zuletzt $title';
+  }
+
+  @override
+  String get markAllRead => 'Alle gelesen';
+
+  @override
+  String get deleteAllNotifications => 'Alle löschen';
+
+  @override
+  String get deleteNotification => 'Löschen';
+
+  @override
+  String get emailNotifications => 'Benachrichtigungen per E-Mail';
+
+  @override
+  String get emailNotificationsHint =>
+      'Neue Bände zusammengefasst in einer Mail, mit Link zum Abbestellen';
+
+  @override
+  String get emailNotificationsNoMail =>
+      'Der Server kann keine Mails senden. Ein Admin richtet den Mailversand ein.';
 }

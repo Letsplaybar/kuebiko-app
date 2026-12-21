@@ -447,5 +447,15 @@
   "followedSeriesHint": "Über diese Serien wirst du informiert. Was genau, stellst du auf der Seite der Serie ein.",
   "noFollowedSeries": "Du folgst noch keiner Serie. Tippe auf einer Serienseite auf „Folgen“ oder beginne einen Band zu lesen.",
   "followOnRead": "Beim Lesen folgen",
-  "followOnReadHint": "Wer einen Band zu lesen beginnt, folgt seiner Serie"
+  "followOnReadHint": "Wer einen Band zu lesen beginnt, folgt seiner Serie",
+  "notifications": "Benachrichtigungen",
+  "noNotifications": "Keine Benachrichtigungen",
+  "newVolumeOf": "{series}: neuer Band {title}",
+  "newVolumesOf": "{series}: {count} neue Bände, zuletzt {title}",
+  "markAllRead": "Alle gelesen",
+  "deleteAllNotifications": "Alle löschen",
+  "deleteNotification": "Löschen",
+  "emailNotifications": "Benachrichtigungen per E-Mail",
+  "emailNotificationsHint": "Neue Bände zusammengefasst in einer Mail, mit Link zum Abbestellen",
+  "emailNotificationsNoMail": "Der Server kann keine Mails senden. Ein Admin richtet den Mailversand ein."
 }

@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
+import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, KuebikoNotification, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_web_client/pages/reader_page.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
@@ -156,6 +156,46 @@ void main() {
     await tap(tester, toggle);
     expect(server.followOnRead, false);
     expect(tester.widget<SwitchListTile>(toggle).value, false);
+  });
+
+  testWidgets('the bell shows unread notifications, marks and deletes them (#19)', (tester) async {
+    server = FakeServer();
+    server.notificationList.addAll(const [
+      KuebikoNotification(id: 2, kind: 'new_volumes', seriesId: 2, seriesName: 'Nordlicht', title: 'Nordlicht 3', count: 3),
+      KuebikoNotification(id: 1, kind: 'new_volumes', seriesId: 1, seriesName: 'Laternen', ebookId: 1, title: 'Laternen 1'),
+    ]);
+    await openApp(tester, '/', server: server, size: const Size(1440, 900));
+    expect(find.descendant(of: find.byType(Badge), matching: find.text('2')), findsOneWidget, reason: 'two unread');
+
+    await tap(tester, find.byTooltip('Benachrichtigungen'));
+    expect(find.text('Nordlicht: 3 neue Bände, zuletzt Nordlicht 3'), findsOneWidget);
+    expect(find.text('Laternen: neuer Band Laternen 1'), findsOneWidget);
+
+    // one entry read by opening it, the other deleted
+    await tap(tester, find.text('Laternen: neuer Band Laternen 1'));
+    expect(server.notificationList.where((n) => !n.read).map((n) => n.id), [2]);
+    await tap(tester, find.byTooltip('Benachrichtigungen'));
+    await tap(tester, find.descendant(of: find.byKey(const ValueKey('notification-2')), matching: find.byTooltip('Löschen')));
+    expect(server.notificationList.map((n) => n.id), [1]);
+    expect(find.text('Nordlicht: 3 neue Bände, zuletzt Nordlicht 3'), findsNothing);
+
+    await tap(tester, find.text('Alle löschen'));
+    expect(server.notificationList, isEmpty);
+    expect(find.text('Keine Benachrichtigungen'), findsOneWidget);
+  });
+
+  testWidgets('notifications by e-mail are off, can be switched on, and are greyed out without mail (#19)', (tester) async {
+    server = FakeServer();
+    await openApp(tester, '/settings', server: server, size: const Size(1440, 900));
+    final toggle = find.widgetWithText(SwitchListTile, 'Benachrichtigungen per E-Mail');
+    expect(tester.widget<SwitchListTile>(toggle).value, false);
+    await tap(tester, toggle);
+    expect(server.emailNotifications, true);
+
+    server = FakeServer()..mailAvailable = false;
+    await openApp(tester, '/settings', server: server, size: const Size(1440, 900));
+    expect(tester.widget<SwitchListTile>(toggle).onChanged, isNull);
+    expect(find.text('Der Server kann keine Mails senden. Ein Admin richtet den Mailversand ein.'), findsOneWidget);
   });
 
   testWidgets('an empty series can be deleted by an admin', (tester) async {

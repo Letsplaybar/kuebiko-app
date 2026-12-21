@@ -6,6 +6,7 @@ import '../data/models.dart';
 import '../dialogs/upload_dialog.dart';
 import '../l10n.dart';
 import '../theme/kuebiko_theme.dart';
+import 'notification_bell.dart';
 
 /// The frame of all pages: side menu, search, upload and account.
 class Shell extends StatelessWidget {
@@ -177,6 +178,7 @@ class _TopBarState extends State<_TopBar> {
               ),
             ),
           const SizedBox(width: 8),
+          if (state.server != null) NotificationBell(compact: widget.compact),
           account,
         ],
       ),

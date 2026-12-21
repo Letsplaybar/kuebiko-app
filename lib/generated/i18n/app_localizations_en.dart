@@ -1470,4 +1470,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get followOnReadHint => 'Starting to read a volume follows its series';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get noNotifications => 'No notifications';
+
+  @override
+  String newVolumeOf(String series, String title) {
+    return '$series: new volume $title';
+  }
+
+  @override
+  String newVolumesOf(String series, int count, String title) {
+    return '$series: $count new volumes, latest $title';
+  }
+
+  @override
+  String get markAllRead => 'Mark all as read';
+
+  @override
+  String get deleteAllNotifications => 'Delete all';
+
+  @override
+  String get deleteNotification => 'Delete';
+
+  @override
+  String get emailNotifications => 'Notifications by e-mail';
+
+  @override
+  String get emailNotificationsHint =>
+      'New volumes summed up in one mail, with a link to unsubscribe';
+
+  @override
+  String get emailNotificationsNoMail =>
+      'The server cannot send mail. An admin sets up the mail server.';
 }

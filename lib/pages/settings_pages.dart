@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:kuebiko_client/kuebiko_client.dart' show MetadataProvider, SeriesSource, ServerSettings;
+import 'package:kuebiko_client/kuebiko_client.dart' show MetadataProvider, NotificationPreferences, SeriesSource, ServerSettings;
 
 import '../cache/storage.dart';
 import '../data/app_state.dart';
@@ -71,6 +71,7 @@ class SettingsPage extends StatelessWidget {
           ),
           link(Icons.devices_outlined, l.devices, l.devicesHint, () => context.push('/settings/devices')),
           const _FollowOnRead(),
+          const _EmailNotifications(),
         ],
         if (state.isAdmin) ...[
           heading(l.serverSettings),
@@ -698,6 +699,59 @@ class _FollowOnReadState extends State<_FollowOnRead> {
       subtitle: Text(l.followOnReadHint),
       value: _on ?? true,
       onChanged: _on == null ? null : _set,
+    );
+  }
+}
+
+/// Whether notifications also come by e-mail, summed up (#19); off unless switched on. Greyed out while the server
+/// cannot send mail.
+class _EmailNotifications extends StatefulWidget {
+  const _EmailNotifications();
+
+  @override
+  State<_EmailNotifications> createState() => _EmailNotificationsState();
+}
+
+class _EmailNotificationsState extends State<_EmailNotifications> {
+  NotificationPreferences? _preferences;
+  bool? _on;
+
+  @override
+  void initState() {
+    super.initState();
+    AppScope.read(context).server?.notifications.preferences().then((preferences) {
+      if (mounted) {
+        setState(() {
+          _preferences = preferences;
+          _on = preferences.email;
+        });
+      }
+    }).catchError((_) {});
+  }
+
+  Future<void> _set(bool on) async {
+    final before = _on;
+    setState(() => _on = on);
+    try {
+      await AppScope.read(context).server!.notifications.setEmail(on);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _on = before);
+      say(context, describeError(context.l10n, error));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final available = _preferences?.mailAvailable ?? false;
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      secondary: const Icon(Icons.mail_outline),
+      title: Text(l.emailNotifications),
+      subtitle: Text(available || _preferences == null ? l.emailNotificationsHint : l.emailNotificationsNoMail),
+      value: _on ?? false,
+      onChanged: _preferences == null || !available ? null : _set,
     );
   }
 }
