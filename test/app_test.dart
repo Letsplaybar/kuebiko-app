@@ -1,7 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
+import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_web_client/pages/reader_page.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
@@ -120,6 +121,41 @@ void main() {
     await tester.tap(find.byType(Cover).first, buttons: kSecondaryButton, kind: PointerDeviceKind.mouse);
     await settle(tester);
     expect(find.text('Konvertieren'), findsOneWidget);
+  });
+
+  testWidgets('series are followed from their page and listed under followed series (#31)', (tester) async {
+    server = FakeServer();
+    await openApp(tester, '/series/1', server: server, size: const Size(1440, 900));
+    await tap(tester, find.widgetWithText(FilledButton, 'Folgen'));
+    expect(server.followed.values, [const SeriesFollow()]);
+
+    // what to hear about
+    await tap(tester, find.widgetWithText(FilledButton, 'Gefolgt'));
+    await tap(tester, find.text('Neuerscheinungen im Handel'));
+    expect(server.followed.values, [const SeriesFollow(releases: false)]);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle(tester);
+
+    await tap(tester, find.text('Gefolgte Serien'));
+    expect(find.descendant(of: find.byType(SliverPosterGrid), matching: find.byType(SeriesCard)), findsOneWidget);
+    expect(find.text('Laternen'), findsWidgets);
+
+    await tester.pumpWidget(appFor(AppScope.of(tester.element(find.byType(Scaffold).first)), '/series/1'));
+    await settle(tester);
+    await tap(tester, find.widgetWithText(FilledButton, 'Gefolgt'));
+    await tap(tester, find.text('Nicht mehr folgen'));
+    expect(server.followed, isEmpty);
+    expect(find.widgetWithText(FilledButton, 'Folgen'), findsOneWidget);
+  });
+
+  testWidgets('following on reading can be switched off in the settings (#31)', (tester) async {
+    server = FakeServer();
+    await openApp(tester, '/settings', server: server, size: const Size(1440, 900));
+    final toggle = find.widgetWithText(SwitchListTile, 'Beim Lesen folgen');
+    expect(tester.widget<SwitchListTile>(toggle).value, true);
+    await tap(tester, toggle);
+    expect(server.followOnRead, false);
+    expect(tester.widget<SwitchListTile>(toggle).value, false);
   });
 
   testWidgets('an empty series can be deleted by an admin', (tester) async {

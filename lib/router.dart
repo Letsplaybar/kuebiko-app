@@ -5,6 +5,7 @@ import 'data/app_state.dart';
 import 'data/models.dart';
 import 'l10n.dart';
 import 'pages/admin_pages.dart';
+import 'pages/following_page.dart';
 import 'pages/author_page.dart';
 import 'pages/auth_pages.dart';
 import 'pages/book_page.dart';
@@ -114,6 +115,7 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
             final book = AppScope.of(context).book(id(state));
             return book == null ? missing(context) : BookPage(key: ValueKey(book.id), book: book);
           }),
+          page('/following', (_, _) => const FollowingPage()),
           page('/search', (_, state) => SearchPage(query: state.uri.queryParameters['q'] ?? '')),
           page('/tasks', (_, _) => const TasksPage()),
           admin('/users', const UsersPage()),

@@ -831,6 +831,24 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // --------------------------------------------------------------------------------------- following (#31)
+
+  /// Counts changes of follows, so that the list of followed series loads again.
+  int followChanges = 0;
+
+  /// Follows the series; again changes what to hear about.
+  Future<void> follow(Series series, {bool? newVolumes, bool? releases}) async {
+    await series.source.setFollow(newVolumes: newVolumes, releases: releases);
+    followChanges++;
+    notifyListeners();
+  }
+
+  Future<void> unfollow(Series series) async {
+    await series.source.unfollow();
+    followChanges++;
+    notifyListeners();
+  }
+
   /// Deletes a series on the server with its books and their files (#43).
   Future<void> deleteSeries(Series series) async {
     final books = series.books ?? await loadBooksOf(series, again: true);

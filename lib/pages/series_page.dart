@@ -10,6 +10,7 @@ import '../l10n.dart';
 import '../theme/kuebiko_theme.dart';
 import '../widget/cover.dart';
 import '../widget/feedback.dart';
+import '../widget/follow_button.dart';
 import '../widget/poster_grid.dart';
 import '../widget/series_menu.dart';
 import '../widget/series_sections.dart';
@@ -185,12 +186,13 @@ class _Head extends StatelessWidget {
               ),
           ],
         ),
-        if (SeriesActions.canManage(state) || onEditSources != null) ...[
+        if (FollowButton.offered(state, series) || SeriesActions.canManage(state) || onEditSources != null) ...[
           const SizedBox(height: 14),
           Wrap(
             spacing: 10,
             runSpacing: 10,
             children: [
+              if (FollowButton.offered(state, series)) FollowButton(series: series),
               if (onEditSources != null)
                 OutlinedButton.icon(
                   onPressed: onEditSources,

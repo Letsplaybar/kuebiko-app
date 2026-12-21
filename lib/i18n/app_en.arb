@@ -860,5 +860,15 @@
       }
     }
   },
-  "youMightLike": "You might also like"
+  "youMightLike": "You might also like",
+  "follow": "Follow",
+  "following": "Following",
+  "unfollow": "Unfollow",
+  "followNewVolumes": "New volumes on the server",
+  "followReleases": "New releases in shops",
+  "followedSeries": "Followed series",
+  "followedSeriesHint": "You hear about these series. What exactly, you choose on the page of a series.",
+  "noFollowedSeries": "You follow no series yet. Tap “Follow” on the page of a series or start reading a volume.",
+  "followOnRead": "Follow on reading",
+  "followOnReadHint": "Starting to read a volume follows its series"
 }

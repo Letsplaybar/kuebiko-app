@@ -1447,4 +1447,37 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get youMightLike => 'Das könnte auch passen';
+
+  @override
+  String get follow => 'Folgen';
+
+  @override
+  String get following => 'Gefolgt';
+
+  @override
+  String get unfollow => 'Nicht mehr folgen';
+
+  @override
+  String get followNewVolumes => 'Neue Bände auf dem Server';
+
+  @override
+  String get followReleases => 'Neuerscheinungen im Handel';
+
+  @override
+  String get followedSeries => 'Gefolgte Serien';
+
+  @override
+  String get followedSeriesHint =>
+      'Über diese Serien wirst du informiert. Was genau, stellst du auf der Seite der Serie ein.';
+
+  @override
+  String get noFollowedSeries =>
+      'Du folgst noch keiner Serie. Tippe auf einer Serienseite auf „Folgen“ oder beginne einen Band zu lesen.';
+
+  @override
+  String get followOnRead => 'Beim Lesen folgen';
+
+  @override
+  String get followOnReadHint =>
+      'Wer einen Band zu lesen beginnt, folgt seiner Serie';
 }

@@ -84,6 +84,15 @@ mixin UnsupportedSeries implements Series {
   bool get hasCover => false;
 
   @override
+  SeriesFollow? get follow => null;
+
+  @override
+  Future<SeriesFollow> setFollow({bool? newVolumes, bool? releases}) => throw UnsupportedError('follow');
+
+  @override
+  Future<void> unfollow() async {}
+
+  @override
   Future<Uint8List?> cover({int? maxWidth, int? maxHeight}) async => null;
 
   @override

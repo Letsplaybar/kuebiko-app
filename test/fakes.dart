@@ -17,6 +17,13 @@ import 'package:version/version.dart';
 
 /// A Kuebiko server in memory. It records what the app sends in [calls].
 class FakeServer extends KuebikoClient {
+  /// The followed series, the latest last (#31).
+  final Map<FakeSeries, SeriesFollow> followed = {};
+  bool followOnRead = true;
+
+  @override
+  Follows get follows => FakeFollows(this);
+
   FakeServer({this.admin = true, Set<int> readOnly = const {}})
     : super(
         KuebikoConfig(
@@ -305,6 +312,24 @@ class FakeSeries extends KuebikoSeries {
   @override
   Future<SeriesDetails?> details() async => detailsData;
 
+  /// Following (#31): the server's list of followed series is kept in [FakeServer.followed].
+  @override
+  Future<SeriesFollow> setFollow({bool? newVolumes, bool? releases}) async {
+    final now = SeriesFollow(
+      newVolumes: newVolumes ?? follow?.newVolumes ?? true,
+      releases: releases ?? follow?.releases ?? true,
+    );
+    follow = now;
+    server.followed[this] = now;
+    return now;
+  }
+
+  @override
+  Future<void> unfollow() async {
+    follow = null;
+    server.followed.remove(this);
+  }
+
   @override
   Future<SeriesSuggestions?> suggestions() async => suggestionsData;
 
@@ -581,4 +606,22 @@ Future<void> tap(WidgetTester tester, Finder finder) async {
   await settle(tester);
   await tester.tap(finder);
   await settle(tester);
+}
+
+class FakeFollows extends Follows {
+  FakeFollows(this.server) : super(server.client);
+
+  final FakeServer server;
+
+  @override
+  Future<List<FollowedSeries>> list() async => [
+    for (final MapEntry(key: series, value: follow) in server.followed.entries.toList().reversed)
+      FollowedSeries(seriesId: int.parse(series.id), name: series.name, libraryId: series.library.id, follow: follow),
+  ];
+
+  @override
+  Future<bool> followOnRead() async => server.followOnRead;
+
+  @override
+  Future<void> setFollowOnRead(bool on) async => server.followOnRead = on;
 }

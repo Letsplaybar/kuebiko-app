@@ -2518,6 +2518,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You might also like'**
   String get youMightLike;
+
+  /// No description provided for @follow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get follow;
+
+  /// No description provided for @following.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get following;
+
+  /// No description provided for @unfollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow'**
+  String get unfollow;
+
+  /// No description provided for @followNewVolumes.
+  ///
+  /// In en, this message translates to:
+  /// **'New volumes on the server'**
+  String get followNewVolumes;
+
+  /// No description provided for @followReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'New releases in shops'**
+  String get followReleases;
+
+  /// No description provided for @followedSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'Followed series'**
+  String get followedSeries;
+
+  /// No description provided for @followedSeriesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You hear about these series. What exactly, you choose on the page of a series.'**
+  String get followedSeriesHint;
+
+  /// No description provided for @noFollowedSeries.
+  ///
+  /// In en, this message translates to:
+  /// **'You follow no series yet. Tap “Follow” on the page of a series or start reading a volume.'**
+  String get noFollowedSeries;
+
+  /// No description provided for @followOnRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow on reading'**
+  String get followOnRead;
+
+  /// No description provided for @followOnReadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting to read a volume follows its series'**
+  String get followOnReadHint;
 }
 
 class _AppLocalizationsDelegate

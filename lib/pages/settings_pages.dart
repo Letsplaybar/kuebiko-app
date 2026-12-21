@@ -70,6 +70,7 @@ class SettingsPage extends StatelessWidget {
             () => context.push('/settings/profile'),
           ),
           link(Icons.devices_outlined, l.devices, l.devicesHint, () => context.push('/settings/devices')),
+          const _FollowOnRead(),
         ],
         if (state.isAdmin) ...[
           heading(l.serverSettings),
@@ -652,6 +653,51 @@ class ConnectionsPage extends StatelessWidget {
           children: [...fields, Note(l.connectionsNote)],
         );
       },
+    );
+  }
+}
+
+/// Whether starting to read a volume follows its series (#31); on unless switched off.
+class _FollowOnRead extends StatefulWidget {
+  const _FollowOnRead();
+
+  @override
+  State<_FollowOnRead> createState() => _FollowOnReadState();
+}
+
+class _FollowOnReadState extends State<_FollowOnRead> {
+  bool? _on;
+
+  @override
+  void initState() {
+    super.initState();
+    AppScope.read(context).server?.follows.followOnRead().then((on) {
+      if (mounted) setState(() => _on = on);
+    }).catchError((_) {});
+  }
+
+  Future<void> _set(bool on) async {
+    final before = _on;
+    setState(() => _on = on);
+    try {
+      await AppScope.read(context).server!.follows.setFollowOnRead(on);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _on = before);
+      say(context, describeError(context.l10n, error));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      secondary: const Icon(Icons.bookmark_add_outlined),
+      title: Text(l.followOnRead),
+      subtitle: Text(l.followOnReadHint),
+      value: _on ?? true,
+      onChanged: _on == null ? null : _set,
     );
   }
 }

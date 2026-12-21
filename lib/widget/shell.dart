@@ -223,6 +223,7 @@ class SideMenu extends StatelessWidget {
             ),
           entry(Icons.home_outlined, l.home, '/'),
           if (state.hasLibraries) entry(Icons.local_library_outlined, l.libraries, '/libraries'),
+          if (state.server != null && state.hasSeries) entry(Icons.bookmarks_outlined, l.followedSeries, '/following'),
           if (!state.hasLibraries && state.hasSeries) entry(Icons.auto_stories_outlined, l.series, '/library/0/series'),
           if (state.hasLibraries) _Heading(l.pinned),
           ReorderableListView(

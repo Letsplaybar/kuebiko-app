@@ -1438,4 +1438,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get youMightLike => 'You might also like';
+
+  @override
+  String get follow => 'Follow';
+
+  @override
+  String get following => 'Following';
+
+  @override
+  String get unfollow => 'Unfollow';
+
+  @override
+  String get followNewVolumes => 'New volumes on the server';
+
+  @override
+  String get followReleases => 'New releases in shops';
+
+  @override
+  String get followedSeries => 'Followed series';
+
+  @override
+  String get followedSeriesHint =>
+      'You hear about these series. What exactly, you choose on the page of a series.';
+
+  @override
+  String get noFollowedSeries =>
+      'You follow no series yet. Tap “Follow” on the page of a series or start reading a volume.';
+
+  @override
+  String get followOnRead => 'Follow on reading';
+
+  @override
+  String get followOnReadHint => 'Starting to read a volume follows its series';
 }

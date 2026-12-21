@@ -437,5 +437,15 @@
       }
     }
   },
-  "youMightLike": "Das könnte auch passen"
+  "youMightLike": "Das könnte auch passen",
+  "follow": "Folgen",
+  "following": "Gefolgt",
+  "unfollow": "Nicht mehr folgen",
+  "followNewVolumes": "Neue Bände auf dem Server",
+  "followReleases": "Neuerscheinungen im Handel",
+  "followedSeries": "Gefolgte Serien",
+  "followedSeriesHint": "Über diese Serien wirst du informiert. Was genau, stellst du auf der Seite der Serie ein.",
+  "noFollowedSeries": "Du folgst noch keiner Serie. Tippe auf einer Serienseite auf „Folgen“ oder beginne einen Band zu lesen.",
+  "followOnRead": "Beim Lesen folgen",
+  "followOnReadHint": "Wer einen Band zu lesen beginnt, folgt seiner Serie"
 }
