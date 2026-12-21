@@ -1,9 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:kuebiko_client/kuebiko_client.dart';
-import '../../unsupported.dart';
 
+import '../../unsupported.dart';
 import '../../../services/ebook/book_part.dart';
+import '../../../services/ebook/html_book.dart';
 import '../../../services/ebook/html_reader.dart';
 import 'book.dart';
 import 'chapter.dart';

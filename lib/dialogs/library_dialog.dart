@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../data/app_state.dart';
-import '../data/models.dart';
+import '../data/app_scope.dart';
+import '../data/models/library.dart';
 import '../l10n.dart';
-import '../theme/kuebiko_theme.dart';
-import '../widget/feedback.dart';
-import '../widget/form_parts.dart';
+import '../theme/kuebiko_colors.dart';
+import '../widget/common/feedback.dart';
+import '../widget/common/busy_button.dart';
+import '../widget/common/loaded.dart';
+import '../widget/form/check.dart';
+import '../widget/form/app_field.dart';
+import '../widget/form/field_column.dart';
+import '../data/app_state.dart';
 
 /// Creates a library or changes one. On a server it belongs to a folder, a local one just has a name.
 class LibraryDialog extends StatefulWidget {

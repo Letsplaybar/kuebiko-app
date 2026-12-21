@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show BookMeta;
+import 'package:kuebiko_web_client/data/app_phase.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
-import 'package:kuebiko_web_client/services/client.dart';
+import 'package:kuebiko_web_client/services/client/client_service.dart';
 import 'package:kuebiko_web_client/services/storage/file_store_io.dart';
 import 'package:kuebiko_web_client/services/storage/storage.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';

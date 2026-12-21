@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../data/models.dart';
+import '../../data/models/book.dart';
 import '../../l10n.dart';
 import '../../services/reader/next_volume.dart';
-import '../cover.dart';
+import '../cover/cover.dart';
 
 /// Shown after the last page (#40): the next volume of the series with "Read on", or the way back to the series
 /// or the book. Nothing changes without a tap.

@@ -3,9 +3,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kuebiko_web_client/data/app_phase.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
-import 'package:kuebiko_web_client/pages/setup_page.dart';
-import 'package:kuebiko_web_client/services/client.dart';
+import 'package:kuebiko_web_client/pages/admin/setup_page.dart';
+import 'package:kuebiko_web_client/services/client/client_service.dart';
 
 import 'fakes.dart';
 

@@ -4,14 +4,14 @@ import 'dart:typed_data';
 
 import 'package:get_it/get_it.dart';
 import 'package:kuebiko_client/kuebiko_client.dart';
-import '../../unsupported.dart';
 import 'package:kuebiko_web_client/services/reader/reader_cache.dart';
 import 'package:kuebiko_web_client/cache/storage.dart';
 import 'package:kuebiko_web_client/services/reader/reading_progress.dart';
 import 'package:kuebiko_web_client/services/storage/storage.dart';
 import 'package:kuebiko_web_client/vendors/local/model/library.dart';
 
-import '../../../services/client.dart';
+import '../../unsupported.dart';
+import '../../../services/client/client_service.dart';
 
 class LocalBook with UnsupportedBook implements Book {
   LocalBook(this.name, this.library, this.id);

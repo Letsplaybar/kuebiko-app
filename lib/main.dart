@@ -6,7 +6,9 @@ import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
 import 'cache/storage.dart';
+import 'data/app_phase.dart';
 import 'data/app_state.dart';
+import 'data/app_scope.dart';
 import 'generated/i18n/app_localizations.dart';
 import 'router.dart';
 import 'services/reader/reader_cache.dart';

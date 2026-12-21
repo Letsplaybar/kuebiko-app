@@ -1,4 +1,4 @@
-import '../../data/models.dart';
+import '../../data/models/book.dart';
 
 /// What comes after a volume of a series (#40).
 class NextVolume {

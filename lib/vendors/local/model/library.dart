@@ -4,11 +4,12 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:kuebiko_client/kuebiko_client.dart';
-import '../../unsupported.dart';
 import 'package:kuebiko_web_client/exceptions/io/ebook_read.dart';
+
+import '../../unsupported.dart';
 import '../../../services/ebook/open_epub.dart';
 import '../../../cache/storage.dart';
-import '../../../services/client.dart';
+import '../../../services/client/client_service.dart';
 import '../../../services/storage/storage.dart';
 import '../../../vendors/local/model/book.dart';
 

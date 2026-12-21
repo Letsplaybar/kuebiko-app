@@ -3,6 +3,12 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../enum/page_side.dart';
+import 'page_fold.dart';
+import 'page_clip.dart';
+import 'page_shadows.dart';
+import 'page_curl.dart';
+import 'page_spine.dart';
+import 'page_crease.dart';
 
 /// Shows pages like a book: the paper curls, follows the finger and shows its back. With [spread]
 /// two pages lie side by side and a leaf turns over the spine.
@@ -243,7 +249,7 @@ class PageTurnerState extends State<PageTurner> with SingleTickerProviderStateMi
     Widget content = page == null ? const SizedBox.expand() : widget.builder(context, page);
     if (widget.rightToLeft) content = Transform.flip(flipX: true, child: content);
     if (widget.spread && _pictures && !alone) {
-      content = CustomPaint(foregroundPainter: _Crease(atRight: atLeft), child: content);
+      content = CustomPaint(foregroundPainter: PageCrease(atRight: atLeft), child: content);
     }
     return Stack(
       clipBehavior: Clip.none,
@@ -297,7 +303,7 @@ class PageTurnerState extends State<PageTurner> with SingleTickerProviderStateMi
     // below the moving leaf, which covers the middle of the book
     final spine = Positioned.fill(
       child: IgnorePointer(
-        child: CustomPaint(painter: _Spine(dark: widget.paper.computeLuminance() < .2)),
+        child: CustomPaint(painter: PageSpine(dark: widget.paper.computeLuminance() < .2)),
       ),
     );
     final layers = <Widget>[if (spread && !alone) at(0, _paperOf(before.first, leaf, atLeft: true))];
@@ -352,22 +358,22 @@ class PageTurnerState extends State<PageTurner> with SingleTickerProviderStateMi
         at(
           half,
           ClipPath(
-            clipper: _Clip(fold.flat),
+            clipper: PageClip(fold.flat),
             child: _paperOf(front, leaf, alone: alone, corner: area.topLeft),
           ),
           area,
         ),
         if (spread && !_pictures) spine,
-        at(half, IgnorePointer(child: CustomPaint(painter: _Shadows(fold))), area),
+        at(half, IgnorePointer(child: CustomPaint(painter: PageShadows(fold))), area),
         at(
           half,
           Transform(
             transform: fold.mirror,
-            child: ClipPath(clipper: _Clip(fold.lifted), child: back),
+            child: ClipPath(clipper: PageClip(fold.lifted), child: back),
           ),
           area,
         ),
-        at(half, IgnorePointer(child: CustomPaint(painter: _Curl(fold, widget.paper))), area),
+        at(half, IgnorePointer(child: CustomPaint(painter: PageCurl(fold, widget.paper))), area),
       ]);
     }
     _leafWidth = area.width;
@@ -376,205 +382,4 @@ class PageTurnerState extends State<PageTurner> with SingleTickerProviderStateMi
       child: Stack(clipBehavior: Clip.none, children: layers),
     );
   }
-}
-
-/// The geometry of a leaf whose corner is pulled over. The fold is the line in the middle between
-/// the corner and where it is now; the part beyond it lies mirrored on the rest.
-class PageFold {
-  PageFold(this.size, double progress, {bool fromTop = false}) {
-    final w = size.width, h = size.height;
-    final t = progress.clamp(.0001, 1.0);
-    final corner = Offset(w, fromTop ? 0 : h);
-    // the corner moves on a flat arc around the spine, so the paper never tears off there
-    final lift = w * .28 * sin(pi * t) * (fromTop ? 1 : -1);
-    final pulled = Offset(w * cos(pi * t), corner.dy + lift);
-
-    middle = (corner + pulled) / 2;
-    final way = corner - pulled;
-    normal = way / way.distance;
-
-    final page = [Offset.zero, Offset(w, 0), Offset(w, h), Offset(0, h)];
-    flat = _path(_cut(page, keepLifted: false));
-    final liftedPoints = _cut(page, keepLifted: true);
-    lifted = _path(liftedPoints);
-    flap = _path([for (final point in liftedPoints) reflect(point)]);
-
-    // p - 2 ((p - m) n) n
-    final nx = normal.dx, ny = normal.dy;
-    final d = middle.dx * nx + middle.dy * ny;
-    mirror = Matrix4.identity()
-      ..setEntry(0, 0, 1 - 2 * nx * nx)
-      ..setEntry(0, 1, -2 * nx * ny)
-      ..setEntry(1, 0, -2 * nx * ny)
-      ..setEntry(1, 1, 1 - 2 * ny * ny)
-      ..setEntry(0, 3, 2 * d * nx)
-      ..setEntry(1, 3, 2 * d * ny);
-  }
-
-  final Size size;
-
-  /// A point of the fold and the direction towards the pulled corner.
-  late final Offset middle;
-  late final Offset normal;
-
-  /// What still lies flat, what is lifted, and where the lifted part is now.
-  late final Path flat;
-  late final Path lifted;
-  late final Path flap;
-  late final Matrix4 mirror;
-
-  double _side(Offset p) => (p.dx - middle.dx) * normal.dx + (p.dy - middle.dy) * normal.dy;
-
-  Offset reflect(Offset p) => p - normal * (2 * _side(p));
-
-  List<Offset> _cut(List<Offset> polygon, {required bool keepLifted}) {
-    double inside(Offset p) => keepLifted ? _side(p) : -_side(p);
-    final result = <Offset>[];
-    for (var i = 0; i < polygon.length; i++) {
-      final a = polygon[i], b = polygon[(i + 1) % polygon.length];
-      final da = inside(a), db = inside(b);
-      if (da >= 0) result.add(a);
-      if ((da > 0 && db < 0) || (da < 0 && db > 0)) result.add(a + (b - a) * (da / (da - db)));
-    }
-    return result;
-  }
-
-  static Path _path(List<Offset> points) => points.length < 3 ? Path() : (Path()..addPolygon(points, true));
-}
-
-class _Clip extends CustomClipper<Path> {
-  const _Clip(this.path);
-
-  final Path path;
-
-  @override
-  Path getClip(Size size) => path;
-
-  @override
-  bool shouldReclip(_Clip old) => old.path != path;
-}
-
-/// What the lifted paper darkens: the page below it and the page it lies on.
-class _Shadows extends CustomPainter {
-  const _Shadows(this.fold);
-
-  final PageFold fold;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final reach = size.width * .12;
-    canvas.save();
-    canvas.clipPath(fold.lifted);
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = _along(fold.middle, fold.middle + fold.normal * reach, [
-          Colors.black.withValues(alpha: .34),
-          Colors.transparent,
-        ]),
-    );
-    canvas.restore();
-    canvas.drawPath(
-      fold.flap,
-      Paint()
-        ..color = Colors.black.withValues(alpha: .38)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, size.width * .025),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Shadows old) => old.fold != fold;
-}
-
-/// Light and shade on the back of the lifted paper, which make it look round at the fold.
-class _Curl extends CustomPainter {
-  const _Curl(this.fold, this.paper);
-
-  final PageFold fold;
-  final Color paper;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final dark = paper.computeLuminance() < .2;
-    final reach = size.width * .22;
-    canvas.save();
-    canvas.clipPath(fold.flap);
-    canvas.drawPaint(
-      Paint()
-        ..shader = _along(
-          fold.middle,
-          fold.middle - fold.normal * reach,
-          [
-            Colors.black.withValues(alpha: .26),
-            Colors.white.withValues(alpha: dark ? .10 : .42),
-            Colors.black.withValues(alpha: .07),
-            Colors.black.withValues(alpha: .03),
-          ],
-          const [0, .28, .7, 1],
-        ),
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_Curl old) => old.fold != fold || old.paper != paper;
-}
-
-/// The valley in the middle of an open book.
-class _Spine extends CustomPainter {
-  const _Spine({required this.dark});
-
-  final bool dark;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final middle = size.width / 2, reach = size.width * .05;
-    final shade = Colors.black.withValues(alpha: dark ? .45 : .20);
-    canvas.drawRect(
-      Rect.fromLTRB(middle - reach, 0, middle + reach, size.height),
-      Paint()
-        ..shader = _along(
-          Offset(middle - reach, 0),
-          Offset(middle + reach, 0),
-          [Colors.transparent, shade, Colors.transparent],
-          const [0, .5, 1],
-        ),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Spine old) => old.dark != dark;
-}
-
-/// The inner edge of a picture that is bound into a book.
-class _Crease extends CustomPainter {
-  const _Crease({required this.atRight});
-
-  final bool atRight;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final reach = size.width * .06;
-    final edge = atRight ? size.width : 0.0;
-    final inside = atRight ? edge - reach : reach;
-    canvas.drawRect(
-      Rect.fromLTRB(min(edge, inside), 0, max(edge, inside), size.height),
-      Paint()
-        ..shader = _along(Offset(edge, 0), Offset(inside, 0), [
-          Colors.black.withValues(alpha: .22),
-          Colors.transparent,
-        ]),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Crease old) => old.atRight != atRight;
-}
-
-Shader _along(Offset from, Offset to, List<Color> colors, [List<double>? stops]) {
-  // an alignment gradient needs a box; this one runs exactly between two points
-  final box = Rect.fromPoints(from, to).inflate(1);
-  Alignment at(Offset p) =>
-      Alignment((p.dx - box.center.dx) / (box.width / 2), (p.dy - box.center.dy) / (box.height / 2));
-  return LinearGradient(begin: at(from), end: at(to), colors: colors, stops: stops).createShader(box);
 }

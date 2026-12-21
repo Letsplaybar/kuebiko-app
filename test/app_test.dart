@@ -2,24 +2,36 @@ import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, KuebikoNotification, MissingVolume, Release, ReleaseVolume, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
 import 'package:go_router/go_router.dart';
-import 'package:kuebiko_web_client/pages/reader_page.dart';
+import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, KuebikoNotification, MissingVolume, Release, ReleaseVolume, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
+import 'package:kuebiko_web_client/pages/reader/reader_page.dart';
+import 'package:kuebiko_web_client/data/app_phase.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
-import 'package:kuebiko_web_client/data/models.dart';
-import 'package:kuebiko_web_client/widget/book_card.dart';
-import 'package:kuebiko_web_client/widget/cover.dart';
-import 'package:kuebiko_web_client/widget/poster_grid.dart';
-import 'package:kuebiko_web_client/widget/letter_grid.dart';
-import 'package:kuebiko_web_client/pages/library_page.dart';
-import 'package:kuebiko_web_client/pages/author_page.dart';
-import 'package:kuebiko_web_client/pages/terms_page.dart';
-import 'package:kuebiko_web_client/widget/series_card.dart';
-import 'package:kuebiko_web_client/widget/shelf.dart';
-import 'package:kuebiko_web_client/widget/series_sections.dart';
-import 'package:kuebiko_web_client/widget/missing_volumes.dart';
-
-import 'package:kuebiko_web_client/services/client.dart';
+import 'package:kuebiko_web_client/data/app_scope.dart';
+import 'package:kuebiko_web_client/data/models/book_sort.dart';
+import 'package:kuebiko_web_client/data/models/book_field.dart';
+import 'package:kuebiko_web_client/data/models/series.dart';
+import 'package:kuebiko_web_client/data/models/book.dart';
+import 'package:kuebiko_web_client/widget/book/book_card.dart';
+import 'package:kuebiko_web_client/widget/cover/cover.dart';
+import 'package:kuebiko_web_client/widget/cover/reading_bar.dart';
+import 'package:kuebiko_web_client/widget/cover/finished_mark.dart';
+import 'package:kuebiko_web_client/widget/library/sliver_poster_grid.dart';
+import 'package:kuebiko_web_client/widget/library/sorted_books.dart';
+import 'package:kuebiko_web_client/widget/library/letter_grid.dart';
+import 'package:kuebiko_web_client/widget/library/letter_bar.dart';
+import 'package:kuebiko_web_client/pages/library/library_page.dart';
+import 'package:kuebiko_web_client/pages/author/author_page_utils.dart';
+import 'package:kuebiko_web_client/pages/author/author_picture.dart';
+import 'package:kuebiko_web_client/pages/author/work_tile.dart';
+import 'package:kuebiko_web_client/pages/library/term_links.dart';
+import 'package:kuebiko_web_client/pages/library/terms_page.dart';
+import 'package:kuebiko_web_client/widget/series/series_card.dart';
+import 'package:kuebiko_web_client/widget/library/shelf.dart';
+import 'package:kuebiko_web_client/widget/series/section_row.dart';
+import 'package:kuebiko_web_client/widget/series/loaded_picture.dart';
+import 'package:kuebiko_web_client/widget/series/shop_colors.dart';
+import 'package:kuebiko_web_client/services/client/client_service.dart';
 import 'package:kuebiko_web_client/services/passkey/passkey.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -1014,6 +1026,7 @@ void main() {
     await tap(tester, find.widgetWithText(CheckboxListTile, 'Manga'));
     expect(tester.widget<FilterChip>(find.widgetWithText(FilterChip, 'Hochladen').last).selected, isFalse);
   });
+
 
   testWidgets('devices and profile', (tester) async {
     await open(tester, '/settings/devices');

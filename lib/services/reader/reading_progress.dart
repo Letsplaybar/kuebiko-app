@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:kuebiko_client/kuebiko_client.dart';
 
 import '../../cache/storage.dart';
-import '../client.dart';
+import '../client/client_service.dart';
 
 /// The reading position of the books.
 ///

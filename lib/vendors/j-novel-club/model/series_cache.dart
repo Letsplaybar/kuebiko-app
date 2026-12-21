@@ -1,5 +1,6 @@
 import 'package:kuebiko_client/kuebiko_client.dart';
-import 'package:kuebiko_web_client/services/client.dart';
+
+import '../../../services/client/client_service.dart';
 
 class JNovelClubSeriesCache implements SeriesCache {
   final List<Series> _elements = [];

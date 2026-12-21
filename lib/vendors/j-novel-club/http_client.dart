@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import '../../cache/storage.dart';
-import '../../services/client.dart';
+import '../../services/client/client_service.dart';
 import 'exceptions/invalid_credentials.dart';
 import 'exceptions/missing_credentials.dart';
 import 'model/client.dart';

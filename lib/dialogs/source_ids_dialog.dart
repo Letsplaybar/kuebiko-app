@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
-import '../data/models.dart';
+import '../data/models/series.dart';
 import '../l10n.dart';
-import '../theme/kuebiko_theme.dart';
-import '../widget/feedback.dart';
-import '../widget/form_parts.dart';
+import '../theme/kuebiko_colors.dart';
+import '../widget/common/feedback.dart';
+import '../widget/common/busy_button.dart';
+import '../widget/form/field_column.dart';
 
 /// Admin: the ids of a series at AniList, MangaBaka and aniSearch (#29). A changed field is sent, an empty one
 /// removes the match. The lock right in the field shows whether the id was set by hand; the server keeps those.

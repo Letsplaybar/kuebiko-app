@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show BookType;
 
-import '../data/app_state.dart';
-import '../data/models.dart';
+import '../data/app_scope.dart';
+import '../data/models/book_field.dart';
+import '../data/models/series.dart';
+import '../data/models/book.dart';
 import '../generated/i18n/app_localizations.dart';
 import '../l10n.dart';
-import '../theme/kuebiko_theme.dart';
-import '../widget/feedback.dart';
+import '../theme/kuebiko_colors.dart';
+import '../widget/common/feedback.dart';
+import '../widget/common/busy_button.dart';
+import '../data/app_state.dart';
 
 String fieldLabel(AppLocalizations l, BookField field) => switch (field) {
   BookField.name => l.title,

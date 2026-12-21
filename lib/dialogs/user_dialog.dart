@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show User;
 
-import '../data/app_state.dart';
+import '../data/app_scope.dart';
 import '../l10n.dart';
-import '../widget/feedback.dart';
-import '../widget/form_parts.dart';
+import '../widget/common/feedback.dart';
+import '../widget/common/busy_button.dart';
+import '../widget/form/check.dart';
+import '../widget/form/app_field.dart';
+import '../widget/form/field_column.dart';
+import '../data/app_state.dart';
 
 /// Creates a user or changes one. Pops `true` if something changed.
 class UserDialog extends StatefulWidget {

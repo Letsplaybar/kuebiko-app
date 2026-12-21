@@ -16,10 +16,6 @@ import '../../pages/reader/content/single_part_paragraph.dart';
 import 'code_font.dart';
 import 'reader_interface.dart';
 
-/// Books which are delivered as html document instead of an epub.
-/// Each chapter is a <section data-title="..."> element in the body of the document.
-abstract interface class HtmlBook implements Book {}
-
 class HtmlReader implements Reader {
   @override
   Map<String, PageSide> get pageSides => const {};

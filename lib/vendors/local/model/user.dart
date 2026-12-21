@@ -1,10 +1,11 @@
 import 'dart:convert';
 
 import 'package:kuebiko_client/kuebiko_client.dart';
-import '../../unsupported.dart';
 import 'package:kuebiko_web_client/cache/storage.dart';
 import 'package:kuebiko_web_client/services/reader/reading_progress.dart';
-import 'package:kuebiko_web_client/services/client.dart';
+
+import '../../unsupported.dart';
+import '../../../services/client/client_service.dart';
 
 class LocalUser with UnsupportedUser implements User {
   @override

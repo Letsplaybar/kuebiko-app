@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show Formats;
 import 'package:kuebiko_web_client/services/ebook/ebook.dart';
 import 'package:kuebiko_web_client/services/ebook/open_epub.dart';
+import 'package:kuebiko_web_client/data/app_state.dart';
 
 import 'fakes.dart';
 

@@ -1,25 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'data/app_phase.dart';
 import 'data/app_state.dart';
-import 'data/models.dart';
+import 'data/app_scope.dart';
+import 'data/models/book_sort.dart';
 import 'l10n.dart';
-import 'pages/admin_pages.dart';
-import 'pages/following_page.dart';
-import 'pages/two_factor_page.dart';
-import 'pages/author_page.dart';
-import 'pages/auth_pages.dart';
-import 'pages/book_page.dart';
-import 'pages/home_page.dart';
-import 'pages/libraries_page.dart';
-import 'pages/library_page.dart';
+import 'pages/admin/tasks_page.dart';
+import 'pages/admin/users_page.dart';
+import 'pages/series/following_page.dart';
+import 'pages/auth/two_factor_page.dart';
+import 'pages/author/author_page.dart';
+import 'pages/auth/login_page.dart';
+import 'pages/auth/forgot_password_page.dart';
+import 'pages/auth/account_provider.dart';
+import 'pages/auth/add_provider_page.dart';
+import 'pages/auth/servers_page.dart';
+import 'pages/book/book_page.dart';
+import 'pages/library/home_page.dart';
+import 'pages/library/libraries_page.dart';
+import 'pages/library/library_tab.dart';
+import 'pages/library/library_page.dart';
 import 'pages/message_page.dart';
-import 'pages/reader_page.dart';
-import 'pages/search_page.dart';
-import 'pages/series_page.dart';
-import 'pages/settings_pages.dart';
-import 'pages/setup_page.dart';
-import 'widget/shell.dart';
+import 'pages/reader/reader_page.dart';
+import 'pages/library/search_page.dart';
+import 'pages/series/series_page.dart';
+import 'pages/settings/general_settings_page.dart';
+import 'pages/settings/settings_page.dart';
+import 'pages/settings/reader_settings_page.dart';
+import 'pages/settings/profile_page.dart';
+import 'pages/settings/devices_page.dart';
+import 'pages/settings/metadata_settings_page.dart';
+import 'pages/settings/mail_settings_page.dart';
+import 'pages/settings/connections_page.dart';
+import 'pages/admin/setup_page.dart';
+import 'widget/shell/shell.dart';
 
 /// Every page has its own address, so links and reloads work in the browser.
 GoRouter createRouter(AppState app, {String? initialLocation}) {

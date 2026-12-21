@@ -11,9 +11,3 @@ abstract interface class BookPart implements Book {
   /// null if the provider doesn't publish a release date
   DateTime? get releaseDate;
 }
-
-/// Books which are split up in parts that can be read separately.
-abstract interface class PartedBook implements Book {
-  /// the parts in reading order
-  Future<List<BookPart>> parts();
-}

@@ -10,25 +10,31 @@ import 'package:version/version.dart';
 
 import '../cache/storage.dart';
 import '../services/storage/limited.dart';
-import '../services/client.dart';
-import '../services/ebook/book_part.dart';
+import '../services/client/client_feature.dart';
+import '../services/client/client_service.dart';
+import '../services/ebook/parted_book.dart';
 import '../services/reader/reading_progress.dart';
 import '../services/storage/storage.dart';
 import '../vendors/local/model/client.dart';
 import 'browser.dart';
-import 'models.dart';
+import 'models/book_sort.dart';
+import 'models/book_field.dart';
+import 'models/library.dart';
+import 'models/series.dart';
+import 'models/book.dart';
+import 'models/job_info.dart';
+import 'models/connection.dart';
+import 'models/mail_settings.dart';
+import 'app_phase.dart';
+import 'conversion_failed.dart';
 
-enum AppPhase {
-  /// Reading what is stored on this device.
-  starting,
-
-  /// The server of the web app has to be set up first.
-  setup,
-
-  /// No client is chosen. In the web app that means: log in.
-  signedOut,
-  ready,
-}
+part 'app_state_details.dart';
+part 'app_state_pins.dart';
+part 'app_state_books.dart';
+part 'app_state_series.dart';
+part 'app_state_notifications.dart';
+part 'app_state_libraries.dart';
+part 'app_state_admin.dart';
 
 /// Everything the pages read, for the client that is chosen at the moment.
 class AppState extends ChangeNotifier {
@@ -531,123 +537,9 @@ class AppState extends ChangeNotifier {
     _changed();
   }
 
-  /// Books of a series in the order of the volumes.
-  Future<List<Book>> loadBooksOf(Series series, {bool again = false}) async {
-    if (series.books != null && !again) return series.books!;
-    final sources = await series.source.books(
-      client is api.KuebikoClient ? api.BookSorting.number : api.BookSorting.name,
-      api.SortingDirection.asc,
-    );
-    final library = this.library(series.libraryId)!;
-    final found = <Book>[];
-    for (final (index, source) in sources.indexed) {
-      final book = _register(source, library)..seriesId = series.id;
-      if (server == null) book.ranks.putIfAbsent(BookSort.number, () => index);
-      found.add(book);
-    }
-    series.books = found;
-    _changed();
-    return found;
-  }
-
-  /// The parts are books themselves, with ids of their own.
-  Future<List<Book>> partsOf(Book book) async {
-    final source = book.source;
-    if (source is! PartedBook) return const [];
-    final library = this.library(book.libraryId)!;
-    return [for (final part in await source.parts()) _register(part, library)..seriesId = book.seriesId];
-  }
-
-  // -------------------------------------------------------------------------- details and covers
-
   final List<(Book, Completer<void>)> _waiting = [];
   final Map<int, Future<void>> _loadingDetails = {};
   int _running = 0;
-
-  /// Metadata and progress of a book. A page full of covers asks for many at once; a few run at a time.
-  Future<void> loadDetails(Book book, {bool again = false}) {
-    if (book.hasDetails && !again) return Future.value();
-    return _loadingDetails[book.id] ??= () {
-      final completer = Completer<void>();
-      _waiting.add((book, completer));
-      _work();
-      // without a block the callback would return, and wait for, this future itself
-      return completer.future.whenComplete(() {
-        _loadingDetails.remove(book.id);
-      });
-    }();
-  }
-
-  void _work() {
-    while (_running < 6 && _waiting.isNotEmpty) {
-      final (book, completer) = _waiting.removeAt(0);
-      _running++;
-      _fetchDetails(book).then(completer.complete, onError: completer.completeError).whenComplete(() {
-        _running--;
-        _work();
-      });
-    }
-  }
-
-  Future<void> _fetchDetails(Book book) async {
-    final data = await book.source.metadata();
-    api.Progress? read;
-    try {
-      read = server == null ? await progress.local(book.source) : await book.source.getProgress();
-    } catch (_) {
-      // without a position the cover just has no bar
-    }
-    List<String> list(dynamic value) => value is List
-        ? value.map((e) => e.toString()).toList()
-        : value == null || value == ''
-        ? []
-        : value.toString().split(',').map((e) => e.trim()).toList();
-    String text(String key) => data[key]?.toString() ?? '';
-    book
-      ..author = text('author')
-      ..number = num.tryParse(text('number_of_volume'))
-      ..type = api.BookType.fromValue(data['type'])
-      ..publisher = text('publisher')
-      ..language = text('language') == 'und' ? '' : text('language')
-      ..ageRating = text('age_rating')
-      ..isbn = text('isbn').trim()
-      ..description = text('description')
-      ..genres = list(data['genre'])
-      ..tags = list(data['tag'])
-      ..released = DateTime.tryParse(text('release_date'))
-      ..locked = {for (final name in list(data['locked'])) ?BookField.of(name)}
-      ..seriesId = data['series'] is api.Series ? int.tryParse((data['series'] as api.Series).id) : book.seriesId
-      ..page = read?.currentPage ?? 0
-      ..maxPage = read?.maxPage ?? 0
-      ..isStored = await _storage.ebookIsDownloaded(book.source)
-      ..hasDetails = true;
-    _changed();
-  }
-
-  void _copyDetails(Book from, Book to) {
-    to
-      ..cover = from.cover
-      ..formats = {...from.formats, ...to.formats}
-      ..isStored = from.isStored;
-    if (!from.hasDetails) return;
-    to
-      ..hasDetails = true
-      ..author = from.author
-      ..number = from.number
-      ..type = from.type
-      ..publisher = from.publisher
-      ..language = from.language
-      ..ageRating = from.ageRating
-      ..isbn = from.isbn
-      ..description = from.description
-      ..genres = from.genres
-      ..tags = from.tags
-      ..released = from.released
-      ..locked = from.locked
-      ..seriesId = from.seriesId
-      ..page = from.page
-      ..maxPage = from.maxPage;
-  }
 
   bool _scheduled = false;
 
@@ -661,6 +553,9 @@ class AppState extends ChangeNotifier {
     });
   }
 
+  /// For the extensions in the part files, which may not call notifyListeners themselves.
+  void _notify() => notifyListeners();
+
   bool _disposed = false;
 
   @override
@@ -669,219 +564,15 @@ class AppState extends ChangeNotifier {
     super.dispose();
   }
 
-  Future<Uint8List?> coverOf(Book book) => book.cover ??= () async {
-    try {
-      return server == null ? await _storage.getCover(book.source) : await book.source.cover(maxWidth: 480);
-    } catch (_) {
-      return null; // the page draws one
-    }
-  }();
-
-  /// The cover of the first volume, from the server; `null` lets the card show its first loaded volume.
-  Future<Uint8List?> seriesCoverOf(Series series) => series.cover ??= () async {
-    try {
-      return await series.source.cover(maxWidth: 480);
-    } catch (_) {
-      return null;
-    }
-  }();
-
-  // ------------------------------------------------------------------------- pins and appearance
-
   String get _pinKey => 'design.pinned.$clientName';
-
-  Future<void> _loadPins() async {
-    final stored = await storage.read(key: _pinKey);
-    final ids = stored == null ? null : (jsonDecode(stored) as List).whereType<int>().toList();
-    _pinned = ids ?? libraries.take(5).map((l) => l.id).toList();
-  }
-
-  void _pinsChanged() {
-    notifyListeners();
-    storage.write(key: _pinKey, value: jsonEncode(_pinned));
-  }
-
-  void togglePin(Library library) {
-    if (!_pinned.remove(library.id)) _pinned.add(library.id);
-    _pinsChanged();
-  }
-
-  /// Moves a library in the side menu to [index] of the list without it.
-  void movePinned(Library library, int index) {
-    _pinned.remove(library.id);
-    _pinned.insert(index.clamp(0, _pinned.length), library.id);
-    _pinsChanged();
-  }
-
-  void setThemeMode(ThemeMode mode) {
-    themeMode = mode;
-    notifyListeners();
-    storage.write(key: _themeKey, value: mode == ThemeMode.dark ? 'dark' : 'light');
-  }
-
-  // ----------------------------------------------------------------------------- books: read, get
-
-  /// Loads a book onto this device. A format other than EPUB is converted on the server first.
-  Stream<double?> store(Book book) async* {
-    if (book.isStored || await _storage.ebookIsDownloaded(book.source)) {
-      book.isStored = true;
-      return;
-    }
-    if (server != null && !book.formats.contains(api.Formats.epub)) {
-      yield null;
-      await convert(book, api.Formats.epub);
-    }
-    yield 0;
-    yield* _storage.downloadEbook(book.source);
-    book.isStored = true;
-    _changed();
-  }
-
-  Future<void> removeFromDevice(Book book) async {
-    await _storage.deleteEbook(book.source);
-    book.isStored = false;
-    notifyListeners();
-  }
-
-  /// The reader calls this on every page.
-  Future<void> savePosition(Book book, int position, int total) async {
-    final saved = await progress.save(book.source, position, total, serverMaxPage: server == null ? 0 : book.maxPage);
-    book
-      ..page = saved.currentPage
-      ..maxPage = saved.maxPage
-      ..listedAsFinished = false
-      ..listedAsReading = false;
-    final id = book.id;
-    _reading.remove(id);
-    _finished.remove(id);
-    _unread.remove(id);
-    (book.isFinished
-            ? _finished
-            : book.isReading
-            ? _reading
-            : _unread)
-        .insert(0, id);
-    _changed();
-  }
-
-  /// Saves the file of a book where the user wants it; a browser puts it into its downloads.
-  /// The file goes to the disk piece by piece where the platform can do that (#68); only a browser needs it whole.
-  Future<bool> download(Book book, api.Formats format) async {
-    final file = await book.source.download(format);
-    final name = file.filename ?? '${book.name}.${format.name}';
-    if (FilePicker.supportsSaveFileFromStream) {
-      final saved = await FilePicker.saveFileFromStream(
-        fileName: name,
-        data: file.stream.map((chunk) => chunk is Uint8List ? chunk : Uint8List.fromList(chunk)),
-      );
-      return web || saved != null;
-    }
-    final bytes = BytesBuilder(copy: false);
-    await file.stream.forEach(bytes.add);
-    final saved = await FilePicker.saveFile(fileName: name, bytes: bytes.takeBytes());
-    return web || saved != null;
-  }
-
-  /// Starts a conversion and waits for it.
-  Future<void> convert(Book book, api.Formats format) async {
-    var conversion = await book.source.startConversion(format);
-    unawaited(loadTasks().catchError((_) {}));
-    while (conversion.status?.isFinished != true) {
-      await Future<void>.delayed(pollInterval);
-      conversion = await book.source.conversionStatus(conversion.convertId!);
-    }
-    if (conversion.status != api.JobStatus.completed) {
-      throw ConversionFailed(conversion.error);
-    }
-    book.formats.add(format);
-    unawaited(loadTasks().catchError((_) {}));
-    _changed();
-  }
 
   /// Time between two questions about a running job; tests shorten it.
   static Duration pollInterval = const Duration(seconds: 2);
 
   // --------------------------------------------------------------------------- books: administration
 
-  Future<void> saveMetadata(
-    Book book, {
-    required String name,
-    required String author,
-    required int? seriesId,
-    required num? number,
-    required api.BookType? type,
-    required String publisher,
-    required String language,
-    required String ageRating,
-    required String description,
-    required List<String> genres,
-    required List<String> tags,
-    required DateTime? released,
-    required Set<BookField> locked,
-    String? isbn,
-  }) async {
-    await book.source.update(
-      name: name,
-      author: author,
-      series: seriesId,
-      numberOfVolume: number,
-      type: type,
-      publisher: publisher,
-      language: language.isEmpty ? null : language,
-      ageRating: ageRating,
-      description: description,
-      genre: genres,
-      tag: tags,
-      releaseDate: released,
-      isbn: isbn,
-      locked: [for (final field in locked) field.api],
-    );
-    final oldSeries = book.seriesId;
-    await loadDetails(book, again: true);
-    for (final id in {oldSeries, book.seriesId}) {
-      _series[id]?.books = null;
-    }
-    notifyListeners();
-  }
-
-  Future<void> renewMetadataOf(Book book) async {
-    await book.source.renewMetadata();
-    await loadTasks();
-  }
-
-  /// Deletes a book on the server, or a local one with everything that belongs to it.
-  Future<void> deleteBook(Book book) async {
-    await book.source.delete();
-    if (client is! LocalClient && await _storage.ebookIsDownloaded(book.source)) {
-      await _storage.deleteEbook(book.source);
-    }
-    _books.remove(book.id);
-    for (final list in [_reading, _unread, _finished]) {
-      list.remove(book.id);
-    }
-    _series[book.seriesId]?.books?.remove(book);
-    notifyListeners();
-  }
-
-  // --------------------------------------------------------------------------------------- following (#31)
-
   /// Counts changes of follows, so that the list of followed series loads again.
   int followChanges = 0;
-
-  /// Follows the series; again changes what to hear about.
-  Future<void> follow(Series series, {bool? newVolumes, bool? releases}) async {
-    await series.source.setFollow(newVolumes: newVolumes, releases: releases);
-    followChanges++;
-    notifyListeners();
-  }
-
-  Future<void> unfollow(Series series) async {
-    await series.source.unfollow();
-    followChanges++;
-    notifyListeners();
-  }
-
-  // ----------------------------------------------------------------------------------- notifications (#19)
 
   /// What the user is told, the latest first; null until loaded, and without a Kuebiko server.
   List<api.KuebikoNotification>? notifications;
@@ -889,295 +580,7 @@ class AppState extends ChangeNotifier {
   /// How many of them are unread.
   int unreadNotifications = 0;
 
-  /// Loads the list and the number again; quiet when the server is not reachable or has none.
-  Future<void> loadNotifications() async {
-    final server = this.server;
-    if (server == null) return;
-    try {
-      final list = await server.notifications.list();
-      notifications = list.notifications;
-      unreadNotifications = list.unread;
-      notifyListeners();
-    } catch (_) {
-      // the bell stays as it was
-    }
-  }
-
-  Future<void> markNotificationRead(api.KuebikoNotification notification) async {
-    if (notification.read) return;
-    final unread = await server!.notifications.markRead(notification.id);
-    notifications = [for (final n in notifications ?? <api.KuebikoNotification>[]) n.id == notification.id ? n.asRead() : n];
-    unreadNotifications = unread;
-    notifyListeners();
-  }
-
-  Future<void> markAllNotificationsRead() async {
-    await server!.notifications.markAllRead();
-    notifications = [for (final n in notifications ?? <api.KuebikoNotification>[]) n.asRead()];
-    unreadNotifications = 0;
-    notifyListeners();
-  }
-
-  Future<void> deleteNotification(api.KuebikoNotification notification) async {
-    final unread = await server!.notifications.delete(notification.id);
-    notifications = [for (final n in notifications ?? <api.KuebikoNotification>[]) if (n.id != notification.id) n];
-    unreadNotifications = unread;
-    notifyListeners();
-  }
-
-  Future<void> deleteAllNotifications() async {
-    await server!.notifications.deleteAll();
-    notifications = [];
-    unreadNotifications = 0;
-    notifyListeners();
-  }
-
-  /// Has the server load the details of the series again (#74); they come in the background.
-  Future<void> refreshSeriesMetadata(Series series) async {
-    final source = series.source;
-    if (source is api.KuebikoSeries) await source.refreshMetadata();
-  }
-
-  /// Deletes a series on the server with its books and their files (#43).
-  Future<void> deleteSeries(Series series) async {
-    final books = series.books ?? await loadBooksOf(series, again: true);
-    await series.source.delete();
-    _series.remove(series.id);
-    for (final book in books) {
-      _books.remove(book.id);
-      _reading.remove(book.id);
-      _finished.remove(book.id);
-      _unread.remove(book.id);
-    }
-    notifyListeners();
-  }
-
-  /// Saves the metadata of a series and exactly the given locks (#43). A new name also moves the folder of its
-  /// volumes on the server, so their details are loaded again.
-  Future<void> saveSeries(
-    Series series, {
-    required String name,
-    required String author,
-    required int? volumes,
-    required api.BookType? type,
-    required String language,
-    required String publisher,
-    required String ageRating,
-    required List<String> genres,
-    required String description,
-    required Set<BookField> locked,
-  }) async {
-    final source = series.source
-      ..name = name
-      ..author = author.isEmpty ? null : author
-      ..numberOfVolumes = volumes
-      ..bookType = type
-      ..language = language
-      ..publisher = publisher
-      ..ageRatingText = ageRating.isEmpty ? null : ageRating
-      ..genres = genres
-      ..description = description
-      ..locked = [for (final field in locked) field.api];
-    await source.update();
-    for (final book in series.books ?? const <Book>[]) {
-      unawaited(loadDetails(book, again: true).catchError((_) {}));
-    }
-    notifyListeners();
-  }
-
-  // --------------------------------------------------------------------------------------- libraries
-
-  Future<void> upload(List<PlatformFile> files, Library library) async {
-    final jobs = [for (final file in files) JobInfo(title: file.name, library: library.name)];
-    uploads.insertAll(0, jobs);
-    notifyListeners();
-    // several at once (#45), but not too many: a browser holds every file it sends in memory
-    await runLimited([for (final (index, file) in files.indexed) (file, jobs[index])], kIsWeb ? 2 : 3, (item) async {
-      final (file, job) = item;
-      try {
-        final upload = await _storage.uploadEbook(file, library: library.source);
-        job.progress = 0;
-        upload.stream.listen((percent) {
-          job.progress = percent / 100;
-          _changed();
-        }, onError: (_) {});
-        // from here on the import is a task of the server
-        await (upload.task ?? upload.book);
-        uploads.remove(job);
-        unawaited(upload.book.then((_) => load(), onError: (_) => loadTasks()));
-      } catch (error) {
-        job.error = error.toString();
-      }
-      notifyListeners();
-    });
-    unawaited(loadTasks().catchError((_) {}));
-  }
-
-  void dismiss(JobInfo upload) {
-    uploads.remove(upload);
-    notifyListeners();
-  }
-
-  Future<List<String>> folders() async =>
-      (await client!.getFolderContent()).where((name) => !name.startsWith('.')).toList();
-
-  Future<void> createFolder(String path) => client!.createFolder(path);
-
-  Future<void> addLibrary(String name, String path, {bool fetchDetails = false, bool adultContent = false}) async {
-    await client!.createLibrary(name, path, fetchDetails: fetchDetails, adultContent: adultContent);
-    final known = {for (final library in libraries) library.id};
-    await load();
-    for (final library in libraries) {
-      if (!known.contains(library.id) && !isPinned(library)) togglePin(library);
-    }
-  }
-
-  Future<void> updateLibrary(
-    Library library,
-    String name,
-    String path, {
-    bool? fetchDetails,
-    bool? adultContent,
-  }) async {
-    library.source!
-      ..name = name
-      ..path = path
-      ..fetchDetails = fetchDetails ?? library.source!.fetchDetails
-      ..adultContent = adultContent ?? library.source!.adultContent;
-    await library.source!.update();
-    library.name = name;
-    notifyListeners();
-  }
-
-  Future<void> removeLibrary(Library library) async {
-    await library.source!.delete();
-    _pinned.remove(library.id);
-    await load();
-  }
-
-  Future<void> scan(Library library) async {
-    await library.source!.scan();
-    await loadTasks();
-  }
-
-  Future<void> renewMetadata(Library library) async {
-    await library.source!.renewMetadata();
-    await loadTasks();
-  }
-
-  // -------------------------------------------------------------------------------- tasks and reviews
-
-  /// The jobs of the server. Finished conversions tell which formats a book has.
-  Future<void> loadTasks() async {
-    final server = this.server;
-    if (server == null) return;
-    final generation = _generation;
-    final running = tasks.where((t) => t.status?.isActive ?? false).map((t) => t.id).toSet();
-    final found = await server.getSettings().tasks(state: api.TaskState.all, limit: 100);
-    final open = isAdmin ? await server.getSettings().reviews() : const <api.Review>[];
-    if (generation != _generation) return;
-    tasks = found;
-    reviews = open;
-    for (final task in found) {
-      if (task.type != api.JobType.convert || task.status != api.JobStatus.completed) continue;
-      final format = bookFormats.where((f) => f.name == task.format).firstOrNull;
-      if (format != null) _books[task.book]?.formats.add(format);
-    }
-    notifyListeners();
-    // an import or a scan may have brought new books
-    final done = found.where((t) => running.contains(t.id) && t.status == api.JobStatus.completed);
-    if (done.any((t) => t.type != api.JobType.convert)) {
-      for (final book in books) {
-        book.hasDetails = false;
-      }
-      await load();
-    }
-  }
-
-  List<JobInfo> get jobs => [
-    ...uploads,
-    for (final task in tasks)
-      if (task.status != api.JobStatus.needsReview)
-        JobInfo(
-          title: _books[task.book]?.name ?? task.filename ?? library(task.library ?? -1)?.name ?? '',
-          type: task.type,
-          format: task.format,
-          status: task.status,
-          library: library(task.library ?? -1)?.name,
-          progress: task.status == api.JobStatus.running ? (task.progress ?? 0) / 100 : null,
-          error: task.error,
-          taskId: task.id,
-        ),
-  ];
-
-  Future<void> retry(JobInfo job) async {
-    await server!.getSettings().retryTask(job.taskId!);
-    await loadTasks();
-  }
-
-  Future<void> decide(api.Review review, {int? candidate, api.PdfMode? pdfMode, bool reject = false}) async {
-    await server!.getSettings().decideReview(
-      review.id,
-      reject ? api.ReviewAction.reject : api.ReviewAction.retry,
-      candidate: candidate,
-      pdfMode: pdfMode,
-    );
-    await loadTasks();
-  }
-
-  // ------------------------------------------------------------------------- users and settings
-
-  Future<List<api.User>> users() => client!.getUsers();
-
-  Future<void> createUser({
-    required String name,
-    required String email,
-    required String password,
-    required bool admin,
-    List<int> libraries = const [],
-    List<int> uploads = const [],
-  }) => client!.createUser(email, name, password, [
-    admin ? api.User.roleAdmin : api.User.roleUser,
-  ], null, null, libraries, uploads);
-
-  Future<void> updateUser(
-    api.User user, {
-    String? name,
-    String? email,
-    String? password,
-    bool? admin,
-    List<int>? libraries,
-    List<int>? uploads,
-  }) async {
-    if (libraries != null && !_sameIds(libraries, user.libraryIds)) user.libraryIds = libraries;
-    if (uploads != null && !_sameIds(uploads, user.uploadLibraryIds)) user.uploadLibraryIds = uploads;
-    if (name != null && name != user.name) user.name = name;
-    if (email != null && email != user.email) user.email = email;
-    if (password != null && password.isNotEmpty) user.newPassword = password;
-    if (admin != null && admin != user.isAdmin) user.roles = [admin ? api.User.roleAdmin : api.User.roleUser];
-    await user.adminUpdate();
-  }
-
   static bool _sameIds(List<int> a, List<int>? b) => b != null && a.toSet().containsAll(b) && b.toSet().containsAll(a);
-
-  Future<void> saveProfile({
-    required String name,
-    required String email,
-    required String anilist,
-    required String newPassword,
-    required String password,
-  }) async {
-    final user = await client!.currentUser();
-    if (name != user.name) user.name = name;
-    if (email != user.email) user.email = email;
-    if (anilist != (user.anilistName ?? '')) user.setAnilist(name: anilist);
-    if (newPassword.isNotEmpty) user.newPassword = newPassword;
-    await user.update(password);
-    this.user = user;
-    notifyListeners();
-  }
-
-  Future<List<api.Device>> devices() => server!.devices();
 
   bool isThisDevice(api.Device device) => server!.isCurrentDevice(device);
 
@@ -1190,23 +593,4 @@ class AppState extends ChangeNotifier {
     Map map(String key) => settings[key] is Map ? settings[key] as Map : const {};
     return (mysql: Connection.fromJson(map('mysql')), redis: Connection.fromJson(map('redis')));
   }
-}
-
-/// A conversion that ended without a file; [reason] is the message of the server.
-class ConversionFailed implements Exception {
-  ConversionFailed(this.reason);
-
-  final String? reason;
-
-  @override
-  String toString() => reason ?? 'ConversionFailed';
-}
-
-class AppScope extends InheritedNotifier<AppState> {
-  const AppScope({super.key, required AppState state, required super.child}) : super(notifier: state);
-
-  static AppState of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
-
-  /// Without rebuilding on changes, for callbacks.
-  static AppState read(BuildContext context) => context.getInheritedWidgetOfExactType<AppScope>()!.notifier!;
 }

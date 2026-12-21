@@ -12,7 +12,7 @@ import 'package:kuebiko_web_client/enum/page_side.dart';
 import 'package:kuebiko_web_client/services/ebook/page_sides.dart';
 import 'package:kuebiko_web_client/services/reader/fullscreen.dart';
 import 'package:kuebiko_web_client/services/reader/next_volume.dart';
-import 'package:kuebiko_web_client/data/models.dart';
+import 'package:kuebiko_web_client/data/models/book.dart';
 import 'package:kuebiko_web_client/services/reader/reading_progress.dart';
 import 'package:kuebiko_web_client/services/storage/storage.dart';
 import 'package:kuebiko_web_client/widget/reader/page_turner.dart';

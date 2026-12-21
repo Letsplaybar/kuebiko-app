@@ -3,12 +3,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-import '../data/app_state.dart';
-import '../data/models.dart';
+import '../data/app_scope.dart';
+import '../data/models/library.dart';
 import '../l10n.dart';
 import '../services/storage/dropped_file.dart';
-import '../theme/kuebiko_theme.dart';
-import '../widget/feedback.dart';
+import '../theme/kuebiko_colors.dart';
+import '../widget/common/feedback.dart';
+import '../data/app_state.dart';
 
 /// A browser holds a whole file in memory while it uploads it, so a file this big can stall or
 /// crash the tab.

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuebiko_web_client/enum/page_side.dart';
 import 'package:kuebiko_web_client/widget/reader/page_turner.dart';
+import 'package:kuebiko_web_client/widget/reader/page_fold.dart';
 
 void main() {
   late int page;
