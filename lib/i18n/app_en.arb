@@ -859,5 +859,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "youMightLike": "You might also like"
 }

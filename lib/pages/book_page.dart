@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:kuebiko_client/kuebiko_client.dart' as api show BookSuggestion;
 
 import '../data/app_state.dart';
 import '../data/models.dart';
@@ -11,9 +12,12 @@ import '../theme/kuebiko_theme.dart';
 import '../dialogs/edit_dialog.dart' show typeLabel;
 import '../services/ebook/book_part.dart';
 import 'terms_page.dart';
+import '../widget/book_card.dart';
 import '../widget/book_menu.dart';
 import '../widget/cover.dart';
 import '../widget/feedback.dart';
+import '../widget/series_card.dart';
+import '../widget/series_sections.dart';
 import '../widget/shelf.dart';
 
 /// One book in front of its blurred cover: read, download, convert or edit it.
@@ -141,6 +145,9 @@ class _BookPageState extends State<BookPage> {
             books: (series.books ?? const <Book>[]).where((b) => b.id != book.id).toList(),
             link: '/series/${series.id}',
           ),
+        // at the very bottom: what fits this title (#48)
+        // again once the details name the series
+        _Suggestions(key: ValueKey('suggestions ${book.id} ${series?.id}'), book: book, series: series),
         const SizedBox(height: 24),
       ],
     );
@@ -499,6 +506,60 @@ class _ReadingCoverState extends State<_ReadingCover> {
         duration: const Duration(milliseconds: 120),
         child: Cover(book: widget.book, radius: 8),
       ),
+    ),
+  );
+}
+
+/// Titles that fit the book (#48): for a volume of a series the similar series of the server, as on the page of the
+/// series; for a single volume series and books of the collection with the same genres, author or type.
+class _Suggestions extends StatefulWidget {
+  const _Suggestions({super.key, required this.book, required this.series});
+
+  final Book book;
+  final Series? series;
+
+  @override
+  State<_Suggestions> createState() => _SuggestionsState();
+}
+
+class _SuggestionsState extends State<_Suggestions> {
+  late final Future<List<Widget>> _cards = _load();
+
+  static const _width = 140.0;
+
+  Future<List<Widget>> _load() async {
+    final state = AppScope.read(context);
+    if (state.server == null) return const [];
+    if (widget.series case final series?) {
+      final found = await series.source.suggestions().catchError((_) => null);
+      return [
+        for (final s in found?.here ?? const [])
+          if (state.series(int.tryParse(s.id)) case final other?)
+            SizedBox(width: _width, child: SeriesCard(series: other)),
+      ];
+    }
+    final found = await widget.book.source.suggestions().catchError((_) => <api.BookSuggestion>[]);
+    final cards = <Widget>[];
+    for (final s in found) {
+      // only what this app knows, from the libraries it has loaded
+      if (s.isSeries) {
+        final other = state.series(s.id);
+        if (other != null) cards.add(SizedBox(width: _width, child: SeriesCard(series: other)));
+      } else {
+        final other = state.book(s.id);
+        if (other != null) cards.add(SizedBox(width: _width, child: BookCard(key: ValueKey(other.id), book: other)));
+      }
+    }
+    return cards;
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<List<Widget>>(
+    future: _cards,
+    builder: (context, snapshot) => SectionRow(
+      title: context.l10n.youMightLike,
+      height: _width / Cover.aspectRatio + BookCard.textHeight(context) + 16,
+      children: snapshot.data ?? const [],
     ),
   );
 }

@@ -331,6 +331,12 @@ class FakeBook extends KuebikoBook {
   @override
   Future<Map> metadata() async => {'name': name, ...details};
 
+  /// What fits this book (#48); none unless a test sets it.
+  List<BookSuggestion> suggestionsData = [];
+
+  @override
+  Future<List<BookSuggestion>> suggestions() async => suggestionsData;
+
   @override
   Future<Progress> getProgress() async => Progress(currentPage: page, maxPage: 100);
 

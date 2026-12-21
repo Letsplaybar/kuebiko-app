@@ -2512,6 +2512,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{The series and its volume are deleted on the server for everyone, with file, cover and reading progress.} other{The series and its {count} volumes are deleted on the server for everyone, with files, covers and reading progress.}}'**
   String deleteSeriesWithBooks(int count);
+
+  /// No description provided for @youMightLike.
+  ///
+  /// In en, this message translates to:
+  /// **'You might also like'**
+  String get youMightLike;
 }
 
 class _AppLocalizationsDelegate

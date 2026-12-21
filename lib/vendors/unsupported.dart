@@ -9,6 +9,9 @@ mixin UnsupportedBook implements Book {
   String? get path => null;
 
   @override
+  Future<List<BookSuggestion>> suggestions() async => const [];
+
+  @override
   Future<String> convert(Formats format) => throw UnimplementedError();
 
   @override

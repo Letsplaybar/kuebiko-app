@@ -1444,4 +1444,7 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get youMightLike => 'Das könnte auch passen';
 }

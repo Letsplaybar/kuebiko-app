@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuebiko_client/kuebiko_client.dart' show AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
+import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_web_client/pages/reader_page.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
@@ -171,6 +171,57 @@ void main() {
     expect(find.text('Herunterladen'), findsOneWidget);
     await open(tester, '/users', admin: false);
     expect(find.text('Nur für Admins'), findsOneWidget);
+  });
+
+  testWidgets('the page of a book ends with titles that fit it (#48)', (tester) async {
+    server = FakeServer();
+    // a volume of a series: the similar series of the server
+    final laternen = server.allSeries.first;
+    laternen.suggestionsData = SeriesSuggestions(
+      here: [SuggestedSeries(id: '2', name: 'Nordlicht', hasCover: false, reason: 'genres')],
+      elsewhere: const [],
+    );
+    // a single volume: series and books of the collection
+    final single = server.books[8]..details.remove('series');
+    single.suggestionsData = const [
+      BookSuggestion(isSeries: true, id: 1, name: 'Laternen'),
+      BookSuggestion(isSeries: false, id: 5, name: 'Nordlicht 1'),
+      BookSuggestion(isSeries: false, id: 999, name: 'not loaded'),
+    ];
+    // the page builds its end only when it is scrolled to
+    Future<void> toTheEnd() async {
+      for (var i = 0; i < 4; i++) {
+        // the longest list going down: the page, not a row or the menu
+        final page = tester
+            .stateList<ScrollableState>(find.byType(Scrollable))
+            .where((scrollable) => scrollable.axisDirection == AxisDirection.down)
+            .map((scrollable) => scrollable.position)
+            .reduce((a, b) => a.maxScrollExtent >= b.maxScrollExtent ? a : b);
+        page.jumpTo(page.maxScrollExtent);
+        await settle(tester);
+      }
+    }
+
+    await openApp(tester, '/book/1', server: server, size: const Size(1440, 900));
+    await toTheEnd();
+    final row = find.ancestor(of: find.text('Das könnte auch passen'), matching: find.byType(SectionRow));
+    expect(row, findsOneWidget);
+    expect(find.descendant(of: row, matching: find.byType(SeriesCard)), findsOneWidget);
+
+    await tester.pumpWidget(appFor(AppScope.of(tester.element(find.byType(Scaffold).first)), '/book/${single.id}'));
+    await settle(tester);
+    await toTheEnd();
+    final names = tester
+        .widgetList<SeriesCard>(find.descendant(of: find.byType(SectionRow), matching: find.byType(SeriesCard)))
+        .map((card) => card.series.name);
+    expect(names, ['Laternen']);
+    expect(find.descendant(of: find.byType(SectionRow), matching: find.byType(BookCard)), findsOneWidget);
+
+    // nothing that fits: no row
+    await tester.pumpWidget(appFor(AppScope.of(tester.element(find.byType(Scaffold).first)), '/book/6'));
+    await settle(tester);
+    await toTheEnd();
+    expect(find.text('Das könnte auch passen'), findsNothing);
   });
 
   testWidgets('a converted format can be downloaded afterwards', (tester) async {

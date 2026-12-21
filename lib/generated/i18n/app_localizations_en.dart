@@ -1435,4 +1435,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get youMightLike => 'You might also like';
 }
