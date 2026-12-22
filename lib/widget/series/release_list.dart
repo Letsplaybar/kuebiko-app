@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
+import '../../data/app_scope.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
 import '../../theme/kuebiko_colors.dart';
@@ -20,6 +21,7 @@ class ReleaseList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (releases.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
+    final state = AppScope.of(context);
     final gutter = Dimens.gutter(context);
     final compact = Dimens.isCompact(context);
     // the columns of the series below (SliverPosterGrid)
@@ -48,6 +50,7 @@ class ReleaseList extends StatelessWidget {
                         seriesId: release.seriesId,
                         seriesName: withSeries ? release.seriesName : null,
                         onServer: release.onServer,
+                        book: release.bookId == null ? null : state.book(release.bookId!),
                       ),
                     ),
                 ],

@@ -14,6 +14,7 @@ import 'package:kuebiko_web_client/data/models/series.dart';
 import 'package:kuebiko_web_client/data/models/book.dart';
 import 'package:kuebiko_web_client/widget/book/book_card.dart';
 import 'package:kuebiko_web_client/widget/cover/cover.dart';
+import 'package:kuebiko_web_client/widget/cover/cover_image.dart';
 import 'package:kuebiko_web_client/widget/cover/reading_bar.dart';
 import 'package:kuebiko_web_client/widget/cover/finished_mark.dart';
 import 'package:kuebiko_web_client/widget/library/sliver_poster_grid.dart';
@@ -219,6 +220,7 @@ void main() {
         title: 'Das Ende',
         volume: out,
         onServer: true,
+        bookId: 4,
         shop: MissingVolume(volume: out, title: 'Das Ende', koboUrl: 'https://www.kobo.com/de/de/search?query=9783770000000', priceAmount: 799, priceCurrency: 'USD'),
       ),
     ]);
@@ -244,6 +246,13 @@ void main() {
     expect(find.descendant(of: five, matching: find.text('schon auf dem Server')), findsOneWidget);
     expect(find.descendant(of: five, matching: find.textContaining('7,99')), findsOneWidget);
     expect(find.descendant(of: five, matching: find.widgetWithText(FilledButton, 'Kobo')), findsOneWidget);
+    // the volume on the server has the cover of its book, which a tap opens (#79)
+    expect(find.descendant(of: six, matching: find.byType(CoverImage)), findsNothing);
+    final cover = find.descendant(of: five, matching: find.byType(CoverImage));
+    expect(tester.widget<CoverImage>(cover).book.id, 4);
+    await tap(tester, cover);
+    expect(find.text('Laternen 4'), findsWidgets);
+    expect(find.text('Neu im Handel'), findsNothing);
   });
 
   testWidgets('the page of a series lists the volumes that are not on the server, the next one marked (#69)', (tester) async {

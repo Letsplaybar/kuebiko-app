@@ -1,14 +1,17 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
 import '../../data/app_scope.dart';
+import '../../data/models/book.dart';
 import '../../l10n.dart';
 import '../../theme/brand.dart';
 import '../../theme/kuebiko_colors.dart';
 import '../cover/cover.dart';
+import '../cover/cover_image.dart';
 import '../cover/cover_pattern.dart';
 import 'series_sections.dart';
 import 'shop_colors.dart';
@@ -23,6 +26,7 @@ class MissingVolumeCard extends StatelessWidget {
     this.seriesId = 0,
     this.seriesName,
     this.onServer = false,
+    this.book,
   });
 
   final api.MissingVolume missing;
@@ -34,6 +38,9 @@ class MissingVolumeCard extends StatelessWidget {
 
   /// A volume in shops that is on the server already.
   final bool onServer;
+
+  /// The book of that volume: its own cover is shown, and a tap opens it (#79).
+  final Book? book;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +79,17 @@ class MissingVolumeCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _MissingCover(missing: missing, seriesId: seriesId),
+                  if (book case final book?)
+                    Semantics(
+                      button: true,
+                      label: book.name,
+                      child: GestureDetector(
+                        onTap: () => context.push('/book/${book.id}'),
+                        child: MouseRegion(cursor: SystemMouseCursors.click, child: CoverImage(book: book)),
+                      ),
+                    )
+                  else
+                    _MissingCover(missing: missing, seriesId: seriesId),
                   if (isNext)
                     Positioned(
                       left: 6,
@@ -106,7 +123,9 @@ class MissingVolumeCard extends StatelessWidget {
         Text(
           [
             if (seriesName != null || missing.title != null) number,
-            if (seriesName != null) ?missing.title,
+            // shops often name the volume after its series, which stands above
+            if (seriesName case final series?)
+              if (missing.title case final title? when !title.toLowerCase().contains(series.toLowerCase())) title,
             ?date,
           ].join(' · '),
           maxLines: 2,
