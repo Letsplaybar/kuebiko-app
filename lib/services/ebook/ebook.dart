@@ -1,5 +1,5 @@
 import 'package:epubx_kuebiko/epubx_kuebiko.dart' as epubx;
-import 'package:flutter/material.dart' show BoxConstraints, InlineSpan, Size, TextDirection, TextScaler, TextSpan, TextStyle;
+import 'package:material_ui/material_ui.dart' show BoxConstraints, InlineSpan, Size, TextDirection, TextScaler, TextSpan, TextStyle;
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:kuebiko_client/kuebiko_client.dart';
 import 'package:path/path.dart' as p;

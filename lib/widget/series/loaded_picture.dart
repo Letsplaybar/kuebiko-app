@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A picture that arrives later; [placeholder] until then and without one. Fetched once per [owner], also
 /// when the row is built again while scrolling.

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show MetadataProvider, SeriesSource, ServerSettings;
 
 import '../../data/app_scope.dart';

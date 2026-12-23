@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The five colours the project was given. Every other colour is derived from them.
 abstract final class Brand {

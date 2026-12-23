@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../generated/i18n/app_localizations.dart';
 import '../../l10n.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Fields below each other, or in pairs where there is room.
 class FieldColumn extends StatelessWidget {

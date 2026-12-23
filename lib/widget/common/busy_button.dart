@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A button that waits for its action and cannot be pressed twice.
 class BusyButton extends StatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Content in one long column that scrolls up. It opens at any item without knowing the height of the
 /// ones before: they grow upwards from there.

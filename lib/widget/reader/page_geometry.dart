@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 Shader along(Offset from, Offset to, List<Color> colors, [List<double>? stops]) {
   // an alignment gradient needs a box; this one runs exactly between two points

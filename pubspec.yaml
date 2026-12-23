@@ -31,7 +31,7 @@ dependencies:
   intl: any
   file_picker: ^13.4.1
   path_provider: ^2.1.5
-  google_fonts: ^6.2.1
+  google_fonts: ^9.0.0
   dio: ^5.9.0
   get_it: ^9.2.1
   web: ^1.1.2
@@ -40,8 +40,10 @@ dependencies:
   cross_file: ^0.3.5+5
   url_launcher: 6.3.2
   qr_flutter: ^4.1.0
+  material_ui: ^1.14.0
 
 
+  path: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
