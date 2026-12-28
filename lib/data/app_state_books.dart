@@ -15,13 +15,13 @@ extension AppStateBooks on AppState {
     yield 0;
     yield* _storage.downloadEbook(book.source);
     book.isStored = true;
-    _changed();
+    bookStoredOnDeviceEvent.broadcast(Value(book));
   }
 
   Future<void> removeFromDevice(Book book) async {
     await _storage.deleteEbook(book.source);
     book.isStored = false;
-    _notify();
+    bookRemovedFromDeviceEvent.broadcast(book);
   }
 
   /// The reader calls this on every page.
@@ -42,7 +42,7 @@ extension AppStateBooks on AppState {
             ? _reading
             : _unread)
         .insert(0, id);
-    _changed();
+    positionSavedEvent.broadcast(Values(book, position));
   }
 
   /// Marks a book as read or as unread without opening it. Without a page count on the server a book never
@@ -84,7 +84,7 @@ extension AppStateBooks on AppState {
     }
     book.formats.add(format);
     unawaited(loadTasks().catchError((_) {}));
-    _changed();
+    conversionStartedEvent.broadcast(Value(conversion));
   }
 
   Future<void> saveMetadata(
@@ -125,7 +125,7 @@ extension AppStateBooks on AppState {
     for (final id in {oldSeries, book.seriesId}) {
       _series[id]?.books = null;
     }
-    _notify();
+    bookMetadataSavedEvent.broadcast(Value(book));
   }
 
   Future<void> renewMetadataOf(Book book) async {
@@ -144,7 +144,7 @@ extension AppStateBooks on AppState {
       list.remove(book.id);
     }
     _series[book.seriesId]?.books?.remove(book);
-    _notify();
+    bookDeletedEvent.broadcast(Value(book));
   }
 
   // --------------------------------------------------------------------------------------- following (#31)

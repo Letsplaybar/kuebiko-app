@@ -10,7 +10,9 @@ environment:
 
 dependencies:
   kuebiko_client:
-    git: https://github.com/simonisinger/kuebiko-client.git
+    git:
+      url: https://github.com/Letsplaybar/kuebiko-client.git
+      ref: feature/setup-connections
   flutter_web_plugins:
     sdk: flutter
   flutter:

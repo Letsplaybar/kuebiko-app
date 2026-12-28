@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -19,7 +17,7 @@ import '../../widget/common/feedback.dart';
 import '../../data/app_state.dart';
 
 class BookInfo extends StatelessWidget {
-  const BookInfo({required this.book, required this.series});
+  const BookInfo({super.key, required this.book, required this.series});
 
   final Book book;
   final Series? series;

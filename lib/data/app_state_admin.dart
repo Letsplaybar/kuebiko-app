@@ -71,9 +71,19 @@ extension AppStateAdmin on AppState {
     required bool admin,
     List<int> libraries = const [],
     List<int> uploads = const [],
-  }) => client!.createUser(email, name, password, [
-    admin ? api.User.roleAdmin : api.User.roleUser,
-  ], null, null, libraries, uploads);
+  }) async {
+    api.User user = await client!.createUser(
+        email,
+        name,
+        password,
+        [admin ? api.User.roleAdmin : api.User.roleUser,],
+        null,
+        null,
+        libraries,
+        uploads
+    );
+    userCreatedEvent.broadcast(Value(user));
+  }
 
   Future<void> updateUser(
     api.User user, {
@@ -91,6 +101,7 @@ extension AppStateAdmin on AppState {
     if (password != null && password.isNotEmpty) user.newPassword = password;
     if (admin != null && admin != user.isAdmin) user.roles = [admin ? api.User.roleAdmin : api.User.roleUser];
     await user.adminUpdate();
+    userUpdatedEvent.broadcast(Value(user));
   }
 
   Future<void> saveProfile({
@@ -107,7 +118,7 @@ extension AppStateAdmin on AppState {
     if (newPassword.isNotEmpty) user.newPassword = newPassword;
     await user.update(password);
     this.user = user;
-    _notify();
+    userUpdatedEvent.broadcast(Value(user));
   }
 
   Future<List<api.Device>> devices() => server!.devices();

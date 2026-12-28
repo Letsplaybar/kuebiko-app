@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:event/event.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +48,22 @@ class AppState extends ChangeNotifier {
   /// The web app belongs to the server it comes from. The apps know several servers and providers.
   final bool web;
   final Uri origin;
+  // gives the removed client
+  final Event<Value<api.Client>> clientRemovedEvent = Event();
+  // gives the new client
+  final Event<Value<api.Client>> clientAddedEvent = Event();
+  // Gives the old and new client
+  final Event<Values<api.Client, api.Client>> clientChangedEvent = Event();
+  // is triggered when a new user is created and is broadcasting the new user
+  final Event<Value<api.User>> userCreatedEvent = Event();
+  final Event<Value<api.User>> userDeletedEvent = Event();
+  final Event<Value<api.User>> userUpdatedEvent = Event();
+  final Event<Value<api.Book>> bookRemovedFromDeviceEvent = Event();
+  final Event<Value<api.Book>> bookStoredOnDeviceEvent = Event();
+  final Event<Values<api.Book, int>> positionSavedEvent = Event();
+  final Event<Value<api.Conversion>> conversionStartedEvent = Event();
+  final Event<Value<api.Book>> bookMetadataSavedEvent = Event();
+  final Event<Value<api.Book>> bookDeletedEvent = Event();
 
   final ReadingProgressService progress = ReadingProgressService();
 

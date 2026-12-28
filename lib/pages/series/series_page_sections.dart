@@ -14,7 +14,7 @@ import '../../widget/series/series_review_list.dart';
 
 /// Below the volumes: writers, characters, reviews, similar series and where the data comes from.
 class SeriesPageSections extends StatelessWidget {
-  const SeriesPageSections({required this.series, required this.details, required this.suggestions, required this.missing});
+  const SeriesPageSections({super.key, required this.series, required this.details, required this.suggestions, required this.missing});
 
   final Future<List<api.MissingVolume>> missing;
 
