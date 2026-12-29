@@ -71,7 +71,7 @@ class AppState extends ChangeNotifier {
   StorageService get _storage => StorageService.service;
 
   AppPhase phase = AppPhase.starting;
-  ThemeMode themeMode = ThemeMode.light;
+  ThemeMode themeMode = ThemeMode.system;
 
   /// `connections` of the server before the setup: `environment` ones are not asked for.
   Map<String, String?> setupConnections = const {};
@@ -79,7 +79,15 @@ class AppState extends ChangeNotifier {
   // ---------------------------------------------------------------- start, login, choice of client
 
   Future<void> start() async {
-    themeMode = await storage.read(key: _themeKey) == 'dark' ? ThemeMode.dark : ThemeMode.light;
+    switch(await storage.read(key: _themeKey)) {
+      case 'dark':
+        themeMode = ThemeMode.dark;
+      case 'light':
+        themeMode = ThemeMode.light;
+      case 'system':
+      default:
+        themeMode = ThemeMode.system;
+    }
     await _clients.ready;
     if (web && !await _serverIsReady()) {
       _enter(AppPhase.setup);
