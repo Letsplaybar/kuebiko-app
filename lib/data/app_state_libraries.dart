@@ -5,7 +5,7 @@ extension AppStateLibraries on AppState {
   Future<void> upload(List<PlatformFile> files, Library library) async {
     final jobs = [for (final file in files) JobInfo(title: file.name, library: library.name)];
     uploads.insertAll(0, jobs);
-    _notify();
+    uploadsAddedToQueueEvent.broadcast();
     // several at once (#45), but not too many: a browser holds every file it sends in memory
     await runLimited([for (final (index, file) in files.indexed) (file, jobs[index])], kIsWeb ? 2 : 3, (item) async {
       final (file, job) = item;
@@ -14,7 +14,7 @@ extension AppStateLibraries on AppState {
         job.progress = 0;
         upload.stream.listen((percent) {
           job.progress = percent / 100;
-          _changed();
+          fileUploadProgressUpdate.broadcast(Value(job));
         }, onError: (_) {});
         // from here on the import is a task of the server
         await (upload.task ?? upload.book);
@@ -23,14 +23,14 @@ extension AppStateLibraries on AppState {
       } catch (error) {
         job.error = error.toString();
       }
-      _notify();
+      fileUploadCompletedOrErrorEvent.broadcast(Value(job));
     });
     unawaited(loadTasks().catchError((_) {}));
   }
 
   void dismiss(JobInfo upload) {
     uploads.remove(upload);
-    _notify();
+    jobRemovedEvent.broadcast(Value(upload));
   }
 
   Future<List<String>> folders() async =>
@@ -61,7 +61,7 @@ extension AppStateLibraries on AppState {
       ..adultContent = adultContent ?? library.source!.adultContent;
     await library.source!.update();
     library.name = name;
-    _notify();
+    libraryUpdatedEvent.broadcast(Value(library));
   }
 
   Future<void> removeLibrary(Library library) async {

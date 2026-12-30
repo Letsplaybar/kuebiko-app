@@ -10,7 +10,10 @@ extension AppStateNotifications on AppState {
       final list = await server.notifications.list();
       notifications = list.notifications;
       unreadNotifications = list.unread;
-      _notify();
+      notificationsLoadedEvent.broadcast(Values(
+        notifications,
+        unreadNotifications
+      ));
     } catch (_) {
       // the bell stays as it was
     }
@@ -35,13 +38,13 @@ extension AppStateNotifications on AppState {
     final unread = await server!.notifications.delete(notification.id);
     notifications = [for (final n in notifications ?? <api.KuebikoNotification>[]) if (n.id != notification.id) n];
     unreadNotifications = unread;
-    _notify();
+    notificationDeletedEvent.broadcast(Value(notification));
   }
 
   Future<void> deleteAllNotifications() async {
     await server!.notifications.deleteAll();
     notifications = [];
     unreadNotifications = 0;
-    _notify();
+    notificationsAllDeletedEvent.broadcast();
   }
 }

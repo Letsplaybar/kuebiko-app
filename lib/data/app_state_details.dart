@@ -88,7 +88,7 @@ extension AppStateDetails on AppState {
       ..maxPage = read?.maxPage ?? 0
       ..isStored = await _storage.ebookIsDownloaded(book.source)
       ..hasDetails = true;
-    _changed();
+    bookDataFetchedEvent.broadcast(Value(book));
   }
 
   void _copyDetails(Book from, Book to) {
