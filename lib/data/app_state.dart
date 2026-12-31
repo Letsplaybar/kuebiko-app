@@ -75,6 +75,8 @@ class AppState extends ChangeNotifier {
   final Event notificationsAllDeletedEvent = Event();
   final Event<Value<api.KuebikoNotification>> notificationDeletedEvent = Event();
   final Event notificationsAllMarkedAsReadEvent = Event();
+  final Event<Value<api.KuebikoNotification>> notificationMarkAsReadEvent = Event();
+  final Event pinsChangedEvent = Event();
 
   final ReadingProgressService progress = ReadingProgressService();
 

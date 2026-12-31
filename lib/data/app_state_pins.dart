@@ -9,7 +9,7 @@ extension AppStatePins on AppState {
   }
 
   void _pinsChanged() {
-    _notify();
+    pinsChangedEvent.broadcast();
     storage.write(key: _pinKey, value: jsonEncode(_pinned));
   }
 
@@ -28,7 +28,7 @@ extension AppStatePins on AppState {
   void setThemeMode(ThemeMode mode) {
     themeMode = mode;
     _notify();
-    storage.write(key: AppState._themeKey, value: mode == ThemeMode.dark ? 'dark' : 'light');
+    storage.write(key: AppState._themeKey, value: mode.name);
   }
 
   // ----------------------------------------------------------------------------- books: read, get

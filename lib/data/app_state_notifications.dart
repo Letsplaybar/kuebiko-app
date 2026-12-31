@@ -24,14 +24,14 @@ extension AppStateNotifications on AppState {
     final unread = await server!.notifications.markRead(notification.id);
     notifications = [for (final n in notifications ?? <api.KuebikoNotification>[]) n.id == notification.id ? n.asRead() : n];
     unreadNotifications = unread;
-    _notify();
+    notificationMarkAsReadEvent.broadcast(Value(notification));
   }
 
   Future<void> markAllNotificationsRead() async {
     await server!.notifications.markAllRead();
     notifications = [for (final n in notifications ?? <api.KuebikoNotification>[]) n.asRead()];
     unreadNotifications = 0;
-    _notify();
+    notificationsAllMarkedAsReadEvent.broadcast();
   }
 
   Future<void> deleteNotification(api.KuebikoNotification notification) async {
