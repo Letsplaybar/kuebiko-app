@@ -6,13 +6,13 @@ extension AppStateSeries on AppState {
   Future<void> follow(Series series, {bool? newVolumes, bool? releases}) async {
     await series.source.setFollow(newVolumes: newVolumes, releases: releases);
     followChanges++;
-    _notify();
+    seriesFollowedEvent.broadcast(Value(series));
   }
 
   Future<void> unfollow(Series series) async {
     await series.source.unfollow();
     followChanges++;
-    _notify();
+    seriesUnfollowedEvent.broadcast(Value(series));
   }
 
   // ----------------------------------------------------------------------------------- notifications (#19)
@@ -34,7 +34,7 @@ extension AppStateSeries on AppState {
       _finished.remove(book.id);
       _unread.remove(book.id);
     }
-    _notify();
+    seriesDeletedEvent.broadcast(Value(series));
   }
 
   /// Saves the metadata of a series and exactly the given locks (#43). A new name also moves the folder of its
@@ -67,7 +67,7 @@ extension AppStateSeries on AppState {
     for (final book in series.books ?? const <Book>[]) {
       unawaited(loadDetails(book, again: true).catchError((_) {}));
     }
-    _notify();
+    seriesSavedEvent.broadcast(Value(series));
   }
 
   // --------------------------------------------------------------------------------------- libraries
