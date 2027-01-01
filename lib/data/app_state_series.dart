@@ -5,13 +5,12 @@ extension AppStateSeries on AppState {
   /// Follows the series; again changes what to hear about.
   Future<void> follow(Series series, {bool? newVolumes, bool? releases}) async {
     await series.source.setFollow(newVolumes: newVolumes, releases: releases);
-    followChanges++;
+
     seriesFollowedEvent.broadcast(Value(series));
   }
 
   Future<void> unfollow(Series series) async {
     await series.source.unfollow();
-    followChanges++;
     seriesUnfollowedEvent.broadcast(Value(series));
   }
 

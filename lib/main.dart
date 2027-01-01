@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'cache/storage.dart';
 import 'data/app_phase.dart';
 import 'data/app_state.dart';
-import 'data/app_scope.dart';
 import 'generated/i18n/app_localizations.dart';
 import 'router.dart';
 import 'services/reader/reader_cache.dart';
@@ -59,30 +58,24 @@ class _KuebikoAppState extends State<KuebikoApp> {
 
   @override
   Widget build(BuildContext context) {
-    return AppScope(
-      state: widget.state,
-      child: ListenableBuilder(
-        listenable: widget.state,
-        builder: (context, _) => MaterialApp.router(
-          title: 'Kuebiko',
-          debugShowCheckedModeBanner: false,
-          scrollBehavior: const _DragEverywhere(),
-          theme: KuebikoTheme.light,
-          darkTheme: KuebikoTheme.dark,
-          themeMode: widget.state.themeMode,
-          locale: widget.locale,
-          supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-          ],
-          routerConfig: _router,
-          builder: (context, child) => widget.state.phase == AppPhase.starting
-              ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-              : child!,
-        ),
-      ),
+    return MaterialApp.router(
+      title: 'Kuebiko',
+      debugShowCheckedModeBanner: false,
+      scrollBehavior: const _DragEverywhere(),
+      theme: KuebikoTheme.light,
+      darkTheme: KuebikoTheme.dark,
+      themeMode: widget.state.themeMode,
+      locale: widget.locale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
+      routerConfig: _router,
+      builder: (context, child) => widget.state.phase == AppPhase.starting
+          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          : child!,
     );
   }
 }

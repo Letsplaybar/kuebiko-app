@@ -1,9 +1,11 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show InvalidKeyException, TwoFactorException;
 
 import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../l10n.dart';
 import '../../widget/common/error_panel.dart';
 import '../../widget/common/feedback.dart';
@@ -30,6 +32,14 @@ class _LoginPageState extends State<LoginPage> {
   String _password = '';
   String _name = '';
   String _device = '';
+  late bool onlyOwnInstance = false;
+
+  @override
+  void initState() {
+    final AppState state = GetIt.instance<AppState>();
+    onlyOwnInstance = state.onlyOwnInstance;
+    super.initState();
+  }
 
   Future<void> _login() async {
     if (!_form.currentState!.validate()) return;
@@ -37,8 +47,7 @@ class _LoginPageState extends State<LoginPage> {
     final router = GoRouter.of(context);
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final web = state.web;
-    final server = web ? Uri.parse(state.origin.origin) : Uri.parse(_server);
+    final server = onlyOwnInstance ? Uri.parse(state.origin.origin) : Uri.parse(_server);
     // with a second factor (#20) the server asks for a code; asked again while it is wrong
     String? code;
     var done = false;
@@ -48,7 +57,7 @@ class _LoginPageState extends State<LoginPage> {
           server: server,
           email: _email,
           password: _password,
-          name: web || _name.isEmpty ? server.host : _name,
+          name: onlyOwnInstance || _name.isEmpty ? server.host : _name,
           device: _device,
           twoFactorCode: code,
         );
@@ -106,7 +115,6 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
     final l = context.l10n;
     final check = Check(l);
     return AuthFrame(
@@ -117,7 +125,7 @@ class _LoginPageState extends State<LoginPage> {
           child: AutofillGroup(
             child: FieldColumn(
               children: [
-                if (!state.web) ...[
+                if (!onlyOwnInstance) ...[
                   AppField(
                     label: l.serverAddress,
                     hint: 'https://kuebiko.example.org',
@@ -142,11 +150,11 @@ class _LoginPageState extends State<LoginPage> {
                   onSubmitted: _login,
                 ),
                 // a browser always reports its own name
-                if (!state.web) ...[
+                if (!onlyOwnInstance) ...[
                   AppField(
                     label: l.optional(l.clientName),
                     help: l.clientNameHint,
-                    validator: (v) => state.clients.containsKey(v?.trim()) ? l.nameUsed : null,
+                    validator: (v) => GetIt.instance<AppState>().clients.containsKey(v?.trim()) ? l.nameUsed : null,
                     onChanged: (v) => _name = v.trim(),
                   ),
                   AppField(label: l.optional(l.deviceName), help: l.deviceNameHint, onChanged: (v) => _device = v.trim()),
@@ -161,7 +169,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ],
                 TextButton(onPressed: () => context.push('/password-forget'), child: Text(l.forgotPassword)),
-                if (!state.web)
+                if (!onlyOwnInstance)
                   TextButton(
                     onPressed: () => context.canPop() ? context.pop() : context.go('/servers'),
                     child: Text(l.serverSelection),
