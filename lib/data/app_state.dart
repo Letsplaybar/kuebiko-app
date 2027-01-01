@@ -47,7 +47,7 @@ class AppState extends ChangeNotifier {
 
   /// The web app belongs to the server it comes from. The apps know several servers and providers.
   final bool web;
-  bool get onlyOwnInstance => bool.fromEnvironment('ownInstanceOnly', defaultValue: false);
+  bool get onlyOwnInstance => const bool.fromEnvironment('ownInstanceOnly', defaultValue: false);
   final Uri origin;
   // gives the removed client
   final Event<Value<api.Client>> clientRemovedEvent = Event();
