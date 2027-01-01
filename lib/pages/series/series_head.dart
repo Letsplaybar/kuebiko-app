@@ -1,8 +1,9 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../data/models/series.dart';
 import '../../data/models/book.dart';
 import '../../dialogs/edit_dialog.dart' show typeLabel;
@@ -37,7 +38,7 @@ class SeriesHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final state = GetIt.instance<AppState>();
     final library = state.library(series.libraryId);
     final l = context.l10n;
     final text = Theme.of(context).textTheme;

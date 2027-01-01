@@ -1,8 +1,8 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show NotificationPreferences;
 
-import '../../data/app_scope.dart';
 import '../../l10n.dart';
 import '../../widget/account/anilist_link_tile.dart';
 import '../../widget/account/anisearch_link_tile.dart';
@@ -18,7 +18,7 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final state = GetIt.instance<AppState>();
     final l = context.l10n;
 
     Widget heading(String label) => Padding(
@@ -90,11 +90,13 @@ class _FollowOnRead extends StatefulWidget {
 
 class _FollowOnReadState extends State<_FollowOnRead> {
   bool? _on;
+  late final AppState state;
 
   @override
   void initState() {
     super.initState();
-    AppScope.read(context).server?.follows.followOnRead().then((on) {
+    state = GetIt.instance<AppState>();
+    state.server?.follows.followOnRead().then((on) {
       if (mounted) setState(() => _on = on);
     }).catchError((_) {});
   }
@@ -103,7 +105,7 @@ class _FollowOnReadState extends State<_FollowOnRead> {
     final before = _on;
     setState(() => _on = on);
     try {
-      await AppScope.read(context).server!.follows.setFollowOnRead(on);
+      await state.server!.follows.setFollowOnRead(on);
     } catch (error) {
       if (!mounted) return;
       setState(() => _on = before);
@@ -136,12 +138,14 @@ class _EmailNotifications extends StatefulWidget {
 
 class _EmailNotificationsState extends State<_EmailNotifications> {
   NotificationPreferences? _preferences;
+  late final AppState state;
   bool? _on;
 
   @override
   void initState() {
     super.initState();
-    AppScope.read(context).server?.notifications.preferences().then((preferences) {
+    state = GetIt.instance<AppState>();
+    state.server?.notifications.preferences().then((preferences) {
       if (mounted) {
         setState(() {
           _preferences = preferences;
@@ -155,7 +159,7 @@ class _EmailNotificationsState extends State<_EmailNotifications> {
     final before = _on;
     setState(() => _on = on);
     try {
-      await AppScope.read(context).server!.notifications.setEmail(on);
+      await state.server!.notifications.setEmail(on);
     } catch (error) {
       if (!mounted) return;
       setState(() => _on = before);
@@ -188,11 +192,13 @@ class _Announcements extends StatefulWidget {
 
 class _AnnouncementsState extends State<_Announcements> {
   bool? _on;
+  late final AppState state;
 
   @override
   void initState() {
     super.initState();
-    AppScope.read(context).server?.notifications.preferences().then((preferences) {
+    state = GetIt.instance<AppState>();
+    state.server?.notifications.preferences().then((preferences) {
       if (mounted) setState(() => _on = preferences.announcements);
     }).catchError((_) {});
   }
@@ -201,7 +207,7 @@ class _AnnouncementsState extends State<_Announcements> {
     final before = _on;
     setState(() => _on = on);
     try {
-      await AppScope.read(context).server!.notifications.setAnnouncements(on);
+      await state.server!.notifications.setAnnouncements(on);
     } catch (error) {
       if (!mounted) return;
       setState(() => _on = before);

@@ -50,6 +50,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
   final _turner = GlobalKey<PageTurnerState>();
   final _scroller = GlobalKey<ScrollReaderState>();
+  late final AppState state;
   Reader? _reader;
   Pagination? _layout;
   Object? _error;
@@ -91,6 +92,7 @@ class _ReaderPageState extends State<ReaderPage> {
   @override
   void initState() {
     super.initState();
+    state = GetIt.instance<AppState>();
     WidgetsBinding.instance.addPostFrameCallback((_) => _open());
     _leftFullscreen = fullscreenLeft().listen((_) {
       if (!mounted || !_fullscreen) return;
@@ -155,7 +157,6 @@ class _ReaderPageState extends State<ReaderPage> {
 
   Future<void> _open() async {
     if (!mounted) return;
-    final state = AppScope.read(context);
     setState(() => _error = null);
     try {
       final paper = await storage.read(key: _paperKey);
@@ -210,7 +211,7 @@ class _ReaderPageState extends State<ReaderPage> {
       if (!mounted || run != _run) return;
       var position = _position;
       if (position == null) {
-        position = await AppScope.read(context).progress.load(_book.source, layout.elementCount);
+        position = await state.progress.load(_book.source, layout.elementCount);
         // a finished book starts again
         if (position >= layout.elementCount) position = 0;
       }
@@ -249,7 +250,6 @@ class _ReaderPageState extends State<ReaderPage> {
 
   /// Looks for the next volume of the series while the book is read.
   Future<void> _findNext() async {
-    final state = AppScope.read(context);
     final series = state.series(_book.seriesId);
     if (series == null) return;
     try {
@@ -265,7 +265,7 @@ class _ReaderPageState extends State<ReaderPage> {
   void _showEnd() {
     final layout = _layout;
     if (layout == null) return;
-    AppScope.read(context).savePosition(_book, layout.elementCount, layout.elementCount);
+    state.savePosition(_book, layout.elementCount, layout.elementCount);
     setState(() => _atEnd = true);
   }
 
@@ -273,7 +273,7 @@ class _ReaderPageState extends State<ReaderPage> {
   Future<void> _readOn(Book next) async {
     final layout = _layout;
     if (layout != null) {
-      await AppScope.read(context).savePosition(_book, layout.elementCount, layout.elementCount).catchError((_) {});
+      await state.savePosition(_book, layout.elementCount, layout.elementCount).catchError((_) {});
     }
     if (!mounted) return;
     context.pushReplacement('/read/${next.id}?continued=1');
@@ -310,7 +310,7 @@ class _ReaderPageState extends State<ReaderPage> {
     _position = position;
     if (page != _page) setState(() => _page = page);
     if (settled) {
-      AppScope.read(context).savePosition(_book, atEnd ? layout.elementCount : position, layout.elementCount);
+      state.savePosition(_book, atEnd ? layout.elementCount : position, layout.elementCount);
     }
   }
 
@@ -328,7 +328,7 @@ class _ReaderPageState extends State<ReaderPage> {
       _page = target;
       _position = layout.startOf(target);
     });
-    AppScope.read(context).savePosition(_book, position, layout.elementCount);
+    state.savePosition(_book, position, layout.elementCount);
     _measurePages();
   }
 

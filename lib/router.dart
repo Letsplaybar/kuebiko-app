@@ -1,3 +1,4 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -38,6 +39,7 @@ import 'widget/shell/shell.dart';
 
 /// Every page has its own address, so links and reloads work in the browser.
 GoRouter createRouter(AppState app, {String? initialLocation}) {
+  final AppState appState = GetIt.instance<AppState>();
   int id(GoRouterState state) => int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
 
   GoRoute page(String path, Widget Function(BuildContext context, GoRouterState state) build) => GoRoute(
@@ -49,12 +51,12 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
   );
 
   /// While the lists are still loading, an unknown id may just not be there yet.
-  Widget missing(BuildContext context) => AppScope.of(context).isLoading
+  Widget missing(BuildContext context) => GetIt.instance<AppState>().isLoading
       ? const Center(child: CircularProgressIndicator())
       : MessagePage.notFound(context);
 
   GoRoute library(String path, LibraryTab tab) => page(path, (context, state) {
-    final library = AppScope.of(context).library(id(state));
+    final library = GetIt.instance<AppState>().library(id(state));
     final sort = BookSort.parse(state.uri.queryParameters['sort']);
     Set<String> keys(String name) =>
         {...?state.uri.queryParameters[name]?.split(',').map((key) => key.trim()).where((key) => key.isNotEmpty)};
@@ -114,7 +116,7 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
           library('/library/:id/authors', LibraryTab.authors),
           library('/library/:id/genres', LibraryTab.genres),
           page('/library/:id/authors/:author', (context, state) {
-            final library = AppScope.of(context).library(id(state));
+            final library = appState.library(id(state));
             return library == null
                 ? missing(context)
                 : AuthorPage(
@@ -124,11 +126,11 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
                   );
           }),
           page('/series/:id', (context, state) {
-            final series = AppScope.of(context).series(id(state));
+            final series = appState.series(id(state));
             return series == null ? missing(context) : SeriesPage(series: series);
           }),
           page('/book/:id', (context, state) {
-            final book = AppScope.of(context).book(id(state));
+            final book = appState.book(id(state));
             return book == null ? missing(context) : BookPage(key: ValueKey(book.id), book: book);
           }),
           page('/following', (_, _) => const FollowingPage()),
