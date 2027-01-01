@@ -33,17 +33,17 @@ class _LoginPageState extends State<LoginPage> {
   String _name = '';
   String _device = '';
   late bool onlyOwnInstance = false;
+  late final AppState state;
 
   @override
   void initState() {
-    final AppState state = GetIt.instance<AppState>();
+    state = GetIt.instance<AppState>();
     onlyOwnInstance = state.onlyOwnInstance;
     super.initState();
   }
 
   Future<void> _login() async {
     if (!_form.currentState!.validate()) return;
-    final state = AppScope.read(context);
     final router = GoRouter.of(context);
     final l = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
