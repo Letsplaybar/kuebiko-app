@@ -1,7 +1,9 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../data/models/library.dart';
 import '../../dialogs/library_dialog.dart';
 import '../../l10n.dart';
@@ -17,7 +19,7 @@ class LibrariesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final state = GetIt.instance<AppState>();
     final l = context.l10n;
     final gutter = Dimens.gutter(context);
     return RefreshIndicator(
@@ -61,7 +63,7 @@ class _LibraryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final state = GetIt.instance<AppState>();
     final l = context.l10n;
     final books = state.recentlyAdded(library.id);
     final series = state.seriesOf(library.id).length;

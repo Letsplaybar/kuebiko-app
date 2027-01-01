@@ -79,9 +79,8 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
   });
 
   GoRoute admin(String path, Widget child) => page(path, (context, _) {
-    final state = AppScope.of(context);
-    if (state.isAdmin) return child;
-    if (state.isLoading) return const Center(child: CircularProgressIndicator());
+    if (appState.isAdmin) return child;
+    if (appState.isLoading) return const Center(child: CircularProgressIndicator());
     return MessagePage(title: context.l10n.adminsOnly, text: context.l10n.adminsOnlyText);
   });
 
@@ -159,7 +158,7 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
       page('/login', (_, _) => const LoginPage()),
       page('/password-forget', (_, _) => const ForgotPasswordPage()),
       page('/read/:id', (context, state) {
-        final book = AppScope.of(context).book(id(state));
+        final book = appState.book(id(state));
         return book == null
             ? Scaffold(body: missing(context))
             : ReaderPage(key: ValueKey(book.id), book: book, continued: state.uri.queryParameters['continued'] == '1');
