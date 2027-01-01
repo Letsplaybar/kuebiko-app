@@ -1,7 +1,9 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../data/models/book_sort.dart';
 import '../../data/models/library.dart';
 import '../../l10n.dart';
@@ -56,7 +58,7 @@ class LibraryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     final header = _Header(library: library, tab: tab);
 

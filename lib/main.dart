@@ -23,6 +23,7 @@ void main() async {
   await setupSettings();
   initServices();
   final AppState state = AppState();
+  GetIt.instance.registerSingleton(state);
   runApp(KuebikoApp(state: state));
   await state.start();
 }
