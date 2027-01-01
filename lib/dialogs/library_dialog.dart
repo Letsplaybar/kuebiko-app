@@ -1,6 +1,6 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/app_scope.dart';
 import '../data/models/library.dart';
 import '../l10n.dart';
 import '../theme/kuebiko_colors.dart';
@@ -27,15 +27,21 @@ class _LibraryDialogState extends State<LibraryDialog> {
   late String _name = widget.library?.name ?? '';
   late String? _path = widget.library?.path;
   String _newFolder = '';
+  late final AppState state;
 
   /// Series data and adult content (#65): off for a new library unless chosen.
   late bool _fetch = widget.library?.source?.fetchDetails ?? false;
   late bool _adult = widget.library?.source?.adultContent ?? false;
   bool _adding = false;
 
+  @override
+  void initState() {
+    state = GetIt.instance<AppState>();
+    super.initState();
+  }
+
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;
-    final state = AppScope.read(context);
     final library = widget.library;
     final saved = await attempt(
       context,
@@ -53,7 +59,6 @@ class _LibraryDialogState extends State<LibraryDialog> {
   }
 
   Future<void> _addFolder(VoidCallback reload) async {
-    final state = AppScope.read(context);
     final name = _newFolder;
     if (name.isEmpty) return setState(() => _adding = false);
     if (!await attempt(context, () => state.createFolder(name)) || !mounted) return;
@@ -65,7 +70,6 @@ class _LibraryDialogState extends State<LibraryDialog> {
   }
 
   Widget _folders(BuildContext context, List<String> folders, VoidCallback reload) {
-    final state = AppScope.of(context);
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
@@ -147,7 +151,6 @@ class _LibraryDialogState extends State<LibraryDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.read(context);
     final l = context.l10n;
     return AlertDialog(
       title: Text(widget.library == null ? l.createLibrary : l.editNamed(widget.library!.name)),
