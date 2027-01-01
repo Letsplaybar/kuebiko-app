@@ -1,8 +1,6 @@
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_localizations/flutter_localizations.dart'
-    show GlobalWidgetsLocalizations;
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
@@ -67,7 +65,7 @@ class _KuebikoAppState extends State<KuebikoApp> {
       themeMode: widget.state.themeMode,
       locale: widget.locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: _router,
       builder: (context, child) => widget.state.phase == AppPhase.starting
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
