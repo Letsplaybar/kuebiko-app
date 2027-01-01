@@ -67,11 +67,7 @@ class _KuebikoAppState extends State<KuebikoApp> {
       themeMode: widget.state.themeMode,
       locale: widget.locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: _router,
       builder: (context, child) => widget.state.phase == AppPhase.starting
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
