@@ -82,6 +82,7 @@ class AppState extends ChangeNotifier {
   final Event<Value<Series>> seriesUnfollowedEvent = Event();
   final Event<Value<Series>> seriesFollowedEvent = Event();
   final Event<Value<Series>> seriesSavedEvent = Event();
+  final Event<Value<AppPhase>> appPhaseChangedEvent = Event();
 
   final ReadingProgressService progress = ReadingProgressService();
 
@@ -143,7 +144,7 @@ class AppState extends ChangeNotifier {
 
   void _enter(AppPhase next) {
     phase = next;
-    notifyListeners();
+    appPhaseChangedEvent.broadcast(Value(next));
   }
 
   Map<String, api.Client> get clients => _clients.clients;

@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:event/event.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
@@ -49,7 +50,19 @@ class _KuebikoAppState extends State<KuebikoApp> {
   late final _router = createRouter(widget.state, initialLocation: widget.initialLocation);
 
   @override
+  void initState() {
+    super.initState();
+    widget.state.appPhaseChangedEvent.subscribe(_onPhaseChanged);
+  }
+
+  void _onPhaseChanged(Value<AppPhase> phase) {
+    setState(() {});
+    //_router.refresh();  // redirect läuft erneut (→ /login, /servers, /setup …)
+  }
+
+  @override
   void dispose() {
+    widget.state.appPhaseChangedEvent.unsubscribe(_onPhaseChanged);
     _router.dispose();
     super.dispose();
   }
