@@ -21,6 +21,7 @@ import '../library/term_links.dart';
 
 class SeriesHead extends StatelessWidget {
   const SeriesHead({
+    super.key,
     required this.series,
     required this.books,
     required this.details,
@@ -115,7 +116,7 @@ class SeriesHead extends StatelessWidget {
               ),
           ],
         ),
-        if (FollowButton.offered(state, series) || SeriesActions.canManage(state) || onEditSources != null) ...[
+        if (FollowButton.offered(state, series) || SeriesActions.canManage() || onEditSources != null) ...[
           const SizedBox(height: 14),
           Wrap(
             spacing: 10,
@@ -129,7 +130,7 @@ class SeriesHead extends StatelessWidget {
                   label: Text(l.sourceIds),
                 ),
               // like a book (#43): edit with locks, delete with the volumes and their files
-              if (SeriesActions.canManage(state)) ...[
+              if (SeriesActions.canManage()) ...[
                 OutlinedButton.icon(
                   onPressed: () => SeriesActions.edit(context, series),
                   icon: const Icon(Icons.edit_outlined, size: 18),

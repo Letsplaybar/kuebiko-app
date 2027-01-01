@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/app_state.dart';
-import '../../data/app_scope.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
 import 'notification_panel.dart';
@@ -21,11 +21,12 @@ class NotificationBell extends StatefulWidget {
 
 class _NotificationBellState extends State<NotificationBell> {
   Timer? _timer;
+  late final AppState state;
 
   @override
   void initState() {
     super.initState();
-    final state = AppScope.read(context);
+    state = GetIt.instance<AppState>();
     state.loadNotifications();
     // new volumes come in while the app is open
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => state.loadNotifications());
@@ -37,7 +38,7 @@ class _NotificationBellState extends State<NotificationBell> {
     super.dispose();
   }
 
-  void _open(AppState state) {
+  void _open() {
     state.loadNotifications();
     if (widget.compact) {
       showModalBottomSheet<void>(
@@ -74,12 +75,11 @@ class _NotificationBellState extends State<NotificationBell> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
     final l = context.l10n;
     final unread = state.unreadNotifications;
     return IconButton(
       tooltip: l.notifications,
-      onPressed: () => _open(state),
+      onPressed: () => _open(),
       icon: Badge(
         isLabelVisible: unread > 0,
         label: Text(unread > 99 ? '99+' : '$unread'),

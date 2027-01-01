@@ -1,3 +1,4 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,7 +14,10 @@ import '../common/feedback.dart';
 /// it.
 abstract final class SeriesActions {
   /// Only on a server; local libraries have no series of their own.
-  static bool canManage(AppState state) => state.isAdmin && state.server != null;
+  static bool canManage(){
+    final AppState state = GetIt.instance<AppState>();
+    return state.isAdmin && state.server != null;
+  }
 
   static void edit(BuildContext context, Series series) => showDialog<void>(
     context: context,

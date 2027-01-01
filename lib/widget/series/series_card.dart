@@ -1,7 +1,7 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/app_scope.dart';
 import '../../data/models/series.dart';
 import '../../data/models/book.dart';
 import '../../l10n.dart';
@@ -36,7 +36,7 @@ class _SeriesCardState extends State<SeriesCard> {
 
   /// Admins edit and delete here (#43): a menu at the pointer, on a phone a list.
   void _openAt(Offset global) {
-    if (!SeriesActions.canManage(AppScope.read(context))) return;
+    if (!SeriesActions.canManage()) return;
     if (Dimens.isCompact(context)) {
       SeriesActions.sheet(context, widget.series);
       return;
@@ -46,14 +46,18 @@ class _SeriesCardState extends State<SeriesCard> {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    AppScope.read(context).loadBooksOf(widget.series).catchError((_) => const <Book>[]);
+  void initState() {
+    final AppState state = GetIt.instance<AppState>();
+    state.seriesDetailsLoadedEvent.subscribe(_update);
+    super.initState();
+  }
+
+  void _update(_) {
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
-    AppScope.of(context); // the books arrive later
     final books = widget.series.books ?? const <Book>[];
     final text = Theme.of(context).textTheme;
     final done = books.where((b) => b.isFinished).length;
@@ -131,7 +135,7 @@ class _SeriesCardState extends State<SeriesCard> {
       ),
     );
 
-    final manage = SeriesActions.canManage(AppScope.of(context));
+    final manage = SeriesActions.canManage();
     final card = InkWell(
       key: _card,
       borderRadius: BorderRadius.circular(6),

@@ -1,3 +1,4 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show Formats;
@@ -94,7 +95,7 @@ abstract final class BookActions {
   ];
 
   static List<Widget> menu(BuildContext context, Book book) {
-    final state = AppScope.of(context);
+    final state = GetIt.instance<AppState>();
     final l = context.l10n;
     return [
       MenuItemButton(

@@ -1,6 +1,6 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_scope.dart';
 import '../../data/models/book.dart';
 import 'cover_art.dart';
 import '../../data/app_state.dart';
@@ -15,7 +15,7 @@ class CoverImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
-      future: AppScope.read(context).coverOf(book),
+      future: GetIt.instance<AppState>().coverOf(book),
       builder: (context, snapshot) {
         final drawn = CoverArt(book: book, withText: withText);
         final bytes = snapshot.data;

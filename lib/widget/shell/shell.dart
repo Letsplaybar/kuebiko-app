@@ -1,8 +1,8 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/app_state.dart';
-import '../../data/app_scope.dart';
 import '../../data/models/library.dart';
 import '../../dialogs/upload_dialog.dart';
 import '../../l10n.dart';
@@ -57,9 +57,17 @@ class _TopBar extends StatefulWidget {
 }
 
 class _TopBarState extends State<_TopBar> {
+  late final AppState state;
+
   late final _search = TextEditingController(
     text: widget.location.path == '/search' ? widget.location.queryParameters['q'] : null,
   );
+
+  @override
+  void initState() {
+    state = GetIt.instance<AppState>();
+    super.initState();
+  }
 
   @override
   void didUpdateWidget(_TopBar old) {
@@ -88,7 +96,6 @@ class _TopBarState extends State<_TopBar> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
     final l = context.l10n;
     final name = state.user is Object && state.server != null ? state.user!.name : state.clientName ?? '';
     final scheme = Theme.of(context).colorScheme;

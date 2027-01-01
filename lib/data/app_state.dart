@@ -82,6 +82,7 @@ class AppState extends ChangeNotifier {
   final Event<Value<Series>> seriesUnfollowedEvent = Event();
   final Event<Value<Series>> seriesFollowedEvent = Event();
   final Event<Value<Series>> seriesSavedEvent = Event();
+  final Event<Value<Series>> seriesDetailsLoadedEvent = Event();
   final Event<Value<AppPhase>> appPhaseChangedEvent = Event();
 
   final ReadingProgressService progress = ReadingProgressService();

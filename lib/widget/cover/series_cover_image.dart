@@ -1,6 +1,6 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_scope.dart';
 import '../../data/models/series.dart';
 import '../../data/app_state.dart';
 
@@ -14,7 +14,7 @@ class SeriesCoverImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
-      future: AppScope.read(context).seriesCoverOf(series),
+      future: GetIt.instance<AppState>().seriesCoverOf(series),
       builder: (context, snapshot) {
         final bytes = snapshot.data;
         if (bytes == null || bytes.isEmpty) return fallback;

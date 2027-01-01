@@ -1,7 +1,7 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/app_scope.dart';
 import '../../l10n.dart';
 import '../../theme/brand.dart';
 import '../../theme/dimens.dart';
@@ -15,7 +15,7 @@ class SideMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final state = GetIt.instance<AppState>();
     final l = context.l10n;
     final colors = KuebikoColors.of(context);
     Widget entry(IconData icon, String label, String target) =>

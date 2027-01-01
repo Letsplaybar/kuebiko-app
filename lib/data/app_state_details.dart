@@ -17,7 +17,7 @@ extension AppStateDetails on AppState {
       found.add(book);
     }
     series.books = found;
-    _changed();
+
     return found;
   }
 

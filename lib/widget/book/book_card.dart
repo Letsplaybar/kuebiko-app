@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/app_scope.dart';
 import '../../data/models/book.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
@@ -32,10 +32,13 @@ class _BookCardState extends State<BookCard> {
   bool _focused = false;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // only what gets on the screen is loaded completely
-    AppScope.read(context).loadDetails(widget.book).catchError((_) {});
+  void initState() {
+    super.initState();
+    GetIt.instance<AppState>().bookDataFetchedEvent.subscribe(_update);
+  }
+
+  void _update(_) {
+    setState(() {});
   }
 
   void _openAt(Offset global) {
