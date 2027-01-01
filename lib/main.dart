@@ -1,7 +1,8 @@
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 
@@ -73,6 +74,7 @@ class _KuebikoAppState extends State<KuebikoApp> {
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: const [
             AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
           ],
           routerConfig: _router,
