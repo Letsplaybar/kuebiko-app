@@ -1,8 +1,9 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../l10n.dart';
 import '../../services/client/client_service.dart';
 import '../../vendors/j-novel-club/exceptions/invalid_credentials.dart';
@@ -30,13 +31,19 @@ class AddProviderPage extends StatefulWidget {
 
 class _AddProviderPageState extends State<AddProviderPage> {
   final _form = GlobalKey<FormState>();
+  late final AppState _state;
   String _name = '';
   String _email = '';
   String _password = '';
 
+  @override
+  void initState() {
+    _state = GetIt.instance<AppState>();
+    super.initState();
+  }
+
   Future<void> _add() async {
     if (!_form.currentState!.validate()) return;
-    final state = AppScope.read(context);
     final router = GoRouter.of(context);
     final l = context.l10n;
     final done = await attempt(
@@ -50,7 +57,7 @@ class _AddProviderPageState extends State<AddProviderPage> {
           case AccountProvider.jNovelClub:
             await JNovelClubHttpClient.login(_email, _password, _name);
         }
-        await state.added(_name);
+        await _state.added(_name);
       },
       describe: (error) =>
           error is InvalidCredentialsException || error is MissingCredentialsException
@@ -62,7 +69,6 @@ class _AddProviderPageState extends State<AddProviderPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
     final l = context.l10n;
     final check = Check(l);
     return AuthFrame(
@@ -81,7 +87,7 @@ class _AddProviderPageState extends State<AddProviderPage> {
                 AppField(
                   label: l.name,
                   help: l.clientNameHint,
-                  validator: (v) => check.required(v) ?? (state.clients.containsKey(v!.trim()) ? l.nameUsed : null),
+                  validator: (v) => check.required(v) ?? (_state.clients.containsKey(v!.trim()) ? l.nameUsed : null),
                   onChanged: (v) => _name = v.trim(),
                   onSubmitted: widget.provider == AccountProvider.jNovelClub ? null : _add,
                 ),

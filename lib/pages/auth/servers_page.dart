@@ -1,8 +1,9 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show Client, KuebikoClient;
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../l10n.dart';
 import '../../vendors/j-novel-club/model/client.dart';
 import '../../vendors/local/model/client.dart';
@@ -30,7 +31,7 @@ class ServersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final AppState state =  GetIt.instance<AppState>();
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
 
