@@ -95,7 +95,7 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
       return switch (app.phase) {
         AppPhase.starting => null,
         AppPhase.setup => path == '/setup' ? null : '/setup',
-        AppPhase.signedOut when app.web => path == '/login' || path == '/password-forget' ? null : '/login',
+        AppPhase.signedOut when app.onlyOwnInstance => path == '/login' || path == '/password-forget' ? null : '/login',
         AppPhase.signedOut => choosing ? null : '/servers',
         // the web app has one server, the apps can add more at any time
         AppPhase.ready => path == '/setup' || (app.web && choosing) ? '/' : null,
