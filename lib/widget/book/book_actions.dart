@@ -4,13 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show Formats;
 
 import '../../data/app_state.dart';
-import '../../data/models/book.dart';
 import '../../dialogs/edit_dialog.dart';
 import '../../generated/i18n/app_localizations.dart';
 import '../../l10n.dart';
 import '../../vendors/local/model/client.dart';
 import '../common/feedback.dart';
 import 'format_label.dart';
+import '../../data/models/book.dart';
 
 /// What can be done with a book. The menu of the cards and the buttons of the book page share it.
 /// What a provider does not support is left out.

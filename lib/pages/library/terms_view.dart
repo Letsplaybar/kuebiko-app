@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show LibraryTerm, LibraryTerms;
 
 import '../../data/app_state.dart';
-import '../../data/models/library.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
 import '../../widget/book/book_card.dart';
@@ -12,6 +11,7 @@ import '../../widget/common/error_panel.dart';
 import '../../widget/library/sliver_poster_grid.dart';
 import '../../widget/series/series_card.dart';
 import 'terms_page.dart';
+import '../../data/models/library.dart';
 
 /// Genres and tags of a library (#55): chips to choose from, below the series and single volumes that have all
 /// chosen ones.

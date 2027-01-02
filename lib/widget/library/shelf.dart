@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/models/series.dart';
 import '../../data/models/book.dart';
+import '../../data/models/series.dart';
 import '../../data/models/uploaded_volumes.dart';
 import '../../l10n.dart';
 import '../../theme/brand.dart';

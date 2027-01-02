@@ -53,7 +53,12 @@ class LocalLibrary with UnsupportedLibrary implements Library {
     }
     await storage.delete(key: ebookListKey);
     await storage.delete(key: ebookMaxIdKey);
+    // out of the list of the client, too, or it stays there without books
+    final librariesKey = 'localClient.${ClientService.service.getCurrentLocalName()}.libraries';
+    final names = (jsonDecode(await storage.read(key: librariesKey) ?? '[]') as List)..remove(name);
+    await storage.write(key: librariesKey, value: jsonEncode(names));
   }
+
 
   @override
   // wont be implemented

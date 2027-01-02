@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/app_state.dart';
-import '../../data/models/book_sort.dart';
 import '../../data/models/book.dart';
+import '../../data/models/book_sort.dart';
 import '../../generated/i18n/app_localizations.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';

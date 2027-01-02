@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show LibraryAuthor;
 
 import '../../data/app_state.dart';
-import '../../data/models/library.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
 import '../../theme/kuebiko_colors.dart';
@@ -14,6 +13,7 @@ import '../../widget/library/letter_grid.dart';
 import '../message_page.dart';
 import 'author_page_utils.dart';
 import 'author_picture.dart';
+import '../../data/models/library.dart';
 
 /// The authors of a library (#54): alphabetical, with the number of their series and books.
 class AuthorList extends StatelessWidget {

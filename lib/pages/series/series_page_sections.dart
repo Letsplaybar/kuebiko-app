@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
-import '../../data/models/series.dart';
 import '../../data/models/book.dart';
+import '../../data/models/series.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
 import '../../theme/kuebiko_colors.dart';

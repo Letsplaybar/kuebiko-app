@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/app_state.dart';
-import '../../data/models/book_sort.dart';
 import '../../data/models/library.dart';
+import '../../data/models/book_sort.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
 import '../../theme/kuebiko_colors.dart';

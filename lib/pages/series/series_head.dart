@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
 import '../../data/app_state.dart';
-import '../../data/models/series.dart';
 import '../../data/models/book.dart';
+import '../../data/models/series.dart';
 import '../../dialogs/edit_dialog.dart' show typeLabel;
 import '../../l10n.dart';
 import '../../theme/brand.dart';

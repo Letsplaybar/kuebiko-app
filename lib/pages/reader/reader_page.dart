@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show BookType;
 
 import '../../cache/storage.dart';
-import '../../data/models/book.dart';
 import '../../enum/read_direction.dart';
 import '../../l10n.dart';
 import '../../services/ebook/pagination.dart';
@@ -27,6 +26,7 @@ import 'content/image.dart';
 import 'content/single_part_paragraph.dart';
 import 'paper.dart';
 import '../../data/app_state.dart';
+import '../../data/models/book.dart';
 
 /// Loads a book onto this device if needed, lays it out for the size of the window and shows it as
 /// a book whose pages turn.

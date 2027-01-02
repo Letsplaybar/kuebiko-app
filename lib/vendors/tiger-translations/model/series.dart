@@ -2,6 +2,7 @@ import 'package:kuebiko_client/kuebiko_client.dart';
 import '../../unsupported.dart';
 
 import '../http_client.dart';
+import '../list_cache.dart';
 import 'book.dart';
 import 'chapter.dart';
 import 'client.dart';
@@ -15,6 +16,7 @@ class TigerTranslationsSeries with UnsupportedSeries implements Series {
   final TigerTranslationsClient _client;
   final TigerTranslationsHttpClient _httpClient;
   List<TigerTranslationsChapter>? _chapters;
+  late final TigerTranslationsListCache _lists = TigerTranslationsListCache(_httpClient);
   // the cover url is null if the series has no cover, so the loaded state is tracked separately
   bool _coverUrlLoaded = false;
   String? _coverUrl;
@@ -32,7 +34,7 @@ class TigerTranslationsSeries with UnsupportedSeries implements Series {
     if (_chapters != null) {
       return _chapters!;
     }
-    List<TigerTranslationsChapter> chapters = (await _httpClient.getAll('posts', {
+    List<TigerTranslationsChapter> chapters = (await _lists.getAll('posts.${categoryIds.join('-')}', 'posts', {
       'categories': categoryIds.join(','),
       'orderby': 'date',
       'order': 'asc',

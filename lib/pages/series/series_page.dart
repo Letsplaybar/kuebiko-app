@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
 import '../../data/models/book.dart';
-import '../../data/models/book_sort.dart';
 import '../../data/models/series.dart';
+import '../../data/models/book_sort.dart';
 import '../../dialogs/source_ids_dialog.dart';
 import '../../widget/common/loaded.dart';
 import '../../widget/library/sorted_books.dart';

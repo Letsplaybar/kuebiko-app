@@ -3,6 +3,7 @@ import 'package:kuebiko_client/kuebiko_client.dart';
 import '../../unsupported.dart';
 
 import '../http_client.dart';
+import '../list_cache.dart';
 import 'cache_controller.dart';
 import 'chapter.dart';
 import 'series.dart';
@@ -21,6 +22,8 @@ class TigerTranslationsClient with UnsupportedClient implements Client {
   late final CacheController cacheController = TigerTranslationsCacheController(getAllSeries);
   final TigerTranslationsUser _user = TigerTranslationsUser();
   Future<List<TigerTranslationsChapter>>? _pages;
+
+  late final TigerTranslationsListCache _lists = TigerTranslationsListCache(_httpClient);
 
   /// [httpClient] only for tests, which answer for the website.
   TigerTranslationsClient([TigerTranslationsHttpClient? httpClient])
@@ -97,7 +100,7 @@ class TigerTranslationsClient with UnsupportedClient implements Client {
   }
 
   Future<List<TigerTranslationsChapter>> _loadPages() async {
-    List<Map<String, dynamic>> rawPages = await _httpClient.getAll('pages', {'_fields': 'id,slug,date,title'});
+    List<Map<String, dynamic>> rawPages = await _lists.getAll('pages', 'pages', {'_fields': 'id,slug,date,title'});
     return rawPages
         .map((rawPage) => TigerTranslationsChapter.fromJson(TigerTranslationsChapterSource.pages, rawPage))
         .toList();

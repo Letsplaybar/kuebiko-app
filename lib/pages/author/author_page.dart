@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show AuthorWork, LibraryAuthor;
 
 import '../../data/app_state.dart';
-import '../../data/models/library.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
 import '../../widget/book/book_card.dart';
@@ -16,6 +15,7 @@ import '../../widget/common/page_title.dart';
 import 'author_page_utils.dart';
 import 'author_picture.dart';
 import 'work_tile.dart';
+import '../../data/models/library.dart';
 
 /// The series and single volumes of one author, like the other grids.
 class AuthorPage extends StatefulWidget {
