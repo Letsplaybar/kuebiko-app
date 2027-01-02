@@ -120,7 +120,7 @@ class _TopBarState extends State<_TopBar> {
           onPressed: () => context.go('/settings'),
           child: Text(l.settings),
         ),
-        if (state.web)
+        if (state.onlyOwnInstance)
           MenuItemButton(
             leadingIcon: const Icon(Icons.logout),
             onPressed: () => state.remove(state.clientName!),
