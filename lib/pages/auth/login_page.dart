@@ -32,11 +32,10 @@ class _LoginPageState extends State<LoginPage> {
   String _name = '';
   String _device = '';
   late bool onlyOwnInstance = false;
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
 
   @override
   void initState() {
-    state = GetIt.instance<AppState>();
     onlyOwnInstance = state.onlyOwnInstance;
     super.initState();
   }

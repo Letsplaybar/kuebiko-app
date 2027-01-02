@@ -1,3 +1,4 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/app_scope.dart';
@@ -21,7 +22,7 @@ class PinButton extends StatelessWidget {
       isSelected: pinned,
       color: pinned ? colors.accentText : colors.muted,
       icon: Icon(pinned ? Icons.push_pin : Icons.push_pin_outlined),
-      onPressed: () => AppScope.read(context).togglePin(library),
+      onPressed: () => GetIt.instance<AppState>().togglePin(library),
     );
   }
 }

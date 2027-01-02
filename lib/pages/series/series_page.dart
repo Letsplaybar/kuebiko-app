@@ -1,3 +1,4 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
@@ -27,6 +28,7 @@ class SeriesPage extends StatefulWidget {
 class _SeriesPageState extends State<SeriesPage> {
   late Future<api.SeriesDetails?> _details = _load(widget.series.source.details);
   late final Future<api.SeriesSuggestions?> _suggestions = _load(widget.series.source.suggestions);
+  final AppState state = GetIt.instance<AppState>();
 
   /// The volumes that are not on the server (#69); none without a Kuebiko server.
   late final Future<List<api.MissingVolume>> _missing =

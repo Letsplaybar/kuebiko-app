@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show User;
 
-import '../../data/app_scope.dart';
 import '../../dialogs/user_dialog.dart';
 import '../../l10n.dart';
 import '../../widget/common/feedback.dart';
@@ -16,7 +16,7 @@ class UsersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
 

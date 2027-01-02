@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show JobStatus, JobType;
 
-import '../../data/app_scope.dart';
 import '../../data/models/job_info.dart';
 import '../../generated/i18n/app_localizations.dart';
 import '../../l10n.dart';
@@ -24,6 +24,7 @@ class TasksPage extends StatefulWidget {
 
 class _TasksPageState extends State<TasksPage> {
   Timer? _timer;
+  final AppState state = GetIt.instance<AppState>();
 
   @override
   void initState() {
@@ -33,7 +34,7 @@ class _TasksPageState extends State<TasksPage> {
   }
 
   void _refresh() {
-    if (mounted) AppScope.read(context).loadTasks().catchError((_) {});
+    if (mounted) state.loadTasks().catchError((_) {});
   }
 
   @override
@@ -44,7 +45,6 @@ class _TasksPageState extends State<TasksPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
     final jobs = state.jobs;
@@ -85,7 +85,7 @@ class _JobRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
