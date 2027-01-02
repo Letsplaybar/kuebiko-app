@@ -1,6 +1,7 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../data/models/library.dart';
 import '../../l10n.dart';
 import 'library_actions.dart';
@@ -13,7 +14,7 @@ class LibraryMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     if (library.source == null || !state.canCreateLibraries) return const SizedBox.shrink();
     return MenuAnchor(
