@@ -1,7 +1,8 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show ServerSettings;
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../data/models/mail_settings.dart';
 import '../../l10n.dart';
 import '../../widget/form/note.dart';
@@ -32,7 +33,7 @@ class _MailFormState extends State<_MailForm> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     return SettingsForm(
       title: l.mail,

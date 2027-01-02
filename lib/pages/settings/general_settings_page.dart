@@ -1,7 +1,8 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show ServerSettings;
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../generated/i18n/app_localizations.dart';
 import '../../l10n.dart';
 import '../../widget/form/check.dart';
@@ -41,10 +42,10 @@ class _GeneralFormState extends State<_GeneralForm> {
   late int _interval = widget.settings.scanInterval ?? 0;
   late int _ttl = widget.settings.conversionTtl ?? 604800;
   late bool _keep = widget.settings.keepOriginal ?? true;
+  final AppState state = GetIt.instance<AppState>();
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.read(context);
     final l = context.l10n;
     const day = 86400;
     return SettingsForm(

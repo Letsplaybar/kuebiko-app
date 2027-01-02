@@ -32,7 +32,7 @@ class _SeriesPageState extends State<SeriesPage> {
 
   /// The volumes that are not on the server (#69); none without a Kuebiko server.
   late final Future<List<api.MissingVolume>> _missing =
-      AppScope.read(context).server?.releases.missing(widget.series.id).catchError((_) => <api.MissingVolume>[]) ??
+      state.server?.releases.missing(widget.series.id).catchError((_) => <api.MissingVolume>[]) ??
       Future.value(const []);
 
   static Future<T?> _load<T>(Future<T?> Function() load) async {

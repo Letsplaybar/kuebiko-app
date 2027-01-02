@@ -1,8 +1,9 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
+
 import 'package:go_router/go_router.dart';
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../l10n.dart';
 import '../../widget/common/feedback.dart';
 import '../../widget/common/busy_button.dart';
@@ -25,10 +26,10 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   String _server = '';
   String _email = '';
   bool _sent = false;
+  final AppState state = GetIt.instance<AppState>();
 
   Future<void> _send() async {
     if (!_form.currentState!.validate()) return;
-    final state = AppScope.read(context);
     final sent = await attempt(
       context,
       () => state.forgotPassword(state.web ? null : Uri.parse(_server), _email),
@@ -38,7 +39,6 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
     final l = context.l10n;
     final check = Check(l);
     return AuthFrame(

@@ -1,6 +1,7 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../l10n.dart';
 import '../../widget/common/loaded.dart';
 import '../../widget/form/field_column.dart';
@@ -14,7 +15,7 @@ class ConnectionsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
     return Loaded(

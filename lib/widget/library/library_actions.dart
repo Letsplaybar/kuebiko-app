@@ -1,7 +1,7 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/app_scope.dart';
 import '../../data/models/library.dart';
 import '../../dialogs/library_dialog.dart';
 import '../../l10n.dart';
@@ -11,13 +11,13 @@ import '../../data/app_state.dart';
 /// What can be started for a whole library. The result appears under the tasks.
 abstract final class LibraryActions {
   static Future<void> scan(BuildContext context, Library library) {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();
     return attempt(context, () => state.scan(library), done: context.l10n.scanStarted(library.name), tasks: true);
   }
 
   /// Asks first: the server overwrites every field that is not locked.
   static Future<void> renewMetadata(BuildContext context, Library library) async {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     final sure = await confirm(
       context,
@@ -35,7 +35,7 @@ abstract final class LibraryActions {
   );
 
   static Future<void> remove(BuildContext context, Library library) async {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();
     final router = GoRouter.of(context);
     final l = context.l10n;
     final sure = await confirm(

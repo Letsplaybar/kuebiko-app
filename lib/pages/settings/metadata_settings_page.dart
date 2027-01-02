@@ -1,7 +1,8 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show MetadataProvider, SeriesSource, ServerSettings;
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../l10n.dart';
 import '../../widget/account/oauth_application_hint.dart';
 import '../../widget/form/app_field.dart';
@@ -48,6 +49,7 @@ class _MetadataFormState extends State<_MetadataForm> {
   late String _mangabakaClientId = widget.settings.mangabakaClientId ?? '';
   late String _mangabakaClientSecret = widget.settings.mangabakaClientSecret ?? '';
   late String _mangabakaRedirect = widget.settings.mangabakaRedirectUri ?? '';
+  final AppState state = GetIt.instance<AppState>();
 
   static const _names = {
     MetadataProvider.anilist: 'AniList',
@@ -63,7 +65,6 @@ class _MetadataFormState extends State<_MetadataForm> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.read(context);
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
     return SettingsForm(

@@ -1,7 +1,8 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api show BookSuggestion;
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../data/models/series.dart';
 import '../../data/models/book.dart';
 import '../../l10n.dart';
@@ -24,11 +25,11 @@ class BookSuggestions extends StatefulWidget {
 
 class _SuggestionsState extends State<BookSuggestions> {
   late final Future<List<Widget>> _cards = _load();
+  final AppState state = GetIt.instance<AppState>();
 
   static const _width = 140.0;
 
   Future<List<Widget>> _load() async {
-    final state = AppScope.read(context);
     if (state.server == null) return const [];
     if (widget.series case final series?) {
       final found = await series.source.suggestions().catchError((_) => null);

@@ -1,8 +1,8 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../data/app_scope.dart';
 import '../../data/models/series.dart';
 import '../../data/models/book.dart';
 import '../../l10n.dart';
@@ -26,7 +26,7 @@ class BookInfo extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final l = context.l10n;
-    final state = AppScope.of(context);
+    final AppState state = GetIt.instance<AppState>();
     final locale = Localizations.localeOf(context).toString();
     final facts = [
       if (book.type != null) (l.type, typeLabel(l, book.type!)),
@@ -173,9 +173,9 @@ class _StoreButton extends StatefulWidget {
 class _StoreButtonState extends State<_StoreButton> {
   bool _running = false;
   double? _progress;
+  final AppState state = GetIt.instance<AppState>();
 
   Future<void> _store() async {
-    final state = AppScope.read(context);
     setState(() => _running = true);
     await attempt(context, () async {
       await for (final progress in state.store(widget.book)) {

@@ -1,7 +1,7 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show User;
 
-import '../data/app_scope.dart';
 import '../l10n.dart';
 import '../widget/common/feedback.dart';
 import '../widget/common/busy_button.dart';
@@ -29,6 +29,7 @@ class _UserDialogState extends State<UserDialog> {
   late String _email = widget.user?.email ?? '';
   late bool _admin = widget.user?.isAdmin ?? false;
   String _password = '';
+  final AppState state = GetIt.instance<AppState>();
 
   /// The libraries the user sees (#59); null where the server does not tell.
   late final Set<int>? _libraries = widget.user == null ? {} : widget.user!.libraryIds?.toSet();
@@ -56,7 +57,6 @@ class _UserDialogState extends State<UserDialog> {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    final state = AppScope.read(context);
     final user = widget.user;
     final saved = await attempt(
       context,
@@ -143,10 +143,10 @@ class _UserDialogState extends State<UserDialog> {
                   value: _admin,
                   onChanged: widget.isLastAdmin ? null : (v) => setState(() => _admin = v),
                 ),
-                if (_libraries != null && !_admin && AppScope.of(context).libraries.isNotEmpty) ...[
+                if (_libraries != null && !_admin && state.libraries.isNotEmpty) ...[
                   Text(l.libraryAccess, style: Theme.of(context).textTheme.titleSmall),
                   Text(l.libraryAccessHint, style: Theme.of(context).textTheme.bodySmall),
-                  for (final library in AppScope.of(context).libraries)
+                  for (final library in state.libraries)
                     CheckboxListTile(
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,

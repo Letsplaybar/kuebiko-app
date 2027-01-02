@@ -1,9 +1,9 @@
 import 'dart:ui';
 
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/app_scope.dart';
 import '../../data/models/book.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
@@ -29,6 +29,7 @@ class BookPage extends StatefulWidget {
 
 class _BookPageState extends State<BookPage> {
   Book get book => widget.book;
+  final AppState state = GetIt.instance<AppState>();
 
   @override
   void initState() {
@@ -38,7 +39,6 @@ class _BookPageState extends State<BookPage> {
 
   Future<void> _load() async {
     if (!mounted) return;
-    final state = AppScope.read(context);
     try {
       await state.loadDetails(book, again: book.hasDetails);
       if (state.series(book.seriesId) case final series?) await state.loadBooksOf(series);
@@ -49,7 +49,6 @@ class _BookPageState extends State<BookPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
     final surface = Theme.of(context).colorScheme.surface;
     final gutter = Dimens.gutter(context);
     final series = state.series(book.seriesId);

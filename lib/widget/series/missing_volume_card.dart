@@ -1,11 +1,12 @@
 import 'dart:typed_data';
 
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../data/models/book.dart';
 import '../../l10n.dart';
 import '../../theme/brand.dart';
@@ -210,7 +211,7 @@ class _MissingCover extends StatelessWidget {
         ? drawn
         : Image.network(url, fit: BoxFit.cover, excludeFromSemantics: true, errorBuilder: (_, _, _) => drawn);
     final release = missing.coverRelease;
-    final releases = AppScope.read(context).server?.releases;
+    final releases = GetIt.instance<AppState>().server?.releases;
     if (release == null || releases == null) return network(missing.coverUrl);
     return FutureBuilder<Uint8List?>(
       future: _covers[release] ??= releases

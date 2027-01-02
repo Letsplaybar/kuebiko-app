@@ -1,6 +1,6 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_scope.dart';
 import '../../l10n.dart';
 import '../../widget/common/feedback.dart';
 import '../../widget/common/loaded.dart';
@@ -12,7 +12,7 @@ class DevicesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     final material = MaterialLocalizations.of(context);
     return Loaded(
