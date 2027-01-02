@@ -92,17 +92,11 @@ class TwoFactorPage extends StatefulWidget {
 class _TwoFactorPageState extends State<TwoFactorPage> {
   late Future<api.TwoFactorStatus> _status = _load();
   api.TotpSetup? _setup;
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
 
   api.TwoFactor get _api => state.server!.twoFactor;
 
   Future<api.TwoFactorStatus> _load() => state.server!.twoFactor.status();
-
-  @override
-  void initState() {
-    state = GetIt.instance<AppState>();
-    super.initState();
-  }
 
   void _reload() {
     final status = _load();

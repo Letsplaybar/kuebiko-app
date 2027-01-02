@@ -31,16 +31,10 @@ class AddProviderPage extends StatefulWidget {
 
 class _AddProviderPageState extends State<AddProviderPage> {
   final _form = GlobalKey<FormState>();
-  late final AppState _state;
+  final AppState _state = GetIt.instance<AppState>();
   String _name = '';
   String _email = '';
   String _password = '';
-
-  @override
-  void initState() {
-    _state = GetIt.instance<AppState>();
-    super.initState();
-  }
 
   Future<void> _add() async {
     if (!_form.currentState!.validate()) return;

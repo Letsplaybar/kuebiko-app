@@ -57,7 +57,7 @@ class _EditDialogState extends State<EditDialog> {
   late final Map<BookField, TextEditingController> _text;
   late BookType? _type = widget.book != null ? widget.book!.type : widget.series!.source.bookType;
   late int? _series = widget.book?.seriesId;
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
 
   /// The fields a series has; its "number" is the number of volumes.
   static const _seriesFields = [
@@ -79,7 +79,6 @@ class _EditDialogState extends State<EditDialog> {
   void initState() {
     super.initState();
     final series = widget.series?.source;
-    state = GetIt.instance<AppState>();
     if (series != null) {
       _text = {
         BookField.name: series.name,

@@ -27,18 +27,12 @@ class _LibraryDialogState extends State<LibraryDialog> {
   late String _name = widget.library?.name ?? '';
   late String? _path = widget.library?.path;
   String _newFolder = '';
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
 
   /// Series data and adult content (#65): off for a new library unless chosen.
   late bool _fetch = widget.library?.source?.fetchDetails ?? false;
   late bool _adult = widget.library?.source?.adultContent ?? false;
   bool _adding = false;
-
-  @override
-  void initState() {
-    state = GetIt.instance<AppState>();
-    super.initState();
-  }
 
   Future<void> _submit() async {
     if (!_form.currentState!.validate()) return;

@@ -90,12 +90,11 @@ class _FollowOnRead extends StatefulWidget {
 
 class _FollowOnReadState extends State<_FollowOnRead> {
   bool? _on;
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
 
   @override
   void initState() {
     super.initState();
-    state = GetIt.instance<AppState>();
     state.server?.follows.followOnRead().then((on) {
       if (mounted) setState(() => _on = on);
     }).catchError((_) {});
@@ -138,13 +137,12 @@ class _EmailNotifications extends StatefulWidget {
 
 class _EmailNotificationsState extends State<_EmailNotifications> {
   NotificationPreferences? _preferences;
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
   bool? _on;
 
   @override
   void initState() {
     super.initState();
-    state = GetIt.instance<AppState>();
     state.server?.notifications.preferences().then((preferences) {
       if (mounted) {
         setState(() {
@@ -192,12 +190,11 @@ class _Announcements extends StatefulWidget {
 
 class _AnnouncementsState extends State<_Announcements> {
   bool? _on;
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
 
   @override
   void initState() {
     super.initState();
-    state = GetIt.instance<AppState>();
     state.server?.notifications.preferences().then((preferences) {
       if (mounted) setState(() => _on = preferences.announcements);
     }).catchError((_) {});

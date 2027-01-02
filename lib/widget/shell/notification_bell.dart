@@ -21,12 +21,11 @@ class NotificationBell extends StatefulWidget {
 
 class _NotificationBellState extends State<NotificationBell> {
   Timer? _timer;
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
 
   @override
   void initState() {
     super.initState();
-    state = GetIt.instance<AppState>();
     state.loadNotifications();
     // new volumes come in while the app is open
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => state.loadNotifications());

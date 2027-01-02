@@ -42,7 +42,7 @@ class _SetupPageState extends State<SetupPage> {
   String _anilistToken = '';
   String _anisearchToken = '';
   int _interval = 900;
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
   late String _url;
   late final Connection _mysql = _connection('mysql', Connection.mysql());
   late final Connection _redis = _connection('redis', Connection.redis());
@@ -55,7 +55,6 @@ class _SetupPageState extends State<SetupPage> {
 
   @override
   void initState() {
-    state = GetIt.instance<AppState>();
     _url = state.origin.origin;
     super.initState();
   }

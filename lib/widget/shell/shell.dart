@@ -57,17 +57,11 @@ class _TopBar extends StatefulWidget {
 }
 
 class _TopBarState extends State<_TopBar> {
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
 
   late final _search = TextEditingController(
     text: widget.location.path == '/search' ? widget.location.queryParameters['q'] : null,
   );
-
-  @override
-  void initState() {
-    state = GetIt.instance<AppState>();
-    super.initState();
-  }
 
   @override
   void didUpdateWidget(_TopBar old) {

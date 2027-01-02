@@ -22,7 +22,7 @@ class _AnilistLinkTileState extends State<AnilistLinkTile> {
   AnilistLink? _link;
   Timer? _poll;
   bool _waiting = false;
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
 
   /// How often the server is asked while the user allows Kuebiko at AniList, and for how long (the server keeps the
   /// started link for ten minutes).
@@ -31,7 +31,6 @@ class _AnilistLinkTileState extends State<AnilistLinkTile> {
 
   @override
   void initState() {
-    state = GetIt.instance<AppState>();
     super.initState();
     _load();
   }

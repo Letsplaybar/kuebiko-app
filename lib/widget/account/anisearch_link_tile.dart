@@ -25,14 +25,13 @@ class _AnisearchLinkTileState extends State<AnisearchLinkTile> {
   AnisearchLink? _link;
   Timer? _poll;
   bool _waiting = false;
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
 
   static const _every = Duration(seconds: 3);
   static const _giveUp = Duration(minutes: 10);
 
   @override
   void initState() {
-    state = GetIt.instance<AppState>();
     super.initState();
     _load();
   }

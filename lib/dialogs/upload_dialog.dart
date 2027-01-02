@@ -35,18 +35,12 @@ class UploadDialog extends StatefulWidget {
 class _UploadDialogState extends State<UploadDialog> {
   final List<PlatformFile> _files = [];
   final Map<PlatformFile, int> _sizes = {};
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
 
   bool _dragging = false;
 
   // this device only reads epub, a server converts the others
   List<String> get _formats => ['epub', if (state.server != null) ...['pdf', 'cbz']];
-
-  @override
-  void initState() {
-    state = GetIt.instance<AppState>();
-    super.initState();
-  }
 
   Future<void> _pick() => attempt(context, () async {
     final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: _formats);

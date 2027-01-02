@@ -50,7 +50,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
   final _turner = GlobalKey<PageTurnerState>();
   final _scroller = GlobalKey<ScrollReaderState>();
-  late final AppState state;
+  final AppState state = GetIt.instance<AppState>();
   Reader? _reader;
   Pagination? _layout;
   Object? _error;
@@ -92,7 +92,6 @@ class _ReaderPageState extends State<ReaderPage> {
   @override
   void initState() {
     super.initState();
-    state = GetIt.instance<AppState>();
     WidgetsBinding.instance.addPostFrameCallback((_) => _open());
     _leftFullscreen = fullscreenLeft().listen((_) {
       if (!mounted || !_fullscreen) return;
