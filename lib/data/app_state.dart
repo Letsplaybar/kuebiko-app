@@ -40,14 +40,20 @@ part 'app_state_admin.dart';
 
 /// Everything the pages read, for the client that is chosen at the moment.
 class AppState extends ChangeNotifier {
-  AppState({this.web = kIsWeb, Uri? origin}) : origin = origin ?? Uri.base;
+  AppState({
+    this.web = kIsWeb,
+    Uri? origin,
+    this.onlyOwnInstance = const bool.fromEnvironment('ownInstanceOnly', defaultValue: false),
+  }) : origin = origin ?? Uri.base;
 
   static const String _selectedKey = 'design.selectedClient';
   static const String _themeKey = 'design.theme';
 
   /// The web app belongs to the server it comes from. The apps know several servers and providers.
   final bool web;
-  bool get onlyOwnInstance => const bool.fromEnvironment('ownInstanceOnly', defaultValue: false);
+  /// Only the server the app comes from, without a choice of others: `--dart-define=ownInstanceOnly=true`, in tests
+  /// given directly.
+  final bool onlyOwnInstance;
   final Uri origin;
   // gives the removed client
   final Event<Value<api.Client>> clientRemovedEvent = Event();

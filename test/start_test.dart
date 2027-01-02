@@ -46,7 +46,13 @@ void main() {
     }
   }
 
-  Future<void> start(WidgetTester tester, {required bool web, Size size = const Size(1440, 900)}) async {
+  /// [onlyOwnInstance]: the web app of its own server, as built with `--dart-define=ownInstanceOnly=true`.
+  Future<void> start(
+    WidgetTester tester, {
+    required bool web,
+    bool onlyOwnInstance = false,
+    Size size = const Size(1440, 900),
+  }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -62,7 +68,7 @@ void main() {
     });
     // futures of the services must belong to the real time, like the answers of the server
     await tester.runAsync(resetServices);
-    state = AppState(web: web, origin: Uri.parse('http://127.0.0.1:${server.port}/'));
+    state = AppState(web: web, onlyOwnInstance: onlyOwnInstance, origin: Uri.parse('http://127.0.0.1:${server.port}/'));
     await tester.pumpWidget(appFor(state, '/'));
     await tester.runAsync(state.start);
     await wait(tester);
@@ -85,7 +91,7 @@ void main() {
     testWidgets('web: setup, login and logout at ${size.width.toInt()} px', (tester) async {
       isSetUp = false;
       connections = {'mysql': 'environment', 'redis': 'environment'};
-      await start(tester, web: true, size: size);
+      await start(tester, web: true, onlyOwnInstance: true, size: size);
       expect(find.byType(SetupPage), findsOneWidget);
 
       await press(tester, find.text('Weiter'));
@@ -125,7 +131,7 @@ void main() {
       expect(state.libraries.single.name, 'Romane');
 
       // a reload keeps the login
-      final again = AppState(web: true, origin: state.origin);
+      final again = AppState(web: true, onlyOwnInstance: true, origin: state.origin);
       await tester.runAsync(() async {
         ClientService.service = ClientService();
         await again.start();

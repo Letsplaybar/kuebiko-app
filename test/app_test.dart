@@ -420,7 +420,7 @@ void main() {
   });
 
   testWidgets('the login asks for the code of the second factor, again while it is wrong (#20)', (tester) async {
-    final state = await openApp(tester, '/login', web: true);
+    final state = await openApp(tester, '/login', web: true, onlyOwnInstance: true);
     final login = TwoFactorLogin(FakeServer());
     await login.ready;
     ClientService.service = login;

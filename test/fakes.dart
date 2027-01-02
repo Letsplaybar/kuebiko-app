@@ -645,6 +645,7 @@ Future<AppState> openApp(
   String path, {
   FakeServer? server,
   bool web = false,
+  bool onlyOwnInstance = false,
   Size size = const Size(1440, 900),
   Locale locale = const Locale('de'),
 }) async {
@@ -653,7 +654,7 @@ Future<AppState> openApp(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(const SizedBox());
   await resetServices();
-  final state = AppState(web: web, origin: Uri.parse('https://books.example.org/'));
+  final state = AppState(web: web, onlyOwnInstance: onlyOwnInstance, origin: Uri.parse('https://books.example.org/'));
   if (server == null) {
     state.phase = AppPhase.signedOut;
   } else {
