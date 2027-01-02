@@ -1,7 +1,8 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
 import '../../theme/kuebiko_colors.dart';
@@ -9,7 +10,7 @@ import 'missing_volume_card.dart';
 
 /// New and announced volumes in shops (#32) as cards like the volumes not on the server (#77): cover, number and date,
 /// the price and a button for each shop. Kuebiko buys nothing itself. Nothing at all when the list is empty.
-class ReleaseList extends StatelessWidget {
+class ReleaseList extends StatefulWidget {
   const ReleaseList({super.key, required this.releases, this.withSeries = false});
 
   final List<api.Release> releases;
@@ -18,10 +19,40 @@ class ReleaseList extends StatelessWidget {
   final bool withSeries;
 
   @override
+  State<ReleaseList> createState() => _ReleaseListState();
+}
+
+class _ReleaseListState extends State<ReleaseList> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // the book of a volume on the server arrives with the lists and goes with its deletion
+    state.booksLoadedEvent.subscribe(_update);
+    state.listsLoadedEvent.subscribe(_update);
+    state.bookDeletedEvent.subscribe(_update);
+    state.seriesDeletedEvent.subscribe(_update);
+  }
+
+  void _update(_) {
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    state.booksLoadedEvent.unsubscribe(_update);
+    state.listsLoadedEvent.unsubscribe(_update);
+    state.bookDeletedEvent.unsubscribe(_update);
+    state.seriesDeletedEvent.unsubscribe(_update);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ReleaseList(:releases, :withSeries) = widget;
     if (releases.isEmpty) return const SizedBox.shrink();
     final l = context.l10n;
-    final state = AppScope.of(context);
     final gutter = Dimens.gutter(context);
     final compact = Dimens.isCompact(context);
     // the columns of the series below (SliverPosterGrid)
