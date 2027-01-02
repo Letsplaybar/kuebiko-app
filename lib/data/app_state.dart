@@ -39,7 +39,7 @@ part 'app_state_libraries.dart';
 part 'app_state_admin.dart';
 
 /// Everything the pages read, for the client that is chosen at the moment.
-class AppState extends ChangeNotifier {
+class AppState {
   AppState({
     this.web = kIsWeb,
     Uri? origin,
@@ -648,17 +648,10 @@ class AppState extends ChangeNotifier {
     _scheduled = true;
     Timer(const Duration(milliseconds: 40), () {
       _scheduled = false;
-      if (!_disposed) detailsLoadedEvent.broadcast();
+      detailsLoadedEvent.broadcast();
     });
   }
 
-  bool _disposed = false;
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
-  }
 
   String get _pinKey => 'design.pinned.$clientName';
 

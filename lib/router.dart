@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:event/event.dart';
-import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
@@ -42,7 +41,6 @@ import 'widget/shell/shell.dart';
 
 /// Every page has its own address, so links and reloads work in the browser.
 GoRouter createRouter(AppState app, {String? initialLocation}) {
-  final AppState appState = GetIt.instance<AppState>();
   int id(GoRouterState state) => int.tryParse(state.pathParameters['id'] ?? '') ?? -1;
 
   GoRoute page(String path, Widget Function(BuildContext context, GoRouterState state) build) => GoRoute(
@@ -57,10 +55,10 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
   /// be there yet: it is looked for again once [until] or a failed loading came, then it is there or not found.
   Widget found(BuildContext context, Widget? Function() find, Event until) {
     if (find() case final page?) return page;
-    if (!appState.isLoading) return MessagePage.notFound(context);
+    if (!app.isLoading) return MessagePage.notFound(context);
     return Loaded<bool>(
       // made when Loaded asks for it, so only one wait per page
-      load: () => _next([until, appState.listsFailedEvent]),
+      load: () => _next([until, app.listsFailedEvent]),
       builder: (context, _, _) => find() ?? MessagePage.notFound(context),
     );
   }
@@ -74,7 +72,7 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
       'asc' => false,
       _ => null,
     };
-    return found(context, () => switch (appState.library(id(state))) {
+    return found(context, () => switch (app.library(id(state))) {
       final library? => LibraryPage(
         library: library,
         tab: tab,
@@ -85,17 +83,17 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
         unassigned: state.uri.queryParameters['none'] == '1',
       ),
       null => null,
-    }, appState.booksLoadedEvent);
+    }, app.booksLoadedEvent);
   });
 
   GoRoute admin(String path, Widget child) => page(path, (context, _) {
-    Widget show(BuildContext context) => appState.isAdmin
+    Widget show(BuildContext context) => app.isAdmin
         ? child
         : MessagePage(title: context.l10n.adminsOnly, text: context.l10n.adminsOnlyText);
     // whether the user is an admin is known with the user
-    if (appState.user != null || !appState.isLoading) return show(context);
+    if (app.user != null || !app.isLoading) return show(context);
     return Loaded<bool>(
-      load: () => _next([appState.currentUserChangedEvent, appState.listsFailedEvent]),
+      load: () => _next([app.currentUserChangedEvent, app.listsFailedEvent]),
       builder: (context, _, _) => show(context),
     );
   });
@@ -113,7 +111,7 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
         AppPhase.setup => path == '/setup' ? null : '/setup',
         AppPhase.signedOut when app.onlyOwnInstance => path == '/login' || path == '/password-forget' ? null : '/login',
         AppPhase.signedOut => choosing ? null : '/servers',
-        // the web app has one server, the apps can add more at any time
+        // only the own server: there is nothing to choose
         AppPhase.ready => path == '/setup' || (app.onlyOwnInstance && choosing) ? '/' : null,
       };
     },
@@ -129,23 +127,23 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
           library('/library/:id/series', LibraryTab.series),
           library('/library/:id/authors', LibraryTab.authors),
           library('/library/:id/genres', LibraryTab.genres),
-          page('/library/:id/authors/:author', (context, state) => found(context, () => switch (appState.library(id(state))) {
+          page('/library/:id/authors/:author', (context, state) => found(context, () => switch (app.library(id(state))) {
             final library? => AuthorPage(
               library: library,
               authorKey: state.pathParameters['author'] ?? '~',
               elsewhere: state.uri.queryParameters['tab'] == 'elsewhere',
             ),
             null => null,
-          }, appState.booksLoadedEvent)),
+          }, app.booksLoadedEvent)),
           // the series come after the books
-          page('/series/:id', (context, state) => found(context, () => switch (appState.series(id(state))) {
+          page('/series/:id', (context, state) => found(context, () => switch (app.series(id(state))) {
             final series? => SeriesPage(series: series),
             null => null,
-          }, appState.listsLoadedEvent)),
-          page('/book/:id', (context, state) => found(context, () => switch (appState.book(id(state))) {
+          }, app.listsLoadedEvent)),
+          page('/book/:id', (context, state) => found(context, () => switch (app.book(id(state))) {
             final book? => BookPage(key: ValueKey(book.id), book: book),
             null => null,
-          }, appState.booksLoadedEvent)),
+          }, app.booksLoadedEvent)),
           page('/following', (_, _) => const FollowingPage()),
           page('/search', (_, state) => SearchPage(query: state.uri.queryParameters['q'] ?? '')),
           page('/tasks', (_, _) => const TasksPage()),
@@ -172,10 +170,10 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
       page('/login', (_, _) => const LoginPage()),
       page('/password-forget', (_, _) => const ForgotPasswordPage()),
       page('/read/:id', (context, state) {
-        final page = found(context, () => switch (appState.book(id(state))) {
+        final page = found(context, () => switch (app.book(id(state))) {
           final book? => ReaderPage(key: ValueKey(book.id), book: book, continued: state.uri.queryParameters['continued'] == '1'),
           null => null,
-        }, appState.booksLoadedEvent);
+        }, app.booksLoadedEvent);
         // outside the shell: waiting and "not found" need a page of their own
         return page is ReaderPage ? page : Scaffold(body: page);
       }),
