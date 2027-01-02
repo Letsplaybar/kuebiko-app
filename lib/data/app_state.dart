@@ -84,6 +84,8 @@ class AppState extends ChangeNotifier {
   final Event<Value<Series>> seriesSavedEvent = Event();
   final Event<Value<Series>> seriesDetailsLoadedEvent = Event();
   final Event<Value<AppPhase>> appPhaseChangedEvent = Event();
+  final Event listsUnloadedEvent = Event();
+  final Event listsLoadedEvent = Event();
 
   final ReadingProgressService progress = ReadingProgressService();
 
@@ -487,7 +489,7 @@ class AppState extends ChangeNotifier {
     _works.clear();
     isLoading = true;
     error = null;
-    notifyListeners();
+    listsUnloadedEvent.broadcast();
     try {
       if (client is api.KuebikoClient) await client.cacheController.libraryCache.update();
       final user = await client.currentUser();
@@ -509,12 +511,11 @@ class AppState extends ChangeNotifier {
         if (keep[book.id] case final old?) _copyDetails(old, book);
       }
       await _loadPins();
-      notifyListeners();
       await _loadSeries(client, outdated);
       await _loadReading(user, outdated);
       if (outdated()) return;
       isLoading = false;
-      notifyListeners();
+      listsLoadedEvent.broadcast();
       await progress.synchronize((id) => books.where((b) => b.source.id == id).firstOrNull?.source);
       unawaited(loadTasks().catchError((_) {}));
       unawaited(_findNextVolumes());
