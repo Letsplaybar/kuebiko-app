@@ -30,11 +30,19 @@ class _BookCardState extends State<BookCard> {
   final _card = GlobalKey();
   bool _hovered = false;
   bool _focused = false;
+  final AppState state = GetIt.instance<AppState>();
 
   @override
   void initState() {
     super.initState();
     GetIt.instance<AppState>().bookDataFetchedEvent.subscribe(_update);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // only what gets on the screen is loaded completely
+    state.loadDetails(widget.book).catchError((_) {});
   }
 
   void _update(_) {

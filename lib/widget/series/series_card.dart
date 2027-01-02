@@ -33,6 +33,7 @@ class _SeriesCardState extends State<SeriesCard> {
   bool _active = false;
   final _menu = MenuController();
   final _card = GlobalKey();
+  final AppState state = GetIt.instance<AppState>();
 
   /// Admins edit and delete here (#43): a menu at the pointer, on a phone a list.
   void _openAt(Offset global) {
@@ -46,8 +47,13 @@ class _SeriesCardState extends State<SeriesCard> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    state.loadBooksOf(widget.series).catchError((_) => const <Book>[]);
+  }
+
+  @override
   void initState() {
-    final AppState state = GetIt.instance<AppState>();
     state.seriesDetailsLoadedEvent.subscribe(_update);
     super.initState();
   }
