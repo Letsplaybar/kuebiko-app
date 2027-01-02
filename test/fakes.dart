@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:kuebiko_client/kuebiko_client.dart';
 import 'package:kuebiko_web_client/cache/storage.dart';
 import 'package:kuebiko_web_client/data/app_phase.dart';
@@ -664,8 +665,21 @@ Future<AppState> openApp(
   return state;
 }
 
-Widget appFor(AppState state, String path, {Locale locale = const Locale('de')}) =>
-    KuebikoApp(key: UniqueKey(), state: state, initialLocation: path, locale: locale);
+/// The app for [state]; like `main`, the pages find [state] through GetIt.
+Widget appFor(AppState state, String path, {Locale locale = const Locale('de')}) {
+  registerState(state);
+  return KuebikoApp(key: UniqueKey(), state: state, initialLocation: path, locale: locale);
+}
+
+/// Makes [state] the one the pages get from GetIt, in place of the one of an earlier test.
+void registerState(AppState state) {
+  final getIt = GetIt.instance;
+  if (getIt.isRegistered<AppState>()) {
+    if (identical(getIt<AppState>(), state)) return;
+    getIt.unregister<AppState>();
+  }
+  getIt.registerSingleton<AppState>(state);
+}
 
 /// Like `pumpAndSettle`, but also for pages that ask the server again every few seconds.
 Future<void> settle(WidgetTester tester) async {

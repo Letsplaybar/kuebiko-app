@@ -2,12 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, KuebikoNotification, MissingVolume, Release, ReleaseVolume, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
 import 'package:kuebiko_web_client/pages/reader/reader_page.dart';
 import 'package:kuebiko_web_client/data/app_phase.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
-import 'package:kuebiko_web_client/data/app_scope.dart';
 import 'package:kuebiko_web_client/data/models/book_sort.dart';
 import 'package:kuebiko_web_client/data/models/book_field.dart';
 import 'package:kuebiko_web_client/data/models/series.dart';
@@ -159,7 +159,7 @@ void main() {
     expect(find.descendant(of: find.byType(SliverPosterGrid), matching: find.byType(SeriesCard)), findsOneWidget);
     expect(find.text('Laternen'), findsWidgets);
 
-    await tester.pumpWidget(appFor(AppScope.of(tester.element(find.byType(Scaffold).first)), '/series/1'));
+    await tester.pumpWidget(appFor(GetIt.instance<AppState>(), '/series/1'));
     await settle(tester);
     await tap(tester, find.widgetWithText(FilledButton, 'Gefolgt'));
     await tap(tester, find.text('Nicht mehr folgen'));
@@ -389,7 +389,7 @@ void main() {
         ..details.addAll({'series': copy, 'number_of_volume': 1, 'type': 'Manga', 'language': 'de', 'locked': <String>[]}),
     );
     await openApp(tester, '/', server: server, size: const Size(1440, 900));
-    final state = AppScope.of(tester.element(find.byType(Scaffold).first));
+    final state = GetIt.instance<AppState>();
     String name(Object entry) => switch (entry) {
       final Series s => 'Serie ${s.name} ${s.libraryId}',
       final Book b => 'Band ${b.name}',
@@ -596,7 +596,7 @@ void main() {
     expect(row, findsOneWidget);
     expect(find.descendant(of: row, matching: find.byType(SeriesCard)), findsOneWidget);
 
-    await tester.pumpWidget(appFor(AppScope.of(tester.element(find.byType(Scaffold).first)), '/book/${single.id}'));
+    await tester.pumpWidget(appFor(GetIt.instance<AppState>(), '/book/${single.id}'));
     await settle(tester);
     await toTheEnd();
     final names = tester
@@ -606,7 +606,7 @@ void main() {
     expect(find.descendant(of: find.byType(SectionRow), matching: find.byType(BookCard)), findsOneWidget);
 
     // nothing that fits: no row
-    await tester.pumpWidget(appFor(AppScope.of(tester.element(find.byType(Scaffold).first)), '/book/6'));
+    await tester.pumpWidget(appFor(GetIt.instance<AppState>(), '/book/6'));
     await settle(tester);
     await toTheEnd();
     expect(find.text('Das könnte auch passen'), findsNothing);
@@ -987,7 +987,7 @@ void main() {
     expect(names, ['Laternen', 'Nordlicht']);
     expect(find.text('2 Titel'), findsOneWidget);
     // a genre the library does not have finds nothing
-    await tester.pumpWidget(appFor(AppScope.of(tester.element(find.byType(Scaffold).first)), '/library/1/genres?genre=horror'));
+    await tester.pumpWidget(appFor(GetIt.instance<AppState>(), '/library/1/genres?genre=horror'));
     await settle(tester);
     expect(find.byType(SeriesCard), findsNothing);
     expect(find.text('0 Titel'), findsOneWidget);
