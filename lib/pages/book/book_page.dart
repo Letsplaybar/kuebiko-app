@@ -1,10 +1,12 @@
 import 'dart:ui';
 
+import 'package:event/event.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/models/book.dart';
+import '../../data/models/series.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
 import '../../services/ebook/parted_book.dart';
@@ -35,16 +37,72 @@ class _BookPageState extends State<BookPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    state.booksLoadedEvent.subscribe(_update);
+    state.listsLoadedEvent.subscribe(_update);
+    state.bookMetadataSavedEvent.subscribe(_metadataSaved);
+    state.positionSavedEvent.subscribe(_positionSaved);
+    state.bookStoredOnDeviceEvent.subscribe(_bookChanged);
+    state.bookRemovedFromDeviceEvent.subscribe(_bookChanged);
+    // names no book of ours, but only this page converts while it is open
+    state.conversionStartedEvent.subscribe(_update);
+    state.seriesSavedEvent.subscribe(_seriesSaved);
+  }
+
+  @override
+  void dispose() {
+    state.booksLoadedEvent.unsubscribe(_update);
+    state.listsLoadedEvent.unsubscribe(_update);
+    state.bookMetadataSavedEvent.unsubscribe(_metadataSaved);
+    state.positionSavedEvent.unsubscribe(_positionSaved);
+    state.bookStoredOnDeviceEvent.unsubscribe(_bookChanged);
+    state.bookRemovedFromDeviceEvent.unsubscribe(_bookChanged);
+    state.conversionStartedEvent.unsubscribe(_update);
+    state.seriesSavedEvent.unsubscribe(_seriesSaved);
+    super.dispose();
   }
 
   Future<void> _load() async {
     if (!mounted) return;
     try {
       await state.loadDetails(book, again: book.hasDetails);
-      if (state.series(book.seriesId) case final series?) await state.loadBooksOf(series);
+      await _loadSeries();
     } catch (_) {
       // the page shows what is known
     }
+    if (mounted) setState(() {});
+  }
+
+  /// The volumes for "more from"; the series is only known with the details.
+  Future<void> _loadSeries() async {
+    if (state.series(book.seriesId) case final series?) await state.loadBooksOf(series);
+  }
+
+  void _update(_) {
+    if (mounted) setState(() {});
+  }
+
+  void _bookChanged(Value<Book>? args) {
+    if (args?.value.id == book.id) _update(args);
+  }
+
+  void _positionSaved(Values<Book, int>? args) {
+    if (args?.value1.id == book.id) _update(args);
+  }
+
+  void _seriesSaved(Value<Series>? args) {
+    if (args != null && args.value.id == book.seriesId) _update(args);
+  }
+
+  /// Saving forgets the volumes of the old and the new series; the details are loaded again already.
+  Future<void> _metadataSaved(Value<Book>? args) async {
+    if (args?.value.id != book.id) return;
+    _update(args);
+    try {
+      await _loadSeries();
+    } catch (_) {
+      // "more from" stays empty
+    }
+    _update(args);
   }
 
   @override
