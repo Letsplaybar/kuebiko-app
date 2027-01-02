@@ -27,7 +27,7 @@ extension AppStatePins on AppState {
 
   void setThemeMode(ThemeMode mode) {
     themeMode = mode;
-    _notify();
+    themeModeChangedEvent.broadcast(Value(mode));
     storage.write(key: AppState._themeKey, value: mode.name);
   }
 

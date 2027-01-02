@@ -13,12 +13,35 @@ import '../admin/admin_page.dart';
 import '../../data/app_state.dart';
 
 /// Own settings on top, those of the server below for admins.
-class SettingsPage extends StatelessWidget {
+class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
   @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends State<SettingsPage> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // also switched in the top bar; from "system" to the same brightness the theme itself stays the same
+    state.themeModeChangedEvent.subscribe(_update);
+  }
+
+  @override
+  void dispose() {
+    state.themeModeChangedEvent.unsubscribe(_update);
+    super.dispose();
+  }
+
+  void _update(_) {
+    if (mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final state = GetIt.instance<AppState>();
     final l = context.l10n;
 
     Widget heading(String label) => Padding(
@@ -43,6 +66,11 @@ class SettingsPage extends StatelessWidget {
           segments: [
             ButtonSegment(value: ThemeMode.light, icon: const Icon(Icons.light_mode_outlined), label: Text(l.light)),
             ButtonSegment(value: ThemeMode.dark, icon: const Icon(Icons.dark_mode_outlined), label: Text(l.dark)),
+            ButtonSegment(
+              value: ThemeMode.system,
+              icon: const Icon(Icons.brightness_auto_outlined),
+              label: Text(l.systemTheme),
+            ),
           ],
           selected: {state.themeMode},
           onSelectionChanged: (mode) => state.setThemeMode(mode.first),

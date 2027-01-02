@@ -84,7 +84,7 @@ extension AppStateBooks on AppState {
     }
     book.formats.add(format);
     unawaited(loadTasks().catchError((_) {}));
-    conversionStartedEvent.broadcast(Value(conversion));
+    conversionFinishedEvent.broadcast(Values(book, conversion));
   }
 
   Future<void> saveMetadata(

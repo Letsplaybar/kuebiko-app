@@ -93,7 +93,8 @@ class _TopBarState extends State<_TopBar> {
     final l = context.l10n;
     final name = state.user is Object && state.server != null ? state.user!.name : state.clientName ?? '';
     final scheme = Theme.of(context).colorScheme;
-    final dark = state.themeMode == ThemeMode.dark;
+    // what is shown, also when it follows the system
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     final search = TextField(
       controller: _search,

@@ -33,6 +33,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get orDropFiles => 'oder hierher ziehen';
 
   @override
+  String get systemTheme => 'System';
+
+  @override
   String get upload => 'Hochladen';
 
   @override

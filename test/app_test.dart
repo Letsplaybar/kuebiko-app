@@ -784,6 +784,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the design is switched in the settings, following the system too', (tester) async {
+    final state = await open(tester, '/settings');
+    ThemeMode shown() => tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+    SegmentedButton<ThemeMode> buttons() => tester.widget(find.byType(SegmentedButton<ThemeMode>));
+    expect(shown(), ThemeMode.system);
+    await tap(tester, find.text('Dunkel'));
+    expect(shown(), ThemeMode.dark);
+    expect(buttons().selected, {ThemeMode.dark});
+    await tap(tester, find.text('System'));
+    expect(shown(), ThemeMode.system);
+    expect(state.themeMode, ThemeMode.system);
+    // the top bar switches away from what is shown
+    state.setThemeMode(ThemeMode.light);
+    await settle(tester);
+    expect(shown(), ThemeMode.light);
+    expect(buttons().selected, {ThemeMode.light});
+  });
+
   testWidgets('a series without data from the sources shows its volumes only', (tester) async {
     await open(tester, '/series/2');
     expect(find.text('Nordlicht 1'), findsWidgets);

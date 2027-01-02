@@ -1,7 +1,9 @@
+import 'package:event/event.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kuebiko_client/kuebiko_client.dart' as api show Conversion;
 
 import '../../data/models/book.dart';
 import '../../l10n.dart';
@@ -35,7 +37,12 @@ class _BookCardState extends State<BookCard> {
   @override
   void initState() {
     super.initState();
-    state.bookDataFetchedEvent.subscribe(_update);
+    // only events about this book build the card again
+    state.bookDataFetchedEvent.subscribe(_bookChanged);
+    state.bookStoredOnDeviceEvent.subscribe(_bookChanged);
+    state.bookRemovedFromDeviceEvent.subscribe(_bookChanged);
+    state.positionSavedEvent.subscribe(_positionSaved);
+    state.conversionFinishedEvent.subscribe(_converted);
   }
 
   @override
@@ -45,8 +52,20 @@ class _BookCardState extends State<BookCard> {
     state.loadDetails(widget.book).catchError((_) {});
   }
 
-  void _update(_) {
-    setState(() {});
+  void _update() {
+    if (mounted) setState(() {});
+  }
+
+  void _bookChanged(Value<Book>? args) {
+    if (args?.value.id == widget.book.id) _update();
+  }
+
+  void _positionSaved(Values<Book, int>? args) {
+    if (args?.value1.id == widget.book.id) _update();
+  }
+
+  void _converted(Values<Book, api.Conversion>? args) {
+    if (args?.value1.id == widget.book.id) _update();
   }
 
   void _openAt(Offset global) {
@@ -197,7 +216,11 @@ class _BookCardState extends State<BookCard> {
 
   @override
   void dispose() {
-    state.bookDataFetchedEvent.unsubscribe(_update);
+    state.bookDataFetchedEvent.unsubscribe(_bookChanged);
+    state.bookStoredOnDeviceEvent.unsubscribe(_bookChanged);
+    state.bookRemovedFromDeviceEvent.unsubscribe(_bookChanged);
+    state.positionSavedEvent.unsubscribe(_positionSaved);
+    state.conversionFinishedEvent.unsubscribe(_converted);
     super.dispose();
   }
 }

@@ -4,6 +4,7 @@ import 'package:event/event.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kuebiko_client/kuebiko_client.dart' as api show Conversion;
 
 import '../../data/models/book.dart';
 import '../../data/models/series.dart';
@@ -43,8 +44,7 @@ class _BookPageState extends State<BookPage> {
     state.positionSavedEvent.subscribe(_positionSaved);
     state.bookStoredOnDeviceEvent.subscribe(_bookChanged);
     state.bookRemovedFromDeviceEvent.subscribe(_bookChanged);
-    // names no book of ours, but only this page converts while it is open
-    state.conversionStartedEvent.subscribe(_update);
+    state.conversionFinishedEvent.subscribe(_converted);
     state.seriesSavedEvent.subscribe(_seriesSaved);
   }
 
@@ -56,7 +56,7 @@ class _BookPageState extends State<BookPage> {
     state.positionSavedEvent.unsubscribe(_positionSaved);
     state.bookStoredOnDeviceEvent.unsubscribe(_bookChanged);
     state.bookRemovedFromDeviceEvent.unsubscribe(_bookChanged);
-    state.conversionStartedEvent.unsubscribe(_update);
+    state.conversionFinishedEvent.unsubscribe(_converted);
     state.seriesSavedEvent.unsubscribe(_seriesSaved);
     super.dispose();
   }
@@ -86,6 +86,10 @@ class _BookPageState extends State<BookPage> {
   }
 
   void _positionSaved(Values<Book, int>? args) {
+    if (args?.value1.id == book.id) _update(args);
+  }
+
+  void _converted(Values<Book, api.Conversion>? args) {
     if (args?.value1.id == book.id) _update(args);
   }
 

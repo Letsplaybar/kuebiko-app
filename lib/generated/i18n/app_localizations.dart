@@ -143,6 +143,12 @@ abstract class AppLocalizations {
   /// **'or drop them here'**
   String get orDropFiles;
 
+  /// No description provided for @systemTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get systemTheme;
+
   /// No description provided for @upload.
   ///
   /// In en, this message translates to:

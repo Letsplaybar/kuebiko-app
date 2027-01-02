@@ -53,6 +53,11 @@ class _KuebikoAppState extends State<KuebikoApp> {
   void initState() {
     super.initState();
     widget.state.appPhaseChangedEvent.subscribe(_onPhaseChanged);
+    widget.state.themeModeChangedEvent.subscribe(_onThemeModeChanged);
+  }
+
+  void _onThemeModeChanged(Value<ThemeMode>? mode) {
+    setState(() {});
   }
 
   void _onPhaseChanged(Value<AppPhase> phase) {
@@ -63,6 +68,7 @@ class _KuebikoAppState extends State<KuebikoApp> {
   @override
   void dispose() {
     widget.state.appPhaseChangedEvent.unsubscribe(_onPhaseChanged);
+    widget.state.themeModeChangedEvent.unsubscribe(_onThemeModeChanged);
     _router.dispose();
     super.dispose();
   }

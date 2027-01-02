@@ -64,7 +64,8 @@ class AppState extends ChangeNotifier {
   final Event<Value<Book>> bookRemovedFromDeviceEvent = Event();
   final Event<Value<Book>> bookStoredOnDeviceEvent = Event();
   final Event<Values<Book, int>> positionSavedEvent = Event();
-  final Event<Value<api.Conversion>> conversionStartedEvent = Event();
+  // sent once the conversion is done: the book and the finished conversion
+  final Event<Values<Book, api.Conversion>> conversionFinishedEvent = Event();
   final Event<Value<Book>> bookMetadataSavedEvent = Event();
   final Event<Value<Book>> bookDeletedEvent = Event();
   final Event<Value<Book>> bookDataFetchedEvent = Event();
@@ -88,6 +89,7 @@ class AppState extends ChangeNotifier {
   final Event<Value<Series>> seriesSavedEvent = Event();
   final Event<Value<Series>> seriesDetailsLoadedEvent = Event();
   final Event<Value<AppPhase>> appPhaseChangedEvent = Event();
+  final Event<Value<ThemeMode>> themeModeChangedEvent = Event();
   final Event listsUnloadedEvent = Event();
   // libraries, books and pins are there; series and reading lists still follow with listsLoadedEvent
   final Event booksLoadedEvent = Event();
@@ -640,9 +642,6 @@ class AppState extends ChangeNotifier {
       if (!_disposed) notifyListeners();
     });
   }
-
-  /// For the extensions in the part files, which may not call notifyListeners themselves.
-  void _notify() => notifyListeners();
 
   bool _disposed = false;
 
