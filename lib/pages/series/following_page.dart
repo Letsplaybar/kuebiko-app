@@ -23,14 +23,15 @@ class FollowingPage extends StatefulWidget {
 class _FollowingPageState extends State<FollowingPage> {
   final List<Series> _followSeries = [];
   final List<api.Release> _releases = [];
+  final AppState state = GetIt.instance<AppState>();
   bool dataLoaded = false;
 
   @override
   void initState() {
-    final AppState state = GetIt.instance<AppState>();
     state.server?.follows.list().then((follows) {
       final series = [for (final follow in follows) ?state.series(follow.seriesId)];
       _followSeries.addAll(series);
+      dataLoaded = true;
     });
     state.server?.releases.list().then((releases) => _releases.addAll(releases));
     state.seriesFollowedEvent.subscribe(onFollowedSeries);
@@ -84,5 +85,12 @@ class _FollowingPageState extends State<FollowingPage> {
   Widget build(BuildContext context) {
     if (!dataLoaded) return const Center(child: CircularProgressIndicator());
     return content();
+  }
+
+  @override
+  void dispose() {
+    state.seriesFollowedEvent.unsubscribe(onFollowedSeries);
+    state.seriesUnfollowedEvent.unsubscribe(onUnfollowedSeries);
+    super.dispose();
   }
 }

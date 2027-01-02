@@ -35,7 +35,7 @@ class _BookCardState extends State<BookCard> {
   @override
   void initState() {
     super.initState();
-    GetIt.instance<AppState>().bookDataFetchedEvent.subscribe(_update);
+    state.bookDataFetchedEvent.subscribe(_update);
   }
 
   @override
@@ -193,5 +193,11 @@ class _BookCardState extends State<BookCard> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    state.bookDataFetchedEvent.unsubscribe(_update);
+    super.dispose();
   }
 }

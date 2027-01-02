@@ -82,6 +82,12 @@ class _AuthorListState extends State<AuthorList> {
       },
     );
   }
+
+  @override
+  void dispose() {
+    state.listsLoadedEvent.unsubscribe(_update);
+    super.dispose();
+  }
 }
 
 class _AuthorTile extends StatelessWidget {

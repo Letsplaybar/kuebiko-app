@@ -1,7 +1,7 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show PdfMode, Review;
 
-import '../../data/app_scope.dart';
 import '../../l10n.dart';
 import '../../theme/kuebiko_colors.dart';
 import '../common/feedback.dart';
@@ -20,6 +20,7 @@ class ReviewCard extends StatefulWidget {
 
 class _ReviewCardState extends State<ReviewCard> {
   int _selected = 0;
+  final AppState state = GetIt.instance<AppState>();
 
   static const _providers = {'anilist': 'AniList', 'google_books': 'Google Books', 'openlibrary': 'OpenLibrary'};
 
@@ -34,7 +35,6 @@ class _ReviewCardState extends State<ReviewCard> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
     final l = context.l10n;
     final review = widget.review;
     final scheme = Theme.of(context).colorScheme;

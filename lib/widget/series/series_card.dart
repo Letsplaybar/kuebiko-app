@@ -197,4 +197,10 @@ class _SeriesCardState extends State<SeriesCard> {
     if (!manage) return card;
     return MenuAnchor(controller: _menu, menuChildren: SeriesActions.menu(context, widget.series), child: card);
   }
+
+  @override
+  void dispose() {
+    state.seriesDetailsLoadedEvent.unsubscribe(_update);
+    super.dispose();
+  }
 }
