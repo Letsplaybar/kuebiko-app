@@ -18,7 +18,7 @@ extension AppStateAdmin on AppState {
       final format = bookFormats.where((f) => f.name == task.format).firstOrNull;
       if (format != null) _books[task.book]?.formats.add(format);
     }
-    _notify();
+    tasksLoadedEvent.broadcast();
     // an import or a scan may have brought new books
     final done = found.where((t) => running.contains(t.id) && t.status == api.JobStatus.completed);
     if (done.any((t) => t.type != api.JobType.convert)) {

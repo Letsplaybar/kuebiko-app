@@ -5,7 +5,7 @@ extension AppStateLibraries on AppState {
   Future<void> upload(List<PlatformFile> files, Library library) async {
     final jobs = [for (final file in files) JobInfo(title: file.name, library: library.name)];
     uploads.insertAll(0, jobs);
-    uploadsAddedToQueueEvent.broadcast();
+    uploadsAddedToQueueEvent.broadcast(Value(jobs));
     // several at once (#45), but not too many: a browser holds every file it sends in memory
     await runLimited([for (final (index, file) in files.indexed) (file, jobs[index])], kIsWeb ? 2 : 3, (item) async {
       final (file, job) = item;

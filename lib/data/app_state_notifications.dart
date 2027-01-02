@@ -10,10 +10,7 @@ extension AppStateNotifications on AppState {
       final list = await server.notifications.list();
       notifications = list.notifications;
       unreadNotifications = list.unread;
-      notificationsLoadedEvent.broadcast(Values(
-        notifications,
-        unreadNotifications
-      ));
+      notificationsLoadedEvent.broadcast(Values(list.notifications, list.unread));
     } catch (_) {
       // the bell stays as it was
     }

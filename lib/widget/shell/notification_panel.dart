@@ -9,16 +9,48 @@ import '../../theme/kuebiko_colors.dart';
 import '../series/release_list_utils.dart';
 
 /// The list of notifications with "all read" and "delete all".
-class NotificationPanel extends StatelessWidget {
+class NotificationPanel extends StatefulWidget {
   const NotificationPanel({super.key, required this.onClose});
 
   final VoidCallback onClose;
+
+  @override
+  State<NotificationPanel> createState() => _NotificationPanelState();
+}
+
+class _NotificationPanelState extends State<NotificationPanel> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // the bell loads the list again when it opens the panel; marking and deleting happen here
+    state.notificationsLoadedEvent.subscribe(_update);
+    state.notificationMarkAsReadEvent.subscribe(_update);
+    state.notificationsAllMarkedAsReadEvent.subscribe(_update);
+    state.notificationDeletedEvent.subscribe(_update);
+    state.notificationsAllDeletedEvent.subscribe(_update);
+  }
+
+  @override
+  void dispose() {
+    state.notificationsLoadedEvent.unsubscribe(_update);
+    state.notificationMarkAsReadEvent.unsubscribe(_update);
+    state.notificationsAllMarkedAsReadEvent.unsubscribe(_update);
+    state.notificationDeletedEvent.unsubscribe(_update);
+    state.notificationsAllDeletedEvent.unsubscribe(_update);
+    super.dispose();
+  }
+
+  void _update(_) {
+    if (mounted) setState(() {});
+  }
 
   /// Where an entry leads: the volume if it is one, else the series.
   void _go(BuildContext context, AppState state, api.KuebikoNotification n) {
     // before the panel closes: its context is gone afterwards
     final router = GoRouter.of(context);
-    onClose();
+    widget.onClose();
     final ebook = n.ebookId;
     if (n.count == 1 && ebook != null && state.book(ebook) != null) {
       router.go('/book/$ebook');
@@ -29,7 +61,6 @@ class NotificationPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = GetIt.instance<AppState>();
     final l = context.l10n;
     final list = state.notifications ?? const <api.KuebikoNotification>[];
     final colors = KuebikoColors.of(context);

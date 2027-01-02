@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:event/event.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show JobStatus, JobType;
@@ -31,6 +32,11 @@ class _TasksPageState extends State<TasksPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _refresh());
     _timer = Timer.periodic(const Duration(seconds: 3), (_) => _refresh());
+    // the list itself; the progress of an upload only builds its row again
+    state.tasksLoadedEvent.subscribe(_update);
+    state.uploadsAddedToQueueEvent.subscribe(_update);
+    state.fileUploadCompletedOrErrorEvent.subscribe(_update);
+    state.jobRemovedEvent.subscribe(_update);
   }
 
   void _refresh() {
@@ -40,7 +46,15 @@ class _TasksPageState extends State<TasksPage> {
   @override
   void dispose() {
     _timer?.cancel();
+    state.tasksLoadedEvent.unsubscribe(_update);
+    state.uploadsAddedToQueueEvent.unsubscribe(_update);
+    state.fileUploadCompletedOrErrorEvent.unsubscribe(_update);
+    state.jobRemovedEvent.unsubscribe(_update);
     super.dispose();
+  }
+
+  void _update(_) {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -78,14 +92,38 @@ String _describeJob(AppLocalizations l, JobInfo job) {
   return job.library == null || job.library == job.title ? what : '$what · ${job.library}';
 }
 
-class _JobRow extends StatelessWidget {
+class _JobRow extends StatefulWidget {
   const _JobRow({required this.job});
 
   final JobInfo job;
 
   @override
+  State<_JobRow> createState() => _JobRowState();
+}
+
+class _JobRowState extends State<_JobRow> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // comes with every percent; an upload keeps its JobInfo, so only that row builds again
+    state.fileUploadProgressUpdate.subscribe(_progressed);
+  }
+
+  @override
+  void dispose() {
+    state.fileUploadProgressUpdate.unsubscribe(_progressed);
+    super.dispose();
+  }
+
+  void _progressed(Value<JobInfo>? args) {
+    if (identical(args?.value, widget.job) && mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final AppState state = GetIt.instance<AppState>();
+    final job = widget.job;
     final l = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;

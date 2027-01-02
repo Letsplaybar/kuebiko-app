@@ -73,8 +73,10 @@ class AppState extends ChangeNotifier {
   final Event<Value<JobInfo>> fileUploadCompletedOrErrorEvent = Event();
   final Event<Value<JobInfo>> fileUploadProgressUpdate = Event();
   final Event<Value<JobInfo>> jobRemovedEvent = Event();
-  // first value are the notifications and the second the unread ones
-  final Event<Values<List<api.KuebikoNotification>, List<api.KuebikoNotification>>> notificationsLoadedEvent = Event();
+  // tasks and reviews of the server are there again
+  final Event tasksLoadedEvent = Event();
+  // the notifications and how many of them are unread
+  final Event<Values<List<api.KuebikoNotification>, int>> notificationsLoadedEvent = Event();
   final Event notificationsAllDeletedEvent = Event();
   final Event<Value<api.KuebikoNotification>> notificationDeletedEvent = Event();
   final Event notificationsAllMarkedAsReadEvent = Event();

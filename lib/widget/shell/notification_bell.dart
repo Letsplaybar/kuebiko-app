@@ -29,12 +29,27 @@ class _NotificationBellState extends State<NotificationBell> {
     state.loadNotifications();
     // new volumes come in while the app is open
     _timer = Timer.periodic(const Duration(minutes: 1), (_) => state.loadNotifications());
+    // every one of them changes the number
+    state.notificationsLoadedEvent.subscribe(_update);
+    state.notificationMarkAsReadEvent.subscribe(_update);
+    state.notificationsAllMarkedAsReadEvent.subscribe(_update);
+    state.notificationDeletedEvent.subscribe(_update);
+    state.notificationsAllDeletedEvent.subscribe(_update);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    state.notificationsLoadedEvent.unsubscribe(_update);
+    state.notificationMarkAsReadEvent.unsubscribe(_update);
+    state.notificationsAllMarkedAsReadEvent.unsubscribe(_update);
+    state.notificationDeletedEvent.unsubscribe(_update);
+    state.notificationsAllDeletedEvent.unsubscribe(_update);
     super.dispose();
+  }
+
+  void _update(_) {
+    if (mounted) setState(() {});
   }
 
   void _open() {
