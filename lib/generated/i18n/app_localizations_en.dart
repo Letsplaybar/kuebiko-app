@@ -1529,6 +1529,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String bookChapter(String number) {
+    return 'Chapter $number';
+  }
+
+  @override
+  String bookVolume(String number) {
+    return 'Volume $number';
+  }
+
+  @override
   String releaseOutOn(String date) {
     return 'out $date';
   }

@@ -9,6 +9,7 @@ import '../../data/models/book.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
 import '../../theme/kuebiko_colors.dart';
+import '../../services/ebook/chapter_book.dart';
 import 'book_actions.dart';
 import '../cover/cover.dart';
 import '../../data/app_state.dart';
@@ -19,7 +20,8 @@ class BookCard extends StatefulWidget {
   const BookCard({super.key, required this.book});
 
   /// Space for the text below the cover.
-  static double textHeight(BuildContext context) => 12 + MediaQuery.textScalerOf(context).scale(52);
+  /// Title in two lines, the number of the volume or chapter and the author.
+  static double textHeight(BuildContext context) => 12 + MediaQuery.textScalerOf(context).scale(69);
 
   final Book book;
 
@@ -66,6 +68,12 @@ class _BookCardState extends State<BookCard> {
 
   void _converted(Values<Book, api.Conversion>? args) {
     if (args?.value1.id == widget.book.id) _update();
+  }
+
+  /// "Volume 12", or "Chapter 12" for books that are chapters; 1.5 stays 1.5.
+  String _numberLabel(BuildContext context, num number) {
+    final text = number == number.truncate() ? '${number.toInt()}' : '$number';
+    return widget.book.source is ChapterBook ? context.l10n.bookChapter(text) : context.l10n.bookVolume(text);
   }
 
   void _openAt(Offset global) {
@@ -195,6 +203,14 @@ class _BookCardState extends State<BookCard> {
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleSmall?.copyWith(height: 1.15),
                         ),
+                        // long titles hide a number at their end
+                        if (book.number case final number?)
+                          Text(
+                            _numberLabel(context, number),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(height: 1.25),
+                          ),
                         Text(
                           book.author,
                           maxLines: 1,

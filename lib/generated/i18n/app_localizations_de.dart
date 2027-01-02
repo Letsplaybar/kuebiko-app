@@ -1539,6 +1539,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String bookChapter(String number) {
+    return 'Kapitel $number';
+  }
+
+  @override
+  String bookVolume(String number) {
+    return 'Band $number';
+  }
+
+  @override
   String releaseOutOn(String date) {
     return 'erschienen $date';
   }

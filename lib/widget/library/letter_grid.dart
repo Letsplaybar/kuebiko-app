@@ -72,6 +72,9 @@ class LetterGridState extends State<LetterGrid> {
   String? _restore;
   bool _restoring = false;
 
+  /// The letter chosen in the bar and where that led, until the list is scrolled away from there.
+  ({String letter, double offset})? _chosen;
+
   String get _storageKey => 'design.place.${widget.placeKey}';
 
   @override
@@ -134,7 +137,14 @@ class LetterGridState extends State<LetterGrid> {
     if (!mounted) return;
     final index = _firstVisible;
     if (index == null) return;
-    _current.value = widget.letterOf?.call(index);
+    // at the end of the list the row of the letter cannot reach the top; building again keeps the choice
+    final chosen = _chosen;
+    if (chosen != null && chosen.offset == _controller.offset) {
+      _current.value = chosen.letter;
+    } else {
+      _chosen = null;
+      _current.value = widget.letterOf?.call(index);
+    }
     final idOf = widget.idOf;
     if (!save || widget.placeKey == null || idOf == null || _restoring) return;
     // scrolled by hand: the place read before does not count any more
@@ -161,6 +171,7 @@ class LetterGridState extends State<LetterGrid> {
         _jumpToIndex(index);
         // at the end of the list the row cannot reach the top; the letter chosen stays marked
         _current.value = letter;
+        if (_controller.hasClients) _chosen = (letter: letter, offset: _controller.offset);
         return;
       }
     }

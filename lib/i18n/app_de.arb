@@ -463,6 +463,8 @@
   "releaseAnnounced": "{series}: Band {number} erscheint {date}",
   "releasesInShops": "Neu im Handel",
   "volumeNumber": "Band {number}",
+  "bookChapter": "Kapitel {number}",
+  "bookVolume": "Band {number}",
   "releaseOutOn": "erschienen {date}",
   "releaseComesOut": "erscheint {date}",
   "releaseAnnouncedShort": "angekündigt",

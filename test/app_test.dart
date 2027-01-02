@@ -1233,6 +1233,13 @@ void main() {
     expect(find.text('Erneut versuchen'), findsNothing);
   });
 
+  testWidgets('a card names the number of its volume below the title', (tester) async {
+    await open(tester, '/series/1');
+    final card = find.ancestor(of: find.text('Laternen 3'), matching: find.byType(BookCard)).first;
+    expect(find.descendant(of: card, matching: find.text('Band 3')), findsOneWidget);
+    expect(tester.takeException(), isNull, reason: 'the line fits the card');
+  });
+
   testWidgets('volumes uploaded together show as their series with the numbers', (tester) async {
     await open(tester, '/library/1');
     expect(find.text('Bände 1–4'), findsOneWidget);

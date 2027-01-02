@@ -2669,6 +2669,18 @@ abstract class AppLocalizations {
   /// **'Volume {number}'**
   String volumeNumber(int number);
 
+  /// No description provided for @bookChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {number}'**
+  String bookChapter(String number);
+
+  /// No description provided for @bookVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume {number}'**
+  String bookVolume(String number);
+
   /// No description provided for @releaseOutOn.
   ///
   /// In en, this message translates to:

@@ -7,8 +7,6 @@ import 'chapter.dart';
 import 'client.dart';
 
 class TigerTranslationsSeries with UnsupportedSeries implements Series {
-  static const int chaptersPerBook = 50;
-
   final int categoryId;
   // translated titles are child categories of the original title
   final List<int> categoryIds;
@@ -81,33 +79,12 @@ class TigerTranslationsSeries with UnsupportedSeries implements Series {
   Future<List<Book>> books(BookSorting sorting, SortingDirection direction) async {
     List<TigerTranslationsChapter> allChapters = await chapters();
     String? coverUrl = await _loadCoverUrl();
-
-    List<Book> books = [];
-    for (int i = 0; i * chaptersPerBook < allChapters.length; i++) {
-      List<TigerTranslationsChapter> bookChapters = allChapters.sublist(
-          i * chaptersPerBook,
-          ((i + 1) * chaptersPerBook).clamp(0, allChapters.length)
-      );
-      books.add(TigerTranslationsBook(
-        // category ids are unique, so this results in an unique book id per client
-        categoryId * 10000 + i,
-        '$_name ${_chapterRange(bookChapters, i)}',
-        this,
-        bookChapters,
-        coverUrl,
-        _httpClient
-      ));
-    }
+    // every chapter is a book of its own, in the order of the chapters
+    List<Book> books = [
+      for (TigerTranslationsChapter chapter in allChapters)
+        TigerTranslationsBook(this, chapter, coverUrl, _httpClient)
+    ];
     return direction == SortingDirection.desc ? books.reversed.toList() : books;
-  }
-
-  String _chapterRange(List<TigerTranslationsChapter> bookChapters, int bookIndex) {
-    int? first = bookChapters.first.number;
-    int? last = bookChapters.last.number;
-    if (first != null && last != null && first <= last) {
-      return first == last ? '$first' : '$first-$last';
-    }
-    return '${bookIndex * chaptersPerBook + 1}-${bookIndex * chaptersPerBook + bookChapters.length}';
   }
 
   @override
@@ -129,7 +106,7 @@ class TigerTranslationsSeries with UnsupportedSeries implements Series {
   String get name => _name;
 
   @override
-  int get numberOfVolumes => ((_chapters?.length ?? 0) / chaptersPerBook).ceil();
+  int get numberOfVolumes => _chapters?.length ?? 0;
 
   @override
   String get publisher => 'Tiger Translations';

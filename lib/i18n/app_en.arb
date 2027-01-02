@@ -939,6 +939,22 @@
       }
     }
   },
+  "bookChapter": "Chapter {number}",
+  "@bookChapter": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "bookVolume": "Volume {number}",
+  "@bookVolume": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "releaseOutOn": "out {date}",
   "@releaseOutOn": {
     "placeholders": {
