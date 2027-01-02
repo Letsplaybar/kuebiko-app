@@ -21,7 +21,7 @@ extension AppStateBooks on AppState {
   Future<void> removeFromDevice(Book book) async {
     await _storage.deleteEbook(book.source);
     book.isStored = false;
-    bookRemovedFromDeviceEvent.broadcast(book);
+    bookRemovedFromDeviceEvent.broadcast(Value(book));
   }
 
   /// The reader calls this on every page.

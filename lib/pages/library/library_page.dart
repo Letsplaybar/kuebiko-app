@@ -1,8 +1,8 @@
+import 'package:event/event.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/app_scope.dart';
 import '../../data/app_state.dart';
 import '../../data/models/book_sort.dart';
 import '../../data/models/library.dart';
@@ -165,16 +165,40 @@ class _LibraryPageState extends State<LibraryPage> {
   }
 }
 
-class _Header extends StatelessWidget {
+class _Header extends StatefulWidget {
   const _Header({required this.library, required this.tab});
 
   final Library library;
   final LibraryTab tab;
 
   @override
+  State<_Header> createState() => _HeaderState();
+}
+
+class _HeaderState extends State<_Header> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // the name changes in place; what a new loading of the lists changes comes with the LibraryPage
+    state.libraryUpdatedEvent.subscribe(_libraryUpdated);
+  }
+
+  void _libraryUpdated(Value<Library>? args) {
+    if (args?.value.id == widget.library.id) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    state.libraryUpdatedEvent.unsubscribe(_libraryUpdated);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final _Header(:library, :tab) = widget;
     final l = context.l10n;
-    final state = AppScope.of(context);
     // providers without libraries only have series, local libraries have none
     final tabs = [
       if (library.source != null) ...[LibraryTab.dashboard, LibraryTab.all],
