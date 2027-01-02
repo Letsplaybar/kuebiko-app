@@ -97,7 +97,7 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
         AppPhase.signedOut when app.onlyOwnInstance => path == '/login' || path == '/password-forget' ? null : '/login',
         AppPhase.signedOut => choosing ? null : '/servers',
         // the web app has one server, the apps can add more at any time
-        AppPhase.ready => path == '/setup' || (app.web && choosing) ? '/' : null,
+        AppPhase.ready => path == '/setup' || (app.onlyOwnInstance && choosing) ? '/' : null,
       };
     },
     errorBuilder: (context, state) => Scaffold(body: MessagePage.notFound(context)),
