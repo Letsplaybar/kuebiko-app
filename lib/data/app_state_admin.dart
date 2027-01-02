@@ -119,6 +119,7 @@ extension AppStateAdmin on AppState {
     await user.update(password);
     this.user = user;
     userUpdatedEvent.broadcast(Value(user));
+    currentUserChangedEvent.broadcast(Value(user));
   }
 
   Future<List<api.Device>> devices() => server!.devices();

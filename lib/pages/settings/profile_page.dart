@@ -1,6 +1,6 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_scope.dart';
 import '../../l10n.dart';
 import '../../widget/form/check.dart';
 import '../../widget/form/app_field.dart';
@@ -16,6 +16,7 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  final AppState state = GetIt.instance<AppState>();
   String? _name;
   String? _email;
   String? _anilist;
@@ -23,8 +24,24 @@ class _ProfilePageState extends State<ProfilePage> {
   String _password = '';
 
   @override
+  void initState() {
+    super.initState();
+    // the form waits for the user while the lists load
+    state.currentUserChangedEvent.subscribe(_userChanged);
+  }
+
+  @override
+  void dispose() {
+    state.currentUserChangedEvent.unsubscribe(_userChanged);
+    super.dispose();
+  }
+
+  void _userChanged(_) {
+    setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
     final l = context.l10n;
     final check = Check(l);
     final user = state.user;

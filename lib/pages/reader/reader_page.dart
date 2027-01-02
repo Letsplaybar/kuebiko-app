@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show BookType;
 
 import '../../cache/storage.dart';
-import '../../data/app_scope.dart';
 import '../../data/models/book.dart';
 import '../../enum/read_direction.dart';
 import '../../l10n.dart';

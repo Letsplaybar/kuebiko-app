@@ -1,8 +1,9 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show AuthorWork, LibraryAuthor;
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../data/models/library.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
@@ -17,7 +18,7 @@ import 'author_picture.dart';
 import 'work_tile.dart';
 
 /// The series and single volumes of one author, like the other grids.
-class AuthorPage extends StatelessWidget {
+class AuthorPage extends StatefulWidget {
   const AuthorPage({super.key, required this.library, required this.authorKey, this.elsewhere = false});
 
   final Library library;
@@ -29,8 +30,39 @@ class AuthorPage extends StatelessWidget {
   final String authorKey;
 
   @override
+  State<AuthorPage> createState() => _AuthorPageState();
+}
+
+class _AuthorPageState extends State<AuthorPage> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // the router builds this page once; a new loading of the lists brings new authors, series and books
+    state.booksLoadedEvent.subscribe(_update);
+    state.listsLoadedEvent.subscribe(_update);
+    // deleted from the menu of a card, which stays on this page
+    state.bookDeletedEvent.subscribe(_update);
+    state.seriesDeletedEvent.subscribe(_update);
+  }
+
+  @override
+  void dispose() {
+    state.booksLoadedEvent.unsubscribe(_update);
+    state.listsLoadedEvent.unsubscribe(_update);
+    state.bookDeletedEvent.unsubscribe(_update);
+    state.seriesDeletedEvent.unsubscribe(_update);
+    super.dispose();
+  }
+
+  void _update(_) {
+    setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final AuthorPage(:library, :authorKey, :elsewhere) = widget;
     final l = context.l10n;
     final gutter = Dimens.gutter(context);
     final key = authorKey == '~' ? '' : authorKey;
@@ -118,7 +150,7 @@ class _Elsewhere extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     final gutter = Dimens.gutter(context);
     return Padding(

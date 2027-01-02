@@ -59,6 +59,8 @@ class AppState extends ChangeNotifier {
   final Event<Value<api.User>> userCreatedEvent = Event();
   final Event<Value<api.User>> userDeletedEvent = Event();
   final Event<Value<api.User>> userUpdatedEvent = Event();
+  // the user signed in with the chosen client: loaded or changed in the profile
+  final Event<Value<api.User>> currentUserChangedEvent = Event();
   final Event<Value<Book>> bookRemovedFromDeviceEvent = Event();
   final Event<Value<Book>> bookStoredOnDeviceEvent = Event();
   final Event<Values<Book, int>> positionSavedEvent = Event();
@@ -498,6 +500,7 @@ class AppState extends ChangeNotifier {
       final sources = hasLibraries ? await client.getLibraries() : const <api.Library>[];
       if (outdated()) return;
       this.user = user;
+      currentUserChangedEvent.broadcast(Value(user));
       libraries = hasLibraries
           ? [
               for (final (index, source) in sources.indexed)

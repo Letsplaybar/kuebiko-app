@@ -1,15 +1,16 @@
+import 'package:event/event.dart';
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api show KuebikoSeries;
 
 import '../../data/app_state.dart';
-import '../../data/app_scope.dart';
 import '../../data/models/series.dart';
 import '../../l10n.dart';
 import '../common/error_panel.dart';
 import '../common/feedback.dart';
 
 /// Follow a series (#31): a tap follows it, the button of a followed series opens what to hear about and the way out.
-class FollowButton extends StatelessWidget {
+class FollowButton extends StatefulWidget {
   const FollowButton({super.key, required this.series});
 
   final Series series;
@@ -18,8 +19,34 @@ class FollowButton extends StatelessWidget {
   static bool offered(AppState state, Series series) => state.server != null && series.source is api.KuebikoSeries;
 
   @override
+  State<FollowButton> createState() => _FollowButtonState();
+}
+
+class _FollowButtonState extends State<FollowButton> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // the client sets series.source.follow itself; the button only has to show it
+    state.seriesFollowedEvent.subscribe(_followChanged);
+    state.seriesUnfollowedEvent.subscribe(_followChanged);
+  }
+
+  @override
+  void dispose() {
+    state.seriesFollowedEvent.unsubscribe(_followChanged);
+    state.seriesUnfollowedEvent.unsubscribe(_followChanged);
+    super.dispose();
+  }
+
+  void _followChanged(Value<Series>? args) {
+    if (args?.value.id == widget.series.id) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final series = widget.series;
     final l = context.l10n;
     final follow = series.source.follow;
     Future<void> run(Future<void> Function() action) async {

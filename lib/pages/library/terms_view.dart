@@ -1,8 +1,9 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show LibraryTerm, LibraryTerms;
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../data/models/library.dart';
 import '../../l10n.dart';
 import '../../theme/dimens.dart';
@@ -39,7 +40,7 @@ class TermsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     final gutter = Dimens.gutter(context);
     final text = Theme.of(context).textTheme;

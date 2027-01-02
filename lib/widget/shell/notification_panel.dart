@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 
 import '../../data/app_state.dart';
-import '../../data/app_scope.dart';
 import '../../l10n.dart';
 import '../../theme/kuebiko_colors.dart';
 import '../series/release_list_utils.dart';

@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show LibraryAuthor;
 
-import '../../data/app_scope.dart';
 import '../../data/app_state.dart';
 import '../../data/models/library.dart';
 import '../../l10n.dart';
@@ -17,41 +16,26 @@ import 'author_page_utils.dart';
 import 'author_picture.dart';
 
 /// The authors of a library (#54): alphabetical, with the number of their series and books.
-class AuthorList extends StatefulWidget {
+class AuthorList extends StatelessWidget {
   const AuthorList({super.key, required this.library, required this.header});
 
   final Library library;
   final Widget header;
 
   @override
-  State<AuthorList> createState() => _AuthorListState();
-}
-
-class _AuthorListState extends State<AuthorList> {
-  final AppState state = GetIt.instance<AppState>();
-  @override
-  void initState() {
-    state.listsLoadedEvent.subscribe(_update);
-    super.initState();
-  }
-
-  void _update(_) {
-    setState(() {});
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    // built again by the LibraryPage after each loading of the lists
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     return FutureBuilder<List<LibraryAuthor>>(
       // a new future after loading the lists again, which also brings new books
-      future: state.authorsOf(widget.library),
+      future: state.authorsOf(library),
       builder: (context, snapshot) {
         final authors = snapshot.data;
         if (authors == null || authors.isEmpty) {
           return CustomScrollView(
             slivers: [
-              SliverToBoxAdapter(child: widget.header),
+              SliverToBoxAdapter(child: header),
               if (snapshot.hasError)
                 SliverToBoxAdapter(
                   child: ErrorPanel(error: snapshot.error!, onRetry: state.load),
@@ -69,24 +53,18 @@ class _AuthorListState extends State<AuthorList> {
           );
         }
         return LetterGrid(
-          key: ValueKey('authors ${widget.library.id}'),
-          headers: [SliverToBoxAdapter(child: widget.header), const SliverToBoxAdapter(child: SizedBox(height: 12))],
+          key: ValueKey('authors ${library.id}'),
+          headers: [SliverToBoxAdapter(child: header), const SliverToBoxAdapter(child: SizedBox(height: 12))],
           itemCount: authors.length,
           rowHeight: 68,
-          itemBuilder: (context, i) => _AuthorTile(library: widget.library, author: authors[i]),
+          itemBuilder: (context, i) => _AuthorTile(library: library, author: authors[i]),
           // without an author: under #, at the end
           letterOf: (i) => authors[i].name == null ? '#' : letterOf(authors[i].name!),
           idOf: (i) => authors[i].key,
-          placeKey: 'library.${widget.library.id}.authors',
+          placeKey: 'library.${library.id}.authors',
         );
       },
     );
-  }
-
-  @override
-  void dispose() {
-    state.listsLoadedEvent.unsubscribe(_update);
-    super.dispose();
   }
 }
 
