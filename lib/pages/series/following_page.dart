@@ -30,8 +30,10 @@ class _FollowingPageState extends State<FollowingPage> {
   void initState() {
     state.server?.follows.list().then((follows) {
       final series = [for (final follow in follows) ?state.series(follow.seriesId)];
-      _followSeries.addAll(series);
-      dataLoaded = true;
+      setState(() {
+        _followSeries.addAll(series);
+        dataLoaded = true;
+      });
     });
     state.server?.releases.list().then((releases) => _releases.addAll(releases));
     state.seriesFollowedEvent.subscribe(onFollowedSeries);
