@@ -8,14 +8,41 @@ import '../../theme/dimens.dart';
 import '../../theme/kuebiko_colors.dart';
 import '../../data/app_state.dart';
 
-class SideMenu extends StatelessWidget {
+class SideMenu extends StatefulWidget {
   const SideMenu({super.key, required this.path});
 
   final String path;
 
   @override
+  State<SideMenu> createState() => _SideMenuState();
+}
+
+class _SideMenuState extends State<SideMenu> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    state.booksLoadedEvent.subscribe(_update);
+    state.listsLoadedEvent.subscribe(_update);
+    state.pinsChangedEvent.subscribe(_update);
+  }
+
+  void _update(_) {
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    state.booksLoadedEvent.unsubscribe(_update);
+    state.listsLoadedEvent.unsubscribe(_update);
+    state.pinsChangedEvent.unsubscribe(_update);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final state = GetIt.instance<AppState>();
+    final path = widget.path;
     final l = context.l10n;
     final colors = KuebikoColors.of(context);
     Widget entry(IconData icon, String label, String target) =>

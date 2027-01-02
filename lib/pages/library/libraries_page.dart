@@ -2,7 +2,6 @@ import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../data/app_scope.dart';
 import '../../data/app_state.dart';
 import '../../data/models/library.dart';
 import '../../dialogs/library_dialog.dart';
@@ -14,12 +13,36 @@ import '../../widget/library/library_menu_button.dart';
 import '../../widget/library/pin_button.dart';
 import '../../widget/common/page_title.dart';
 
-class LibrariesPage extends StatelessWidget {
+class LibrariesPage extends StatefulWidget {
   const LibrariesPage({super.key});
 
   @override
+  State<LibrariesPage> createState() => _LibrariesPageState();
+}
+
+class _LibrariesPageState extends State<LibrariesPage> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    state.booksLoadedEvent.subscribe(_update);
+    state.listsLoadedEvent.subscribe(_update);
+  }
+
+  void _update(_) {
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    state.booksLoadedEvent.unsubscribe(_update);
+    state.listsLoadedEvent.unsubscribe(_update);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final state = GetIt.instance<AppState>();
     final l = context.l10n;
     final gutter = Dimens.gutter(context);
     return RefreshIndicator(

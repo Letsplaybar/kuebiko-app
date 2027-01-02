@@ -85,6 +85,8 @@ class AppState extends ChangeNotifier {
   final Event<Value<Series>> seriesDetailsLoadedEvent = Event();
   final Event<Value<AppPhase>> appPhaseChangedEvent = Event();
   final Event listsUnloadedEvent = Event();
+  // libraries, books and pins are there; series and reading lists still follow with listsLoadedEvent
+  final Event booksLoadedEvent = Event();
   final Event listsLoadedEvent = Event();
 
   final ReadingProgressService progress = ReadingProgressService();
@@ -511,6 +513,8 @@ class AppState extends ChangeNotifier {
         if (keep[book.id] case final old?) _copyDetails(old, book);
       }
       await _loadPins();
+      if (outdated()) return;
+      booksLoadedEvent.broadcast();
       await _loadSeries(client, outdated);
       await _loadReading(user, outdated);
       if (outdated()) return;

@@ -14,12 +14,38 @@ import '../message_page.dart';
 
 /// The start page: reading goes on across all libraries, then come the rows of the pinned libraries (#60), as in
 /// Plex; pins stay on each device as the user set them.
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    state.booksLoadedEvent.subscribe(_update);
+    state.listsLoadedEvent.subscribe(_update);
+    state.pinsChangedEvent.subscribe(_update);
+  }
+
+  void _update(_) {
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    state.booksLoadedEvent.unsubscribe(_update);
+    state.listsLoadedEvent.unsubscribe(_update);
+    state.pinsChangedEvent.unsubscribe(_update);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     if (state.books.isEmpty) {
       if (state.error != null) return ErrorPanel(error: state.error!, onRetry: state.load);

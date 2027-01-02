@@ -23,7 +23,7 @@ import '../../widget/common/page_title.dart';
 import 'terms_view.dart';
 import 'library_tab.dart';
 
-class LibraryPage extends StatelessWidget {
+class LibraryPage extends StatefulWidget {
   const LibraryPage({
     super.key,
     required this.library,
@@ -57,8 +57,34 @@ class LibraryPage extends StatelessWidget {
   }
 
   @override
+  State<LibraryPage> createState() => _LibraryPageState();
+}
+
+class _LibraryPageState extends State<LibraryPage> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    state.booksLoadedEvent.subscribe(_update);
+    state.listsLoadedEvent.subscribe(_update);
+  }
+
+  void _update(_) {
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    state.booksLoadedEvent.unsubscribe(_update);
+    state.listsLoadedEvent.unsubscribe(_update);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    AppState state = GetIt.instance<AppState>();
+    final LibraryPage(:library, :tab, :sort, :descending, :genres, :tags, :unassigned) = widget;
+    const allBooks = LibraryPage.allBooks;
     final l = context.l10n;
     final header = _Header(library: library, tab: tab);
 
