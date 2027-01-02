@@ -62,7 +62,7 @@ class _KuebikoAppState extends State<KuebikoApp> {
 
   void _onPhaseChanged(Value<AppPhase> phase) {
     setState(() {});
-    //_router.refresh();  // redirect läuft erneut (→ /login, /servers, /setup …)
+    _router.refresh();  // redirect läuft erneut (→ /login, /servers, /setup …)
   }
 
   @override
