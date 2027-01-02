@@ -35,6 +35,7 @@ class ClientService {
       ClientFeature.uploadEbooks,
       ClientFeature.libraries,
       ClientFeature.progressCache,
+      ClientFeature.serverProgress,
       ClientFeature.librariesCache,
       ClientFeature.ebooksCache,
       ClientFeature.seriesCache,
@@ -49,6 +50,7 @@ class ClientService {
     JNovelClubClient: {
       ClientFeature.series,
       ClientFeature.progressCache,
+      ClientFeature.serverProgress,
       ClientFeature.seriesCache,
       ClientFeature.ebooksCache
     },
@@ -126,15 +128,19 @@ class ClientService {
     return true;
   }
 
-  Future<bool> addJNovelClubClient() async {
-    return true;
-  }
-
   Future<bool> addTigerTranslationsClient(String localName) async {
     return await addClient(TigerTranslationsClient(), localName);
   }
 
   String _getClientKey(String localName) => 'clients.$localName'; 
+
+  /// Writes the data of a client again, e.g. a token it got anew.
+  Future<void> saveClient(String localName) async {
+    final client = _clients[localName];
+    if (client == null) return;
+    final data = _getClientSpecificData(client)..['type'] = _nameOf(client);
+    await storage.write(key: _getClientKey(localName), value: jsonEncode(data));
+  }
 
   Future<bool> addClient(Client client, String localName) async {
     if (_clients.keys.contains(localName)) {

@@ -147,6 +147,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get invalidCredentials => 'Falsche Anmeldedaten';
 
   @override
+  String get loginExpired =>
+      'Die Anmeldung gilt nicht mehr. Entferne den Zugang in der Serverauswahl und melde dich neu an.';
+
+  @override
+  String get tooManyLogins =>
+      'Zu viele Anmeldeversuche. Versuche es später noch einmal.';
+
+  @override
   String get series => 'Serien';
 
   @override

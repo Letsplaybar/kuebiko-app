@@ -146,6 +146,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidCredentials => 'Invalid credentials';
 
   @override
+  String get loginExpired =>
+      'The sign-in is no longer valid. Remove the account in the server selection and sign in again.';
+
+  @override
+  String get tooManyLogins => 'Too many sign-in attempts. Try again later.';
+
+  @override
   String get series => 'Series';
 
   @override

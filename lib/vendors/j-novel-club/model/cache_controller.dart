@@ -3,7 +3,10 @@ import 'package:kuebiko_client/kuebiko_client.dart';
 import 'series_cache.dart';
 
 final class JNovelClubCacheController implements CacheController {
-  final _seriesCache = JNovelClubSeriesCache();
+  final JNovelClubSeriesCache _seriesCache;
+
+  JNovelClubCacheController(Future<List<Series>> Function() seriesLoader)
+      : _seriesCache = JNovelClubSeriesCache(seriesLoader);
 
   @override
   // no library support on jnc

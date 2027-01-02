@@ -1,6 +1,7 @@
 import 'package:kuebiko_client/kuebiko_client.dart';
 import '../../unsupported.dart';
 import 'package:kuebiko_web_client/vendors/j-novel-club/http_client.dart';
+import 'package:kuebiko_web_client/vendors/j-novel-club/model/book.dart';
 
 class JNovelClubUser with UnsupportedUser implements User {
   final String _id;
@@ -36,9 +37,9 @@ class JNovelClubUser with UnsupportedUser implements User {
     return [];
   }
 
+  /// The id of J-Novel Club has letters; as number the same on every start.
   @override
-  // TODO: implement id
-  int get id => throw UnimplementedError();
+  int get id => JNovelClubBook.stableId(_id);
 
   @override
   set newPassword(String newPassword) {

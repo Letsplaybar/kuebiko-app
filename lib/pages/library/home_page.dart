@@ -32,6 +32,8 @@ class _HomePageState extends State<HomePage> {
     state.listsFailedEvent.subscribe(_update);
     // series of the books, which group the uploads, and the next volumes
     state.detailsLoadedEvent.subscribe(_update);
+    // read, finished or marked: the shelves of reading and what comes next change
+    state.positionSavedEvent.subscribe(_update);
     state.pinsChangedEvent.subscribe(_update);
   }
 
@@ -45,6 +47,7 @@ class _HomePageState extends State<HomePage> {
     state.listsLoadedEvent.unsubscribe(_update);
     state.listsFailedEvent.unsubscribe(_update);
     state.detailsLoadedEvent.unsubscribe(_update);
+    state.positionSavedEvent.unsubscribe(_update);
     state.pinsChangedEvent.unsubscribe(_update);
     super.dispose();
   }
@@ -54,7 +57,8 @@ class _HomePageState extends State<HomePage> {
     final l = context.l10n;
     if (state.books.isEmpty) {
       if (state.error != null) return ErrorPanel(error: state.error!, onRetry: state.load);
-      if (state.isLoading) return const Center(child: CircularProgressIndicator());
+      // a provider without a server brings the books read on this device only after the lists
+      if (state.isLoading || state.restoringReading) return const Center(child: CircularProgressIndicator());
       return MessagePage(
         title: l.emptyTitle,
         text: state.hasLibraries

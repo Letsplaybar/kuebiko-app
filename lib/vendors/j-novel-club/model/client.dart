@@ -1,6 +1,3 @@
-import 'dart:convert';
-
-import 'package:dio/dio.dart';
 import 'package:kuebiko_client/kuebiko_client.dart';
 import '../../unsupported.dart';
 import '../http_client.dart';
@@ -11,8 +8,7 @@ import 'user.dart';
 
 class JNovelClubClient with UnsupportedClient implements Client {
   final JNovelClubHttpClient _httpClient;
-  final CacheController _seriesCache = JNovelClubCacheController();
-  final String baseDomain = 'https://labs.j-novel.club';
+  late final CacheController cacheController = JNovelClubCacheController(getAllSeries);
   String get token => _httpClient.token;
   JNovelClubUser? _user;
 
@@ -33,18 +29,16 @@ class JNovelClubClient with UnsupportedClient implements Client {
   @override
   Future<User> currentUser() async {
     if (_user == null) {
-      Response res = await _httpClient.get(Uri.parse('$baseDomain/app/v2/me?format=json'));
-      Map rawData = (res.data is Map ? res.data : jsonDecode(res.data));
-      _user = JNovelClubUser(rawData['id'], rawData['email'], rawData['username'], _httpClient);
+      Map rawData = await _httpClient.getJson('/app/v2/me');
+      // the profile of v2 is not documented: nothing of it may be missing
+      _user = JNovelClubUser('${rawData['id'] ?? ''}', '${rawData['email'] ?? ''}', '${rawData['username'] ?? ''}', _httpClient);
     }
     return _user!;
   }
 
+  /// Signs out at J-Novel Club and forgets the login stored for renewing the token.
   @override
-  Future<void> delete() {
-    // TODO: implement delete
-    throw UnimplementedError();
-  }
+  Future<void> delete() => _httpClient.logout();
 
   @override
   Future<Uri> docs() {
@@ -52,24 +46,30 @@ class JNovelClubClient with UnsupportedClient implements Client {
     throw UnimplementedError();
   }
 
+  /// Only what the account owns: the series of the volumes in its library, in the order of their names.
   @override
   Future<List<Series>> getAllSeries() async {
-    Response res = await _httpClient.get(Uri.parse('$baseDomain/app/v2/series?format=json'));
-    Map<String, dynamic> data = res.data is Map ? res.data : jsonDecode(res.data);
-    return data['series'].map<Series>((seriesRaw) => JNovelClubSeries(
-      seriesRaw['id'],
-      seriesRaw['title'],
-      '',   // author
-      seriesRaw['description'],
-      0, // TODO numberOfVolumes refactor it that it will be retrieved dynamically
-      'J-Novel Club',
-      'en',
-      seriesRaw['tags'].join(','),
-      seriesRaw['ageRating'],
-      seriesRaw['type'],
-      _seriesCache,
-      _httpClient
-    )).toList();
+    final Map<String, JNovelClubSeries> series = {};
+    for (final entry in await _library()) {
+      final serie = entry['serie'];
+      if (serie is! Map || entry['volume'] is! Map || entry['status'] != 'READY') continue;
+      series.putIfAbsent(serie['id'], () => JNovelClubSeries(Map<String, dynamic>.from(serie), _httpClient)).add(entry);
+    }
+    return series.values.toList()..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  }
+
+  /// The entries of the library, loaded again on every call; it comes in pages.
+  Future<List<Map<String, dynamic>>> _library() async {
+    final entries = <Map<String, dynamic>>[];
+    var skip = 0;
+    while (true) {
+      final page = await _httpClient.getJson('/app/v2/me/library', {if (skip > 0) 'skip': skip});
+      final books = [for (final book in (page['books'] as List? ?? const [])) Map<String, dynamic>.from(book)];
+      entries.addAll(books);
+      final pagination = page['pagination'];
+      if (books.isEmpty || pagination is! Map || pagination['lastPage'] != false) return entries;
+      skip += books.length;
+    }
   }
 
   @override

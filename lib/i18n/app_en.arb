@@ -44,6 +44,8 @@
   "renderCacheCleared": "Render cache cleared",
   "password": "Password",
   "invalidCredentials": "Invalid credentials",
+  "loginExpired": "The sign-in is no longer valid. Remove the account in the server selection and sign in again.",
+  "tooManyLogins": "Too many sign-in attempts. Try again later.",
   "series": "Series",
   "parts": "Parts",
   "about": "About",

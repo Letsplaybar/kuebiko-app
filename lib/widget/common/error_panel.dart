@@ -6,11 +6,17 @@ import '../../data/conversion_failed.dart';
 import '../../exceptions/io/ebook_read.dart';
 import '../../generated/i18n/app_localizations.dart';
 import '../../l10n.dart';
+import '../../vendors/j-novel-club/exceptions/invalid_credentials.dart';
+import '../../vendors/j-novel-club/exceptions/missing_credentials.dart';
+import '../../vendors/j-novel-club/exceptions/too_many_logins.dart';
 
 /// What went wrong, for the user. The messages of the server are shown as they are.
 String describeError(AppLocalizations l, Object error) => switch (error) {
   api.ValidationException(:final message?) || api.ConflictException(:final message?) => message,
   api.InvalidKeyException() || api.MissingKeyException() => l.errorForbidden,
+  // a token of J-Novel Club that could not be renewed in the background
+  InvalidCredentialsException() || MissingCredentialsException() => l.loginExpired,
+  TooManyLoginsException() => l.tooManyLogins,
   api.FileNotFoundException() => l.errorNotFound,
   api.ServerMaintenanceModeException() => l.errorMaintenance,
   api.ClientUpgradeNeededException() => l.errorAppOutdated,

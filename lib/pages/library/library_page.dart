@@ -71,6 +71,8 @@ class _LibraryPageState extends State<LibraryPage> {
     state.listsFailedEvent.subscribe(_update);
     // series of the books, which group the uploads, and the next volumes
     state.detailsLoadedEvent.subscribe(_update);
+    // read, finished or marked: the shelves of reading and what comes next change
+    state.positionSavedEvent.subscribe(_update);
     // deleted from the menu of a card, which stays on this page
     state.bookDeletedEvent.subscribe(_update);
     state.seriesDeletedEvent.subscribe(_update);
@@ -86,6 +88,7 @@ class _LibraryPageState extends State<LibraryPage> {
     state.listsLoadedEvent.unsubscribe(_update);
     state.listsFailedEvent.unsubscribe(_update);
     state.detailsLoadedEvent.unsubscribe(_update);
+    state.positionSavedEvent.unsubscribe(_update);
     state.bookDeletedEvent.unsubscribe(_update);
     state.seriesDeletedEvent.unsubscribe(_update);
     super.dispose();
@@ -119,7 +122,7 @@ class _LibraryPageState extends State<LibraryPage> {
             ),
             Shelf.mixed(title: l.suggestions, entries: state.suggestions(library.id)),
             Shelf(title: l.finished, books: state.finished(library.id)),
-            if (state.inLibrary(library.id).isEmpty && !state.isLoading)
+            if (state.inLibrary(library.id).isEmpty && !state.isLoading && !state.restoringReading)
               Padding(
                 padding: const EdgeInsets.only(top: 80),
                 child: MessagePage(title: l.emptyTitle, text: state.canUpload && library.canUpload ? l.emptyLibraryText : l.emptyText),

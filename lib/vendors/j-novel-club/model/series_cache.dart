@@ -1,9 +1,11 @@
 import 'package:kuebiko_client/kuebiko_client.dart';
 
-import '../../../services/client/client_service.dart';
-
 class JNovelClubSeriesCache implements SeriesCache {
+  final Future<List<Series>> Function() _loader;
   final List<Series> _elements = [];
+
+  JNovelClubSeriesCache(this._loader);
+
   @override
   List<Series> getAll() => _elements;
 
@@ -11,7 +13,7 @@ class JNovelClubSeriesCache implements SeriesCache {
   Future<Series> getById(String id) async {
     try {
       return _elements.firstWhere((element) => element.id == id);
-    }catch (e){
+    } catch (e) {
       await update();
       return _elements.firstWhere((element) => element.id == id);
     }
@@ -19,11 +21,9 @@ class JNovelClubSeriesCache implements SeriesCache {
 
   @override
   Future<void> update() async {
-    List<Series> series = await (ClientService.service.selectedClient as KuebikoClient).getAllSeries();
+    List<Series> series = await _loader();
     for (Series seriesSingle in series) {
-      try {
-        _elements.firstWhere((Series element) => element.id == seriesSingle.id);
-      } catch (e) {
+      if (!_elements.any((Series element) => element.id == seriesSingle.id)) {
         _elements.add(seriesSingle);
       }
     }

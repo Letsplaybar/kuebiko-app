@@ -119,6 +119,19 @@ void main() {
     expect(find.text('Als Nächstes'), findsOneWidget);
   });
 
+  testWidgets('the next volume marked as read makes room for the one after it', (tester) async {
+    server = FakeServer();
+    // the first volume is read, the second and third not
+    server.books[2].page = 0;
+    await openApp(tester, '/', server: server, size: const Size(1440, 4000));
+    final next = find.ancestor(of: find.text('Als Nächstes'), matching: find.byType(Shelf));
+    expect(find.descendant(of: next, matching: find.text('Laternen 2')), findsOneWidget);
+    await tester.tap(find.descendant(of: next, matching: find.byTooltip('Als gelesen markieren')).first, warnIfMissed: false);
+    await settle(tester);
+    expect(find.descendant(of: next, matching: find.text('Laternen 2')), findsNothing);
+    expect(find.descendant(of: next, matching: find.text('Laternen 3')), findsOneWidget);
+  });
+
   testWidgets('pointing at a book shows the dots, they open its menu', (tester) async {
     await open(tester, '/library/2/all');
     final card = find.byType(BookCard).first;

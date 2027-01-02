@@ -365,6 +365,18 @@ abstract class AppLocalizations {
   /// **'Invalid credentials'**
   String get invalidCredentials;
 
+  /// No description provided for @loginExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-in is no longer valid. Remove the account in the server selection and sign in again.'**
+  String get loginExpired;
+
+  /// No description provided for @tooManyLogins.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many sign-in attempts. Try again later.'**
+  String get tooManyLogins;
+
   /// No description provided for @series.
   ///
   /// In en, this message translates to:

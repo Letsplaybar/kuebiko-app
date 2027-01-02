@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:kuebiko_client/kuebiko_client.dart';
 
 import '../../cache/storage.dart';
+import '../client/client_feature.dart';
 import '../client/client_service.dart';
 
 /// The reading position of the books.
@@ -36,7 +37,11 @@ class ReadingProgressService {
     return page >= maxPage ? total : (page * total / maxPage).round().clamp(0, total);
   }
 
-  bool get _isServer => ClientService.service.selectedClient is KuebikoClient;
+  /// Whether the provider keeps the position, too: a Kuebiko server or J-Novel Club.
+  bool get syncsWithServer =>
+      ClientService.service.selectedClient != null && ClientService.service.clientHasFeature(ClientFeature.serverProgress);
+
+  bool get _isServer => syncsWithServer;
 
   Future<Progress?> local(Book book) async {
     final String? raw = await storage.read(key: localKey(book));

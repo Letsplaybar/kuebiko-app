@@ -26,7 +26,7 @@ extension AppStateBooks on AppState {
 
   /// The reader calls this on every page.
   Future<void> savePosition(Book book, int position, int total) async {
-    final saved = await progress.save(book.source, position, total, serverMaxPage: server == null ? 0 : book.maxPage);
+    final saved = await progress.save(book.source, position, total, serverMaxPage: progress.syncsWithServer ? book.maxPage : 0);
     book
       ..page = saved.currentPage
       ..maxPage = saved.maxPage

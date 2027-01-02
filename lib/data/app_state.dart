@@ -213,7 +213,8 @@ class AppState {
   /// Forgets a client. A Kuebiko server also forgets this device.
   Future<void> remove(String name) async {
     final removed = _clients.clients[name];
-    if (removed is api.KuebikoClient) {
+    // a server forgets this device, J-Novel Club the session and the stored login
+    if (removed != null && removed is! LocalClient) {
       try {
         await removed.delete();
       } catch (_) {
@@ -505,6 +506,7 @@ class AppState {
     _terms.clear();
     _works.clear();
     isLoading = true;
+    restoringReading = false;
     error = null;
     listsUnloadedEvent.broadcast();
     try {
@@ -535,6 +537,8 @@ class AppState {
       await _loadReading(user, outdated);
       if (outdated()) return;
       isLoading = false;
+      // set before the pages see the lists, so that the start page waits instead of telling there are no books
+      restoringReading = _remembersReading;
       listsLoadedEvent.broadcast();
       await progress.synchronize((id) => books.where((b) => b.source.id == id).firstOrNull?.source);
       unawaited(loadTasks().catchError((_) {}));
@@ -543,6 +547,7 @@ class AppState {
     } catch (error) {
       if (outdated()) return;
       isLoading = false;
+      restoringReading = false;
       this.error = error;
       listsFailedEvent.broadcast(Value(error));
       if (error is api.InvalidKeyException || error is api.MissingKeyException) {
@@ -631,29 +636,54 @@ class AppState {
     );
   }
 
+  /// While the books read on this device come back after the lists; the start page waits for them.
+  bool restoringReading = false;
+
   /// After the lists: the books read on this device with their series, sorted by their stored positions into what
-  /// is read, finished or still unread.
+  /// is read, finished or still unread. The series load side by side.
   Future<void> _loadLocalReading() async {
     if (!_remembersReading) return;
     final generation = _generation;
     bool outdated() => generation != _generation;
-    final reading = <int>[], finished = <int>[], unread = <int>[];
-    for (final entry in await _readBooks()) {
-      final series = _series.values.where((s) => s.source.id == entry.series).firstOrNull;
-      if (series == null) continue;
-      try {
-        final volumes = await loadBooksOf(series);
-        if (outdated()) return;
-        final book = volumes.where((b) => b.source.id == entry.book).firstOrNull;
-        if (book == null) continue;
-        await loadDetails(book);
-        if (outdated()) return;
-        (book.isFinished ? finished : book.isReading ? reading : unread).add(book.id);
-      } catch (_) {
-        // the provider is not reachable; the other books may still come
+    final read = await _readBooks().catchError((_) => <({int book, String series})>[]);
+    if (outdated()) return;
+    if (read.isEmpty) {
+      restoringReading = false;
+      _changed();
+      return;
+    }
+    final found = <int, Book>{};
+    try {
+      final wanted = <String, Set<int>>{};
+      for (final entry in read) {
+        (wanted[entry.series] ??= {}).add(entry.book);
       }
+      await Future.wait([
+        for (final MapEntry(key: seriesId, value: ids) in wanted.entries)
+          () async {
+            final series = _series.values.where((s) => s.source.id == seriesId).firstOrNull;
+            if (series == null) return;
+            try {
+              final volumes = await loadBooksOf(series);
+              await Future.wait([
+                for (final book in volumes.where((b) => ids.contains(b.source.id)))
+                  loadDetails(book).then((_) => found[book.source.id] = book),
+              ]);
+            } catch (_) {
+              // the provider is not reachable; the other series may still come
+            }
+          }(),
+      ]);
+    } finally {
+      if (!outdated()) restoringReading = false;
     }
     if (outdated()) return;
+    final reading = <int>[], finished = <int>[], unread = <int>[];
+    for (final entry in read) {
+      if (found[entry.book] case final book?) {
+        (book.isFinished ? finished : book.isReading ? reading : unread).add(book.id);
+      }
+    }
     // read in this session while they were loading
     _reading = {..._reading, ...reading}.toList();
     _finished = {..._finished, ...finished}.toList();

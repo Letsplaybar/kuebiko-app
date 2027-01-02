@@ -60,9 +60,10 @@ extension AppStateDetails on AppState {
     final data = await book.source.metadata();
     api.Progress? read;
     try {
-      read = server == null ? await progress.local(book.source) : await book.source.getProgress();
+      read = progress.syncsWithServer ? await book.source.getProgress() : await progress.local(book.source);
     } catch (_) {
-      // without a position the cover just has no bar
+      // not reachable, or the provider has none for this book: what this device read
+      read = await progress.local(book.source).catchError((_) => null);
     }
     List<String> list(dynamic value) => value is List
         ? value.map((e) => e.toString()).toList()
