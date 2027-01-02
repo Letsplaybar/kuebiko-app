@@ -75,6 +75,8 @@ class AppState extends ChangeNotifier {
   final Event<Value<Book>> bookMetadataSavedEvent = Event();
   final Event<Value<Book>> bookDeletedEvent = Event();
   final Event<Value<Book>> bookDataFetchedEvent = Event();
+  // details of several books arrived, at most once per 40 ms: for pages, the cards take bookDataFetchedEvent
+  final Event detailsLoadedEvent = Event();
   final Event<Value<Library>> libraryUpdatedEvent = Event();
   final Event<Value<List<JobInfo>>> uploadsAddedToQueueEvent = Event();
   final Event<Value<JobInfo>> fileUploadCompletedOrErrorEvent = Event();
@@ -100,6 +102,8 @@ class AppState extends ChangeNotifier {
   // libraries, books and pins are there; series and reading lists still follow with listsLoadedEvent
   final Event booksLoadedEvent = Event();
   final Event listsLoadedEvent = Event();
+  // loading the lists failed; the error is also in `error`
+  final Event<Value<Object>> listsFailedEvent = Event();
 
   final ReadingProgressService progress = ReadingProgressService();
 
@@ -225,13 +229,12 @@ class AppState extends ChangeNotifier {
     }
     final current = removed == client;
     await _clients.removeClient(name);
+    if (removed != null) clientRemovedEvent.broadcast(Value(removed));
     if (current) {
       _clients.selectedClient = null;
       await storage.delete(key: _selectedKey);
       _reset();
       _enter(AppPhase.signedOut);
-    } else {
-      notifyListeners();
     }
   }
 
@@ -540,7 +543,7 @@ class AppState extends ChangeNotifier {
       if (outdated()) return;
       isLoading = false;
       this.error = error;
-      notifyListeners();
+      listsFailedEvent.broadcast(Value(error));
       if (error is api.InvalidKeyException || error is api.MissingKeyException) {
         // the key was removed on another device
         await remove(clientName!);
@@ -645,7 +648,7 @@ class AppState extends ChangeNotifier {
     _scheduled = true;
     Timer(const Duration(milliseconds: 40), () {
       _scheduled = false;
-      if (!_disposed) notifyListeners();
+      if (!_disposed) detailsLoadedEvent.broadcast();
     });
   }
 

@@ -12,8 +12,32 @@ import '../../widget/common/feedback.dart';
 import 'auth_frame.dart';
 
 /// All servers and providers of this device. One is open at a time.
-class ServersPage extends StatelessWidget {
+class ServersPage extends StatefulWidget {
   const ServersPage({super.key});
+
+  @override
+  State<ServersPage> createState() => _ServersPageState();
+}
+
+class _ServersPageState extends State<ServersPage> {
+  final AppState state = GetIt.instance<AppState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // removed here with the cross; the chosen one also changes the phase
+    state.clientRemovedEvent.subscribe(_update);
+  }
+
+  @override
+  void dispose() {
+    state.clientRemovedEvent.unsubscribe(_update);
+    super.dispose();
+  }
+
+  void _update(_) {
+    if (mounted) setState(() {});
+  }
 
   static IconData _icon(Client client) => switch (client) {
     KuebikoClient() => Icons.dns_outlined,
@@ -31,7 +55,6 @@ class ServersPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final AppState state =  GetIt.instance<AppState>();
     final l = context.l10n;
     final text = Theme.of(context).textTheme;
 

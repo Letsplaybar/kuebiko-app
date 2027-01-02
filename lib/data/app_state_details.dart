@@ -89,6 +89,7 @@ extension AppStateDetails on AppState {
       ..isStored = await _storage.ebookIsDownloaded(book.source)
       ..hasDetails = true;
     bookDataFetchedEvent.broadcast(Value(book));
+    _changed();
   }
 
   void _copyDetails(Book from, Book to) {

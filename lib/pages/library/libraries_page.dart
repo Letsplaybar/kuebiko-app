@@ -28,6 +28,7 @@ class _LibrariesPageState extends State<LibrariesPage> {
     super.initState();
     state.booksLoadedEvent.subscribe(_update);
     state.listsLoadedEvent.subscribe(_update);
+    state.listsFailedEvent.subscribe(_update);
   }
 
   void _update(_) {
@@ -38,6 +39,7 @@ class _LibrariesPageState extends State<LibrariesPage> {
   void dispose() {
     state.booksLoadedEvent.unsubscribe(_update);
     state.listsLoadedEvent.unsubscribe(_update);
+    state.listsFailedEvent.unsubscribe(_update);
     super.dispose();
   }
 

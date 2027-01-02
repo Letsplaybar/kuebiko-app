@@ -87,7 +87,6 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
 
   return GoRouter(
     initialLocation: initialLocation,
-    refreshListenable: app,
     // without a setup there is only the setup, without a client only the choice of one
     redirect: (context, state) {
       final path = state.uri.path;

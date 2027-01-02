@@ -25,6 +25,7 @@ class _SideMenuState extends State<SideMenu> {
     super.initState();
     state.booksLoadedEvent.subscribe(_update);
     state.listsLoadedEvent.subscribe(_update);
+    state.listsFailedEvent.subscribe(_update);
     state.pinsChangedEvent.subscribe(_update);
   }
 
@@ -36,6 +37,7 @@ class _SideMenuState extends State<SideMenu> {
   void dispose() {
     state.booksLoadedEvent.unsubscribe(_update);
     state.listsLoadedEvent.unsubscribe(_update);
+    state.listsFailedEvent.unsubscribe(_update);
     state.pinsChangedEvent.unsubscribe(_update);
     super.dispose();
   }

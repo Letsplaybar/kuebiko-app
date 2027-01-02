@@ -68,6 +68,9 @@ class _LibraryPageState extends State<LibraryPage> {
     super.initState();
     state.booksLoadedEvent.subscribe(_update);
     state.listsLoadedEvent.subscribe(_update);
+    state.listsFailedEvent.subscribe(_update);
+    // series of the books, which group the uploads, and the next volumes
+    state.detailsLoadedEvent.subscribe(_update);
     // deleted from the menu of a card, which stays on this page
     state.bookDeletedEvent.subscribe(_update);
     state.seriesDeletedEvent.subscribe(_update);
@@ -81,6 +84,8 @@ class _LibraryPageState extends State<LibraryPage> {
   void dispose() {
     state.booksLoadedEvent.unsubscribe(_update);
     state.listsLoadedEvent.unsubscribe(_update);
+    state.listsFailedEvent.unsubscribe(_update);
+    state.detailsLoadedEvent.unsubscribe(_update);
     state.bookDeletedEvent.unsubscribe(_update);
     state.seriesDeletedEvent.unsubscribe(_update);
     super.dispose();

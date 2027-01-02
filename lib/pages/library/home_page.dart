@@ -29,6 +29,9 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     state.booksLoadedEvent.subscribe(_update);
     state.listsLoadedEvent.subscribe(_update);
+    state.listsFailedEvent.subscribe(_update);
+    // series of the books, which group the uploads, and the next volumes
+    state.detailsLoadedEvent.subscribe(_update);
     state.pinsChangedEvent.subscribe(_update);
   }
 
@@ -40,6 +43,8 @@ class _HomePageState extends State<HomePage> {
   void dispose() {
     state.booksLoadedEvent.unsubscribe(_update);
     state.listsLoadedEvent.unsubscribe(_update);
+    state.listsFailedEvent.unsubscribe(_update);
+    state.detailsLoadedEvent.unsubscribe(_update);
     state.pinsChangedEvent.unsubscribe(_update);
     super.dispose();
   }

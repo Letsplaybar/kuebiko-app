@@ -1,10 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:kuebiko_client/kuebiko_client.dart' show BookSuggestion, KuebikoNotification, MissingVolume, Release, ReleaseVolume, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
+import 'package:kuebiko_client/kuebiko_client.dart' show Library, BookSuggestion, KuebikoNotification, MissingVolume, Release, ReleaseVolume, SeriesFollow, AniListInfo, AniListTitle, AniSearchInfo, MangaBakaInfo, SeriesDetails, SeriesPerson, SeriesReview, SeriesSuggestions, SuggestedSeries;
 import 'package:kuebiko_web_client/pages/reader/reader_page.dart';
 import 'package:kuebiko_web_client/data/app_phase.dart';
 import 'package:kuebiko_web_client/data/app_state.dart';
@@ -1203,6 +1205,34 @@ void main() {
     expect(find.text('Redirect-URL kopiert'), findsOneWidget);
   });
 
+  testWidgets('another server is removed from the choice, the chosen one stays', (tester) async {
+    final state = await open(tester, '/servers');
+    ClientService.service.clients['Andere'] = FakeServer();
+    await tester.pumpWidget(appFor(state, '/servers'));
+    await settle(tester);
+    expect(find.text('Andere'), findsOneWidget);
+    await tap(tester, find.byTooltip('Andere entfernen'));
+    await tap(tester, find.widgetWithText(FilledButton, 'Entfernen'));
+    expect(state.clients.keys, ['home']);
+    expect(find.text('Andere'), findsNothing);
+    expect(state.phase, AppPhase.ready);
+  });
+
+  testWidgets('a failed loading shows the error on the open page, trying again loads the lists', (tester) async {
+    final offline = _Offline()..offline = false;
+    final state = await openApp(tester, '/libraries', server: offline);
+    expect(find.text('Erneut versuchen'), findsNothing);
+    // loading again while the page is open, as after pulling it down
+    offline.offline = true;
+    await tester.runAsync(state.load);
+    await settle(tester);
+    expect(find.text('Erneut versuchen'), findsOneWidget);
+    expect(find.text('Light Novels'), findsWidgets, reason: 'what was loaded stays');
+    offline.offline = false;
+    await tap(tester, find.text('Erneut versuchen'));
+    expect(find.text('Erneut versuchen'), findsNothing);
+  });
+
   testWidgets('volumes uploaded together show as their series with the numbers', (tester) async {
     await open(tester, '/library/1');
     expect(find.text('Bände 1–4'), findsOneWidget);
@@ -1226,4 +1256,15 @@ void main() {
     await tap(tester, find.text('Speichern'));
     expect(server.calls.last, 'settings {"redis":"other"}');
   });
+}
+
+/// A server that cannot be reached until [offline] is switched off.
+class _Offline extends FakeServer {
+  bool offline = true;
+
+  @override
+  Future<List<Library>> getLibraries() async {
+    if (offline) throw const SocketException('offline');
+    return super.getLibraries();
+  }
 }
