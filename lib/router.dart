@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:event/event.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -34,6 +37,7 @@ import 'pages/settings/metadata_settings_page.dart';
 import 'pages/settings/mail_settings_page.dart';
 import 'pages/settings/connections_page.dart';
 import 'pages/admin/setup_page.dart';
+import 'widget/common/loaded.dart';
 import 'widget/shell/shell.dart';
 
 /// Every page has its own address, so links and reloads work in the browser.
@@ -49,13 +53,19 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
     ),
   );
 
-  /// While the lists are still loading, an unknown id may just not be there yet.
-  Widget missing(BuildContext context) => GetIt.instance<AppState>().isLoading
-      ? const Center(child: CircularProgressIndicator())
-      : MessagePage.notFound(context);
+  /// The page of [find], at once when its id is known. While the lists are still loading, an unknown id may just not
+  /// be there yet: it is looked for again once [until] or a failed loading came, then it is there or not found.
+  Widget found(BuildContext context, Widget? Function() find, Event until) {
+    if (find() case final page?) return page;
+    if (!appState.isLoading) return MessagePage.notFound(context);
+    return Loaded<bool>(
+      // made when Loaded asks for it, so only one wait per page
+      load: () => _next([until, appState.listsFailedEvent]),
+      builder: (context, _, _) => find() ?? MessagePage.notFound(context),
+    );
+  }
 
   GoRoute library(String path, LibraryTab tab) => page(path, (context, state) {
-    final library = GetIt.instance<AppState>().library(id(state));
     final sort = BookSort.parse(state.uri.queryParameters['sort']);
     Set<String> keys(String name) =>
         {...?state.uri.queryParameters[name]?.split(',').map((key) => key.trim()).where((key) => key.isNotEmpty)};
@@ -64,23 +74,30 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
       'asc' => false,
       _ => null,
     };
-    return library == null
-        ? missing(context)
-        : LibraryPage(
-            library: library,
-            tab: tab,
-            sort: sort,
-            descending: descending,
-            genres: keys('genre'),
-            tags: keys('tag'),
-            unassigned: state.uri.queryParameters['none'] == '1',
-          );
+    return found(context, () => switch (appState.library(id(state))) {
+      final library? => LibraryPage(
+        library: library,
+        tab: tab,
+        sort: sort,
+        descending: descending,
+        genres: keys('genre'),
+        tags: keys('tag'),
+        unassigned: state.uri.queryParameters['none'] == '1',
+      ),
+      null => null,
+    }, appState.booksLoadedEvent);
   });
 
   GoRoute admin(String path, Widget child) => page(path, (context, _) {
-    if (appState.isAdmin) return child;
-    if (appState.isLoading) return const Center(child: CircularProgressIndicator());
-    return MessagePage(title: context.l10n.adminsOnly, text: context.l10n.adminsOnlyText);
+    Widget show(BuildContext context) => appState.isAdmin
+        ? child
+        : MessagePage(title: context.l10n.adminsOnly, text: context.l10n.adminsOnlyText);
+    // whether the user is an admin is known with the user
+    if (appState.user != null || !appState.isLoading) return show(context);
+    return Loaded<bool>(
+      load: () => _next([appState.currentUserChangedEvent, appState.listsFailedEvent]),
+      builder: (context, _, _) => show(context),
+    );
   });
 
   const outside = {'/servers', '/login', '/password-forget'};
@@ -112,24 +129,23 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
           library('/library/:id/series', LibraryTab.series),
           library('/library/:id/authors', LibraryTab.authors),
           library('/library/:id/genres', LibraryTab.genres),
-          page('/library/:id/authors/:author', (context, state) {
-            final library = appState.library(id(state));
-            return library == null
-                ? missing(context)
-                : AuthorPage(
-                    library: library,
-                    authorKey: state.pathParameters['author'] ?? '~',
-                    elsewhere: state.uri.queryParameters['tab'] == 'elsewhere',
-                  );
-          }),
-          page('/series/:id', (context, state) {
-            final series = appState.series(id(state));
-            return series == null ? missing(context) : SeriesPage(series: series);
-          }),
-          page('/book/:id', (context, state) {
-            final book = appState.book(id(state));
-            return book == null ? missing(context) : BookPage(key: ValueKey(book.id), book: book);
-          }),
+          page('/library/:id/authors/:author', (context, state) => found(context, () => switch (appState.library(id(state))) {
+            final library? => AuthorPage(
+              library: library,
+              authorKey: state.pathParameters['author'] ?? '~',
+              elsewhere: state.uri.queryParameters['tab'] == 'elsewhere',
+            ),
+            null => null,
+          }, appState.booksLoadedEvent)),
+          // the series come after the books
+          page('/series/:id', (context, state) => found(context, () => switch (appState.series(id(state))) {
+            final series? => SeriesPage(series: series),
+            null => null,
+          }, appState.listsLoadedEvent)),
+          page('/book/:id', (context, state) => found(context, () => switch (appState.book(id(state))) {
+            final book? => BookPage(key: ValueKey(book.id), book: book),
+            null => null,
+          }, appState.booksLoadedEvent)),
           page('/following', (_, _) => const FollowingPage()),
           page('/search', (_, state) => SearchPage(query: state.uri.queryParameters['q'] ?? '')),
           page('/tasks', (_, _) => const TasksPage()),
@@ -156,11 +172,29 @@ GoRouter createRouter(AppState app, {String? initialLocation}) {
       page('/login', (_, _) => const LoginPage()),
       page('/password-forget', (_, _) => const ForgotPasswordPage()),
       page('/read/:id', (context, state) {
-        final book = appState.book(id(state));
-        return book == null
-            ? Scaffold(body: missing(context))
-            : ReaderPage(key: ValueKey(book.id), book: book, continued: state.uri.queryParameters['continued'] == '1');
+        final page = found(context, () => switch (appState.book(id(state))) {
+          final book? => ReaderPage(key: ValueKey(book.id), book: book, continued: state.uri.queryParameters['continued'] == '1'),
+          null => null,
+        }, appState.booksLoadedEvent);
+        // outside the shell: waiting and "not found" need a page of their own
+        return page is ReaderPage ? page : Scaffold(body: page);
       }),
     ],
   );
+}
+
+/// Completes with the first of [events], which are left again then.
+Future<bool> _next(List<Event> events) {
+  final done = Completer<bool>();
+  late final void Function(dynamic) once;
+  once = (_) {
+    for (final event in events) {
+      event.unsubscribe(once);
+    }
+    if (!done.isCompleted) done.complete(true);
+  };
+  for (final event in events) {
+    event.subscribe(once);
+  }
+  return done.future;
 }

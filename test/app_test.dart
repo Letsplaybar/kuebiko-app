@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -1240,6 +1241,31 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'the line fits the card');
   });
 
+  testWidgets('an address opened while the lists load shows its page once it is known', (tester) async {
+    for (final (path, shown) in const [
+      ('/book/1', 'Laternen 1'),
+      ('/series/2', 'Nordlicht'),
+      ('/library/1/all', 'Light Novels'),
+      ('/users', 'mika'),
+      ('/book/999', 'Diese Seite gibt es nicht'),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await resetServices();
+      final slow = _Slow();
+      ClientService.service.clients['home'] = slow;
+      final state = AppState(web: false, origin: Uri.parse('https://books.example.org/'));
+      final selecting = state.select('home');
+      await tester.pumpWidget(appFor(state, path));
+      await settle(tester);
+      expect(find.byType(CircularProgressIndicator), findsWidgets, reason: '$path while loading');
+      slow.answer.complete();
+      await selecting;
+      await settle(tester);
+      expect(find.text(shown), findsWidgets, reason: path);
+      expect(find.byType(CircularProgressIndicator), findsNothing, reason: path);
+    }
+  });
+
   testWidgets('volumes uploaded together show as their series with the numbers', (tester) async {
     await open(tester, '/library/1');
     expect(find.text('Bände 1–4'), findsOneWidget);
@@ -1272,6 +1298,17 @@ class _Offline extends FakeServer {
   @override
   Future<List<Library>> getLibraries() async {
     if (offline) throw const SocketException('offline');
+    return super.getLibraries();
+  }
+}
+
+/// A server that answers the libraries only once [answer] is completed.
+class _Slow extends FakeServer {
+  final answer = Completer<void>();
+
+  @override
+  Future<List<Library>> getLibraries() async {
+    await answer.future;
     return super.getLibraries();
   }
 }
