@@ -539,6 +539,7 @@ class AppState {
       await progress.synchronize((id) => books.where((b) => b.source.id == id).firstOrNull?.source);
       unawaited(loadTasks().catchError((_) {}));
       unawaited(_findNextVolumes());
+      unawaited(_loadLocalReading());
     } catch (error) {
       if (outdated()) return;
       isLoading = false;
@@ -597,6 +598,67 @@ class AppState {
     _series
       ..clear()
       ..addEntries(found.map((s) => MapEntry(s.id, s)));
+  }
+
+  /// Providers without a server (Tiger Translations, J-Novel Club) neither list what was read nor the books without
+  /// their series; this device remembers which books were read, the positions are stored anyway.
+  bool get _remembersReading => client != null && client is! api.KuebikoClient && client is! LocalClient;
+
+  String get _readingKey => 'design.reading.$clientName';
+
+  /// The books read last, the newest first: the ids of the provider for the book and its series.
+  Future<List<({int book, String series})>> _readBooks() async {
+    final stored = await storage.read(key: _readingKey);
+    if (stored == null) return [];
+    return [
+      for (final entry in (jsonDecode(stored) as List).whereType<Map>())
+        if ((entry['book'], entry['series']) case (final int book, final String series)) (book: book, series: series),
+    ];
+  }
+
+  /// Puts [book] first among the books read on this device; at most 100 are kept.
+  Future<void> _rememberRead(Book book) async {
+    final series = _series[book.seriesId];
+    if (!_remembersReading || series == null) return;
+    final read = await _readBooks();
+    // the reader saves on every page
+    if (read.firstOrNull?.book == book.source.id) return;
+    read.removeWhere((entry) => entry.book == book.source.id);
+    read.insert(0, (book: book.source.id, series: series.source.id));
+    await storage.write(
+      key: _readingKey,
+      value: jsonEncode([for (final entry in read.take(100)) {'book': entry.book, 'series': entry.series}]),
+    );
+  }
+
+  /// After the lists: the books read on this device with their series, sorted by their stored positions into what
+  /// is read, finished or still unread.
+  Future<void> _loadLocalReading() async {
+    if (!_remembersReading) return;
+    final generation = _generation;
+    bool outdated() => generation != _generation;
+    final reading = <int>[], finished = <int>[], unread = <int>[];
+    for (final entry in await _readBooks()) {
+      final series = _series.values.where((s) => s.source.id == entry.series).firstOrNull;
+      if (series == null) continue;
+      try {
+        final volumes = await loadBooksOf(series);
+        if (outdated()) return;
+        final book = volumes.where((b) => b.source.id == entry.book).firstOrNull;
+        if (book == null) continue;
+        await loadDetails(book);
+        if (outdated()) return;
+        (book.isFinished ? finished : book.isReading ? reading : unread).add(book.id);
+      } catch (_) {
+        // the provider is not reachable; the other books may still come
+      }
+    }
+    if (outdated()) return;
+    // read in this session while they were loading
+    _reading = {..._reading, ...reading}.toList();
+    _finished = {..._finished, ...finished}.toList();
+    _unread = {..._unread, ...unread}.toList();
+    _changed();
   }
 
   Future<void> _loadReading(api.User user, bool Function() outdated) async {

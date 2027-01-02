@@ -17,10 +17,14 @@ class TigerTranslationsClient with UnsupportedClient implements Client {
     'uncategorized'
   };
 
-  final TigerTranslationsHttpClient _httpClient = TigerTranslationsHttpClient();
+  final TigerTranslationsHttpClient _httpClient;
   late final CacheController cacheController = TigerTranslationsCacheController(getAllSeries);
   final TigerTranslationsUser _user = TigerTranslationsUser();
   Future<List<TigerTranslationsChapter>>? _pages;
+
+  /// [httpClient] only for tests, which answer for the website.
+  TigerTranslationsClient([TigerTranslationsHttpClient? httpClient])
+      : _httpClient = httpClient ?? TigerTranslationsHttpClient();
 
   @override
   Future<void> createFolder(String path) {

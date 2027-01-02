@@ -42,6 +42,7 @@ extension AppStateBooks on AppState {
             ? _reading
             : _unread)
         .insert(0, id);
+    await _rememberRead(book);
     positionSavedEvent.broadcast(Values(book, position));
   }
 
