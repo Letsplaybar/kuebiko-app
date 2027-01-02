@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show InvalidKeyException, TwoFactorException;
 
-import '../../data/app_scope.dart';
 import '../../data/app_state.dart';
 import '../../l10n.dart';
 import '../../widget/common/error_panel.dart';
@@ -95,7 +94,6 @@ class _LoginPageState extends State<LoginPage> {
 
   /// Signs in with a passkey (#21); true when it worked.
   Future<bool> _passkey({String? email}) async {
-    final state = AppScope.read(context);
     final router = GoRouter.of(context);
     final l = context.l10n;
     final server = state.web ? Uri.parse(state.origin.origin) : Uri.parse(_server);
@@ -154,7 +152,7 @@ class _LoginPageState extends State<LoginPage> {
                   AppField(
                     label: l.optional(l.clientName),
                     help: l.clientNameHint,
-                    validator: (v) => GetIt.instance<AppState>().clients.containsKey(v?.trim()) ? l.nameUsed : null,
+                    validator: (v) => state.clients.containsKey(v?.trim()) ? l.nameUsed : null,
                     onChanged: (v) => _name = v.trim(),
                   ),
                   AppField(label: l.optional(l.deviceName), help: l.deviceNameHint, onChanged: (v) => _device = v.trim()),

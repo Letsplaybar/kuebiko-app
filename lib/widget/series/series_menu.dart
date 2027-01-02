@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../data/app_state.dart';
-import '../../data/app_scope.dart';
 import '../../data/models/series.dart';
 import '../../data/models/book.dart';
 import '../../dialogs/edit_dialog.dart';
@@ -26,7 +25,7 @@ abstract final class SeriesActions {
 
   /// Asks with the number of volumes, deletes on the server and goes to the series of the library.
   static Future<void> delete(BuildContext context, Series series) async {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();
     final router = GoRouter.of(context);
     final l = context.l10n;
     final books = await state.loadBooksOf(series, again: true).catchError((_) => series.books ?? const <Book>[]);
@@ -45,7 +44,7 @@ abstract final class SeriesActions {
   /// The details from AniList, MangaBaka and aniSearch again (#74), in the background.
   static Future<void> refresh(BuildContext context, Series series) => attempt(
     context,
-    () => AppScope.read(context).refreshSeriesMetadata(series),
+    () => GetIt.instance<AppState>().refreshSeriesMetadata(series),
     done: context.l10n.seriesMetadataQueued(series.name),
   );
 

@@ -1,7 +1,7 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show BookType;
 
-import '../data/app_scope.dart';
 import '../data/models/book_field.dart';
 import '../data/models/series.dart';
 import '../data/models/book.dart';
@@ -57,6 +57,7 @@ class _EditDialogState extends State<EditDialog> {
   late final Map<BookField, TextEditingController> _text;
   late BookType? _type = widget.book != null ? widget.book!.type : widget.series!.source.bookType;
   late int? _series = widget.book?.seriesId;
+  late final AppState state;
 
   /// The fields a series has; its "number" is the number of volumes.
   static const _seriesFields = [
@@ -78,6 +79,7 @@ class _EditDialogState extends State<EditDialog> {
   void initState() {
     super.initState();
     final series = widget.series?.source;
+    state = GetIt.instance<AppState>();
     if (series != null) {
       _text = {
         BookField.name: series.name,
@@ -127,7 +129,6 @@ class _EditDialogState extends State<EditDialog> {
 
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
-    final state = AppScope.read(context);
     String text(BookField field) => _text[field]!.text.trim();
     if (widget.series case final series?) {
       final saved = await attempt(
@@ -224,7 +225,6 @@ class _EditDialogState extends State<EditDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.read(context);
     final l = context.l10n;
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 680;

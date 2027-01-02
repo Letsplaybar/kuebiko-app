@@ -1,9 +1,9 @@
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../data/app_scope.dart';
 import '../data/models/library.dart';
 import '../l10n.dart';
 import '../services/storage/dropped_file.dart';
@@ -35,11 +35,18 @@ class UploadDialog extends StatefulWidget {
 class _UploadDialogState extends State<UploadDialog> {
   final List<PlatformFile> _files = [];
   final Map<PlatformFile, int> _sizes = {};
+  late final AppState state;
 
   bool _dragging = false;
 
   // this device only reads epub, a server converts the others
-  List<String> get _formats => ['epub', if (AppScope.read(context).server != null) ...['pdf', 'cbz']];
+  List<String> get _formats => ['epub', if (state.server != null) ...['pdf', 'cbz']];
+
+  @override
+  void initState() {
+    state = GetIt.instance<AppState>();
+    super.initState();
+  }
 
   Future<void> _pick() => attempt(context, () async {
     final picked = await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: _formats);
@@ -71,7 +78,6 @@ class _UploadDialogState extends State<UploadDialog> {
   }
 
   void _upload() {
-    AppScope.read(context).upload(_files, widget.library);
     say(context, context.l10n.uploadStarted(_files.length, widget.library.name), tasks: true);
     Navigator.pop(context);
   }
@@ -82,7 +88,7 @@ class _UploadDialogState extends State<UploadDialog> {
     final colors = KuebikoColors.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final server = AppScope.read(context).server != null;
+    final server = state.server != null;
     final large = [
       if (widget.inBrowser)
         for (final file in _files)

@@ -1,6 +1,7 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../data/models/connection.dart';
 import '../../data/models/mail_settings.dart';
 import '../../l10n.dart';
@@ -41,15 +42,23 @@ class _SetupPageState extends State<SetupPage> {
   String _anilistToken = '';
   String _anisearchToken = '';
   int _interval = 900;
-  late String _url = AppScope.read(context).origin.origin;
+  late final AppState state;
+  late String _url;
   late final Connection _mysql = _connection('mysql', Connection.mysql());
   late final Connection _redis = _connection('redis', Connection.redis());
 
   /// What the server was started with is not asked for, it would be rejected.
   Connection _connection(String kind, Connection empty) =>
-      AppScope.read(context).setupConnections[kind] == 'environment'
+      state.setupConnections[kind] == 'environment'
       ? Connection(port: empty.port, fromEnvironment: true)
       : empty;
+
+  @override
+  void initState() {
+    state = GetIt.instance<AppState>();
+    _url = state.origin.origin;
+    super.initState();
+  }
 
   void _next() {
     if (!_form.currentState!.validate()) return;
@@ -61,7 +70,6 @@ class _SetupPageState extends State<SetupPage> {
   }
 
   Future<void> _finish() async {
-    final state = AppScope.read(context);
     setState(() => _running = true);
     await attempt(
       context,

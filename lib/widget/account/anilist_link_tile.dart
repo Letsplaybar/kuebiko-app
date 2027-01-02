@@ -1,10 +1,11 @@
 import 'dart:async';
 
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show AnilistLink;
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../l10n.dart';
 import '../common/feedback.dart';
 
@@ -21,6 +22,7 @@ class _AnilistLinkTileState extends State<AnilistLinkTile> {
   AnilistLink? _link;
   Timer? _poll;
   bool _waiting = false;
+  late final AppState state;
 
   /// How often the server is asked while the user allows Kuebiko at AniList, and for how long (the server keeps the
   /// started link for ten minutes).
@@ -29,6 +31,7 @@ class _AnilistLinkTileState extends State<AnilistLinkTile> {
 
   @override
   void initState() {
+    state = GetIt.instance<AppState>();
     super.initState();
     _load();
   }
@@ -41,7 +44,7 @@ class _AnilistLinkTileState extends State<AnilistLinkTile> {
 
   Future<void> _load() async {
     try {
-      final link = await AppScope.read(context).server!.accountLinks.anilist();
+      final link = await state.server!.accountLinks.anilist();
       if (mounted) setState(() => _link = link);
     } catch (_) {
       // the tile stays hidden without an answer, like on servers that have no links
@@ -49,7 +52,7 @@ class _AnilistLinkTileState extends State<AnilistLinkTile> {
   }
 
   Future<void> _connect() async {
-    final server = AppScope.read(context).server!;
+    final server = state.server!;
     final uri = await _try(() => server.accountLinks.connectAnilist());
     if (uri == null || !mounted) return;
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
@@ -79,13 +82,13 @@ class _AnilistLinkTileState extends State<AnilistLinkTile> {
   }
 
   Future<void> _disconnect() async {
-    final server = AppScope.read(context).server!;
+    final server = state.server!;
     final link = await _try(() => server.accountLinks.disconnectAnilist());
     if (link != null && mounted) setState(() => _link = link);
   }
 
   Future<void> _setSync(bool on) async {
-    final server = AppScope.read(context).server!;
+    final server = state.server!;
     final link = await _try(() => server.accountLinks.setAnilistSync(on));
     if (link != null && mounted) setState(() => _link = link);
   }

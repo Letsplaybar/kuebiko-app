@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' show Formats;
 
 import '../../data/app_state.dart';
-import '../../data/app_scope.dart';
 import '../../data/models/book.dart';
 import '../../dialogs/edit_dialog.dart';
 import '../../generated/i18n/app_localizations.dart';
@@ -24,14 +23,14 @@ abstract final class BookActions {
   );
 
   static Future<void> download(BuildContext context, Book book, Formats format) {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     say(context, l.downloadStarted(book.name));
     return attempt(context, () => state.download(book, format), done: l.downloadDone(book.name));
   }
 
   static Future<void> convert(BuildContext context, Book book, Formats format) {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     say(context, l.convertStarted(book.name, format.label), tasks: true);
     return attempt(context, () => state.convert(book, format), done: l.convertDone(book.name, format.label));
@@ -39,19 +38,19 @@ abstract final class BookActions {
 
   /// Finished books become unread, all others read.
   static Future<void> toggleRead(BuildContext context, Book book) {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();;
     return attempt(context, () => state.markRead(book, read: !book.isFinished));
   }
 
   static String markLabel(AppLocalizations l, Book book) => book.isFinished ? l.markUnread : l.markRead;
 
   static Future<void> removeFromDevice(BuildContext context, Book book) {
-    final state = AppScope.read(context);
+     AppState state = GetIt.instance<AppState>();
     return attempt(context, () => state.removeFromDevice(book), done: context.l10n.removedFromDevice(book.name));
   }
 
   static Future<void> renewMetadata(BuildContext context, Book book) {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();;
     return attempt(
       context,
       () => state.renewMetadataOf(book),
@@ -62,7 +61,7 @@ abstract final class BookActions {
 
   /// Returns whether the book is gone.
   static Future<bool> delete(BuildContext context, Book book) async {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();;
     final l = context.l10n;
     final local = state.client is LocalClient;
     final sure = await confirm(
@@ -149,7 +148,7 @@ abstract final class BookActions {
 
   /// The same on a phone: nested menus do not fit there, so every format is a line of its own.
   static Future<void> sheet(BuildContext context, Book book) {
-    final state = AppScope.read(context);
+    final AppState state = GetIt.instance<AppState>();
     final l = context.l10n;
     return showModalBottomSheet<void>(
       context: context,

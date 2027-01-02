@@ -1,9 +1,10 @@
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:kuebiko_client/kuebiko_client.dart' as api;
 import 'package:qr_flutter/qr_flutter.dart';
 
-import '../../data/app_scope.dart';
+import '../../data/app_state.dart';
 import '../../l10n.dart';
 import '../../services/passkey/passkey.dart';
 import '../../widget/common/error_panel.dart';
@@ -91,10 +92,17 @@ class TwoFactorPage extends StatefulWidget {
 class _TwoFactorPageState extends State<TwoFactorPage> {
   late Future<api.TwoFactorStatus> _status = _load();
   api.TotpSetup? _setup;
+  late final AppState state;
 
-  api.TwoFactor get _api => AppScope.read(context).server!.twoFactor;
+  api.TwoFactor get _api => state.server!.twoFactor;
 
-  Future<api.TwoFactorStatus> _load() => AppScope.read(context).server!.twoFactor.status();
+  Future<api.TwoFactorStatus> _load() => state.server!.twoFactor.status();
+
+  @override
+  void initState() {
+    state = GetIt.instance<AppState>();
+    super.initState();
+  }
 
   void _reload() {
     final status = _load();
@@ -145,7 +153,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
 
   late Future<List<api.Passkey>> _passkeys = _loadPasskeys();
 
-  Future<List<api.Passkey>> _loadPasskeys() => AppScope.read(context).server!.passkeys.list();
+  Future<List<api.Passkey>> _loadPasskeys() => state.server!.passkeys.list();
 
   void _reloadPasskeys() {
     final passkeys = _loadPasskeys();
@@ -161,7 +169,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
     final l = context.l10n;
     final password = await _password();
     if (password == null || !mounted) return;
-    final server = AppScope.read(context).server!;
+    final server = state.server!;
     api.PasskeyOptions? options;
     Map? credential;
     final created = await attempt(context, () async {
@@ -186,7 +194,7 @@ class _TwoFactorPageState extends State<TwoFactorPage> {
     final l = context.l10n;
     final sure = await confirm(context, title: l.passkeyRemove, text: l.passkeyRemoveText(passkey.name), action: l.passkeyRemove);
     if (!sure || !mounted) return;
-    final done = await attempt(context, () => AppScope.read(context).server!.passkeys.delete(passkey.id));
+    final done = await attempt(context, () => state.server!.passkeys.delete(passkey.id));
     if (done) _reloadPasskeys();
   }
 
